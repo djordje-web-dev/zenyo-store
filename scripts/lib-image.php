@@ -8,7 +8,8 @@ require_once ABSPATH . 'wp-admin/includes/file.php';
 require_once ABSPATH . 'wp-admin/includes/media.php';
 
 if ( ! defined( 'ZENYO_SEED_DIR' ) ) {
-	define( 'ZENYO_SEED_DIR', '/seed/images/' );
+	// U Docker-u su slike u /seed; na serveru se folder zadaje promenljivom ZENYO_SEED.
+	define( 'ZENYO_SEED_DIR', rtrim( getenv( 'ZENYO_SEED' ) ?: '/seed', '/' ) . '/images/' );
 }
 
 /** Ubacuje sliku jednom (pamti je po nazivu fajla). Vraca ID ili 0. */

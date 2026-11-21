@@ -13,6 +13,8 @@
  *   categories.php    - kategorije: slika, kadriranje, kuda vodi klik
  *   product.php       - stranica proizvoda: dodatna polja u adminu, podaci za skriptu
  *   checkout.php      - korpa, naplata i potvrda: polja, provere, pomocne funkcije
+ *   seo.php           - naslov, opis i slika stranice za Google i deljenje linka; mapa sajta
+ *   cookies.php       - obavestenje o kolacicima
  */
 
 define( 'ZENYO_DIR', get_template_directory() );
@@ -28,3 +30,5 @@ require ZENYO_DIR . '/inc/woocommerce.php';
 require ZENYO_DIR . '/inc/categories.php';
 require ZENYO_DIR . '/inc/product.php';
 require ZENYO_DIR . '/inc/checkout.php';
+require ZENYO_DIR . '/inc/seo.php';
+require ZENYO_DIR . '/inc/cookies.php';

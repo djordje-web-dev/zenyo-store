@@ -13,16 +13,21 @@ function zenyo_settings_fields() {
 		'company_pib'   => array( 'PIB', '112796305' ),
 		'company_mb'    => array( 'Maticni broj', '66360822' ),
 		'address'       => array( 'Adresa', 'Karagačka 134A, 11000 Vrčin, Serbia' ),
-		'email'         => array( 'Mejl', 'milivojcuk130@gmail.com' ),
+		'email'         => array( 'Mejl', 'zenyofightstore@gmail.com' ),
 		'office_phone'  => array( 'Telefon u futeru', '+381 62 620 900' ),
 		'instagram_url' => array( 'Instagram link', 'https://www.instagram.com/zenyostore/' ),
 		'delivery_line'   => array( 'Proizvod: rok isporuke', 'Delivery 1–3 business days' ),
 		'returns_summary' => array( 'Proizvod: kratko o povracaju i zameni', '' ),
 		'hero_text'     => array( 'Pocetna: recenica iznad dugmeta Shop', 'adidas Combat Sports gear for judo and beyond is on its way. Get ready to gear up.' ),
+		// Za Google: naslov kartice na pocetnoj i kratak opis sajta (do 155 znakova) koji se vidi u rezultatima pretrage.
+		'seo_title'       => array( 'Google: naslov pocetne', 'ZENYO | Judo gear and Japanese-inspired objects' ),
+		'seo_description' => array( 'Google: opis sajta (do 155 znakova)', 'ZENYO online store: judo gis and belts, plus art, jewellery and accessories inspired by judo and Japanese culture. Delivery across Serbia.' ),
 		// Srpske verzije tekstova iznad. Prazno polje = prikazuje se engleski tekst.
 		'address_sr'         => array( 'Adresa (srpski)', 'Karagačka 134A, 11000 Vrčin, Srbija' ),
 		'delivery_line_sr'   => array( 'Proizvod: rok isporuke (srpski)', 'Isporuka za 1–3 radna dana' ),
 		'returns_summary_sr' => array( 'Proizvod: kratko o povracaju i zameni (srpski)', '' ),
+		'seo_title_sr'       => array( 'Google: naslov pocetne (srpski)', 'ZENYO | Oprema za džudo i predmeti japanske inspiracije' ),
+		'seo_description_sr' => array( 'Google: opis sajta (srpski)', 'ZENYO internet prodavnica: kimona i pojasevi za džudo, umetnost, nakit i dodaci inspirisani džudoom i japanskom kulturom. Dostava u Srbiji.' ),
 		'hero_text_sr'       => array( 'Pocetna: recenica iznad dugmeta Shop (srpski)', 'adidas Combat Sports oprema za džudo i druge borilačke sportove uskoro stiže. Spremite se.' ),
 	);
 }

@@ -40,3 +40,53 @@
     }
   });
 })();
+
+/**
+ * Pocetna: dugme koje zaustavlja i pusta video u pozadini.
+ * Ako je posetilac u podesavanjima uredjaja trazio "manje pokreta", video od pocetka stoji.
+ */
+(function () {
+  'use strict';
+
+  var button = document.querySelector('[data-zy-video-toggle]');
+  var video = document.querySelector('.zy-hero__video');
+  if (!button || !video || video.tagName !== 'VIDEO') return;
+
+  function show() {
+    var paused = video.paused;
+    button.classList.toggle('is-paused', paused);
+    button.setAttribute('aria-label', button.getAttribute(paused ? 'data-label-play' : 'data-label-pause'));
+  }
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    video.removeAttribute('autoplay');
+    video.pause();
+  }
+  button.addEventListener('click', function () {
+    if (video.paused) { video.play(); } else { video.pause(); }
+  });
+  video.addEventListener('play', show);
+  video.addEventListener('pause', show);
+  show();
+})();
+
+/**
+ * Obavestenje o kolacicima. Sajt koristi samo neophodne kolacice (korpa, naplata), pa je ovo
+ * obavestenje, a ne trazenje pristanka. Kad posetilac klikne dugme, to pamtimo u pregledacu
+ * (localStorage, ne kolacic) i obavestenje se vise ne prikazuje.
+ */
+(function () {
+  'use strict';
+
+  var box = document.getElementById('zy-cookie');
+  if (!box) return;
+  var seen = false;
+  try { seen = window.localStorage.getItem('zyCookieNotice') === '1'; } catch (e) {}
+  if (seen) return;
+
+  box.hidden = false;
+  box.querySelector('[data-zy-cookie-ok]').addEventListener('click', function () {
+    box.hidden = true;
+    try { window.localStorage.setItem('zyCookieNotice', '1'); } catch (e) {}
+  });
+})();

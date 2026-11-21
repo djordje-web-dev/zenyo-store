@@ -5,7 +5,7 @@
  * pa ne gazi izmene napravljene u adminu.
  */
 
-require_once '/scripts/lib-image.php';
+require_once ( getenv( 'ZENYO_SCRIPTS' ) ?: '/scripts' ) . '/lib-image.php';
 
 // naziv => [ roditelj, redosled, slika, kadriranje, boja natpisa, opis ]
 $zenyo_categories = array(

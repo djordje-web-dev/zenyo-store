@@ -37,6 +37,11 @@ return array(
 		'Serbia'               => 'Srbija',
 		'Page not found'       => 'Stranica nije pronađena',
 		'Search: %s'           => 'Pretraga: %s',
+		'Cookies'              => 'Kolačići',
+		'OK'                   => 'U redu',
+		'This website uses only the cookies needed for the cart and checkout to work. There are no analytics or advertising cookies.' => 'Ovaj sajt koristi samo kolačiće neophodne za rad korpe i naplate. Nema kolačića za analitiku ni za reklame.',
+		'Pause background video' => 'Zaustavi video u pozadini',
+		'Play background video'  => 'Pusti video u pozadini',
 
 		// Prodavnica i kategorije.
 		'Shop'                 => 'Prodavnica',

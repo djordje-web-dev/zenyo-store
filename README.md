@@ -37,10 +37,25 @@ Potreban je pokrenut Docker Desktop.
 | `seed/images/` | privremene slike proizvoda iz dizajna |
 | `tools/e2e-order.mjs` | proba cele kupovine u pregledacu, od korpe do mejlova: `node tools/e2e-order.mjs`. Pravi probnu porudzbinu. Engleski: `ZENYO_LANG=en`, telefon: `ZENYO_WIDTH=390` ispred komande. |
 | `local/mu-plugins/` | samo za lokalni rad (slanje mejlova u Mailpit); ne ide na pravi sajt |
+| `tools/deploy-staging.sh` | postavlja ili osvezava probni sajt na Hostingeru |
+| `staging/mu-plugins/` | samo za probni sajt: preusmeravanje mejlova na jednu adresu |
 | `tools/shot.mjs` | snimak ekrana stranice: `node tools/shot.mjs http://localhost:8090/cart/ cart.png --full` |
 | `.env` | lokalne lozinke; ne ide u Git |
 
 Baza i WordPress fajlovi zive u Docker volumenima, ne u ovom folderu.
+
+## Probni sajt na internetu
+
+Adresa: **https://test.zenyostore.com** (Hostinger, folder `public_html/test` unutar zenyostore.com).
+
+- **Ulaz:** pregledac prvo trazi korisnicko ime i lozinku: `STAGING_HTTP_USER` i `STAGING_HTTP_PASSWORD` iz `.env`. Njih dajes Sretenu i banci.
+- **Admin:** https://test.zenyostore.com/wp-admin, `STAGING_WP_ADMIN_USER` i `STAGING_WP_ADMIN_PASSWORD` iz `.env`.
+- **Osvezavanje posle izmena u kodu:** `sh tools/deploy-staging.sh` (u Git Bash-u, treba PuTTY). Prebaci temu i skripte i ponovo pusti podesavanje. Ne brise porudzbine ni izmene iz admina.
+- **Kartice** su u probnom rezimu, nista se stvarno ne naplacuje.
+- **Mejlovi:** svi, i oni za kupca, idu na zenyofightstore@gmail.com, sa oznakom „[TEST za: ...]" u naslovu (`staging/mu-plugins/zenyo-staging.php`).
+- **Google ga ne vidi** (iskljuceno indeksiranje i zakljucan lozinkom). Otvorena je samo adresa na koju banka javlja rezultat placanja.
+- Glavni sajt zenyostore.com (stranica „uskoro") i ostali sajtovi na nalogu se ne diraju.
+- Provera svih stranica: `ZENYO_URL=https://test.zenyostore.com ZENYO_AUTH="korisnik:lozinka" node tools/tour.mjs snimci/test --width 390`
 
 ## Dva jezika
 
@@ -76,6 +91,15 @@ Kartice idu preko Raiffeisen banke, njihovim dodatkom „Raiffeisen Payment Gate
 - **Lokalno ogranicenje:** banka ne moze da javi rezultat sajtu na `localhost`, pa se stanje porudzbine osvezi tek kad se kupac vrati sa stranice banke. Na pravom i probnom sajtu na internetu banka javlja i sama.
 - Nazivi „Card payment" i opis prevode se u `theme/zenyo/languages/sr.php`, odeljak `dynamic`.
 
+## Google, kolacici, fontovi
+
+- **Naslov i opis za Google:** pocetna ih uzima iz Appearance -> Customize -> „ZENYO - kontakt i firma" (polja „Google: ..."). Proizvod uzima kratak opis, kategorija svoj opis, stranica uvod ili pocetak teksta. Kod: `theme/zenyo/inc/seo.php`.
+- **Deljenje linka** (Viber, Instagram...): prikazuje se naziv, opis i slika proizvoda; za ostale stranice slika sa pocetne.
+- **Mapa sajta** je na `/wp-sitemap.xml`: stranice, proizvodi i kategorije. Korpa, naplata, nalog i srpske kopije stranica nisu u njoj.
+- **Obavestenje o kolacicima** se prikazuje pri prvoj poseti (`inc/cookies.php`). Sajt ima samo neophodne kolacice, pa je to obavestenje, a ne trazenje pristanka. Ako se doda analitika, mora da postane pitanje „Prihvatam / Odbijam".
+- **Fontovi** su u `theme/zenyo/assets/fonts/` i ne ucitavaju se sa Google-a. Sajt ne ucitava nista sa tudjih servera.
+- **Video na pocetnoj** ima dugme za pauzu (dole desno). Kome je na uredjaju ukljuceno „manje pokreta", video od pocetka stoji.
+
 ## Privremeno, treba zameniti
 
 - zaliha je 10 komada po varijaciji;
@@ -85,4 +109,5 @@ Kartice idu preko Raiffeisen banke, njihovim dodatkom „Raiffeisen Payment Gate
 - adrese su iste na oba jezika (`/shop/`, `/product/...`), nisu prevedene;
 - pravni tekstovi (Terms, Privacy, Cookies, Shipping & Returns) su nacrti i cekaju pregled pravnika;
 - mejlovi imaju WooCommerce raspored sa ZENYO bojama; poseban dizajn mejla ne postoji;
+- naslov i opis sajta za Google napisao sam ja; treba ih procitati;
 - u Orders ima probnih porudzbina od testiranja.

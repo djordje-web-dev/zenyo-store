@@ -7,8 +7,8 @@
  * Podaci firme se ne pisu ovde nego dolaze iz admina preko kratkog koda [zenyo key="..."].
  */
 
-require_once '/scripts/lib-image.php';
-require_once '/scripts/lib-blocks.php';
+require_once ( getenv( 'ZENYO_SCRIPTS' ) ?: '/scripts' ) . '/lib-image.php';
+require_once ( getenv( 'ZENYO_SCRIPTS' ) ?: '/scripts' ) . '/lib-blocks.php';
 
 $zp_updated = zp_p( 'Last updated: 14 November 2026', 'zy-note' );
 
@@ -204,7 +204,7 @@ $cookies .= zp_ul(
 $cookies .= zp_h2( 'Analytics and advertising cookies' );
 $cookies .= zp_p( 'This website does not currently use analytics or advertising cookies. If that changes, we will ask for your consent first and update this page.' );
 $cookies .= zp_h2( 'Content from other services' );
-$cookies .= zp_p( 'The fonts on this website are loaded from Google Fonts. When they load, your browser contacts Google’s servers and Google receives your IP address. No cookie is set for this.' );
+$cookies .= zp_p( 'This website does not load fonts, scripts or other content from other services; everything is served from our own server. The only exception is card payment: if you choose to pay by card, you are taken to the payment page of Raiffeisen Bank, where the bank’s own rules apply.' );
 $cookies .= zp_h2( 'How to manage cookies' );
 $cookies .= zp_p( 'You can delete or block cookies in your browser’s settings. If you block the necessary cookies, the cart and checkout will not work.' );
 $cookies .= $zp_updated;

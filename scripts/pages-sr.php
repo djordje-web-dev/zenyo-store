@@ -7,7 +7,7 @@
  * VAZNO: ovo su NACRTI. Pravne tekstove treba da pregleda pravnik pre pustanja sajta.
  */
 
-require_once '/scripts/lib-blocks.php';
+require_once ( getenv( 'ZENYO_SCRIPTS' ) ?: '/scripts' ) . '/lib-blocks.php';
 
 $zs_updated = zp_p( 'Poslednja izmena: 14. novembar 2026.', 'zy-note' );
 
@@ -203,7 +203,7 @@ $cookies .= zp_ul(
 $cookies .= zp_h2( 'Kolačići za analitiku i oglašavanje' );
 $cookies .= zp_p( 'Ovaj sajt trenutno ne koristi kolačiće za analitiku ni za oglašavanje. Ako se to promeni, prvo ćemo tražiti vašu saglasnost i ažurirati ovu stranicu.' );
 $cookies .= zp_h2( 'Sadržaj sa drugih servisa' );
-$cookies .= zp_p( 'Fontovi na ovom sajtu učitavaju se sa servisa Google Fonts. Pri učitavanju se vaš pregledač povezuje sa Google-ovim serverima i Google dobija vašu IP adresu. Pri tome se ne postavlja kolačić.' );
+$cookies .= zp_p( 'Ovaj sajt ne učitava fontove, skripte ni drugi sadržaj sa drugih servisa; sve se isporučuje sa našeg servera. Jedini izuzetak je plaćanje karticom: ako izaberete plaćanje karticom, prelazite na stranicu za plaćanje Raiffeisen banke, na kojoj važe pravila banke.' );
 $cookies .= zp_h2( 'Kako da upravljate kolačićima' );
 $cookies .= zp_p( 'Kolačiće možete obrisati ili blokirati u podešavanjima pregledača. Ako blokirate neophodne kolačiće, korpa i poručivanje neće raditi.' );
 $cookies .= $zs_updated;

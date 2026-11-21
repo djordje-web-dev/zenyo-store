@@ -31,13 +31,7 @@ function zenyo_asset_version( $relative_path ) {
 add_action(
 	'wp_enqueue_scripts',
 	function () {
-		// Albert Sans: font za obican tekst. Privremeno sa Google-a; pred pustanje ga selimo na nas server.
-		wp_enqueue_style(
-			'zenyo-albert-sans',
-			'https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;600&display=swap',
-			array(),
-			null
-		);
+		// Fontovi (Vito Wide i Albert Sans) su na nasem serveru; opisani su na vrhu base.css.
 		wp_enqueue_style( 'zenyo-base', ZENYO_URI . '/assets/css/base.css', array(), zenyo_asset_version( '/assets/css/base.css' ) );
 		wp_enqueue_script(
 			'zenyo-site',
@@ -107,16 +101,11 @@ add_action(
 	}
 );
 
-// Brze povezivanje sa Google Fonts serverima.
-add_filter(
-	'wp_resource_hints',
-	function ( $urls, $relation ) {
-		if ( 'preconnect' === $relation ) {
-			$urls[] = 'https://fonts.googleapis.com';
-			$urls[] = array( 'href' => 'https://fonts.gstatic.com', 'crossorigin' => 'anonymous' );
-		}
-		return $urls;
+// Font za obican tekst trazimo odmah, da se slova ne "presloze" kad font stigne.
+add_action(
+	'wp_head',
+	function () {
+		printf( '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url( ZENYO_URI . '/assets/fonts/AlbertSans-latin.woff2' ) );
 	},
-	10,
-	2
+	1
 );

@@ -67,6 +67,20 @@ foreach ( $options as $key => $value ) {
 }
 WP_CLI::log( 'Opcije upisane.' );
 
+// Kome stizu obavestenja za prodavca: nova porudzbina, otkazana porudzbina, neuspelo placanje.
+// Menja se i u adminu: WooCommerce -> Settings -> Emails -> (mejl) -> Recipient(s).
+$zenyo_notify = 'zenyofightstore@gmail.com';
+foreach ( array( 'new_order', 'cancelled_order', 'failed_order' ) as $zenyo_mail ) {
+	$zenyo_set              = get_option( 'woocommerce_' . $zenyo_mail . '_settings', array() );
+	$zenyo_set              = is_array( $zenyo_set ) ? $zenyo_set : array();
+	$zenyo_set['recipient'] = $zenyo_notify;
+	if ( ! isset( $zenyo_set['enabled'] ) ) {
+		$zenyo_set['enabled'] = 'yes';
+	}
+	update_option( 'woocommerce_' . $zenyo_mail . '_settings', $zenyo_set );
+}
+WP_CLI::log( 'Obavestenja za prodavca idu na ' . $zenyo_notify . '.' );
+
 // Stranice prodavnice. Korpa i naplata idu kao klasicne (shortcode), ne kao blokovi,
 // da bismo mogli da im menjamo sablone i da rade dodaci domacih banaka.
 WC_Install::create_pages();

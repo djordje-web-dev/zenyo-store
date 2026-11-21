@@ -89,6 +89,21 @@ body.home { background: var(--zy-black); }
 }
 .zy-hero :focus-visible { outline-offset: 4px; }
 
+/* Dugme za zaustavljanje videa, dole desno. Prikazuje "pauza" dok video ide i "pusti" kad stoji. */
+.zy-hero__pause {
+  position: absolute; right: clamp(16px, 4vw, 56px); bottom: 24px;
+  display: flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; padding: 0;
+  background: rgba(10, 10, 10, 0.35); color: var(--zy-white);
+  border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 50%;
+  cursor: pointer; opacity: 0.8;
+  transition: opacity 200ms ease, background 200ms ease;
+}
+.zy-hero__pause:hover { opacity: 1; background: rgba(10, 10, 10, 0.6); }
+.zy-hero__pause-icon--play { display: none; }
+.zy-hero__pause.is-paused .zy-hero__pause-icon--pause { display: none; }
+.zy-hero__pause.is-paused .zy-hero__pause-icon--play { display: block; }
+
 /* Nizak ekran: tekst i dugme se primicu dnu da ne udju u logo. */
 @media (max-height: 760px) {
   .zy-hero__bottom { bottom: 72px; gap: 20px; }

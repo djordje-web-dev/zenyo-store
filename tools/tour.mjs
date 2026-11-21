@@ -7,6 +7,9 @@
 //   node tools/tour.mjs snimci/telefon --width 390
 //   node tools/tour.mjs snimci/tablet --width 820 --height 1180
 //   node tools/tour.mjs snimci/en --width 390 --lang en
+//
+// Probni sajt na internetu (zakljucan lozinkom):
+//   ZENYO_URL=https://test.zenyostore.com ZENYO_AUTH="korisnik:lozinka" node tools/tour.mjs snimci/test
 
 import { spawn } from 'node:child_process';
 import { writeFileSync, mkdtempSync, rmSync, existsSync, mkdirSync } from 'node:fs';
@@ -91,6 +94,11 @@ try {
   };
 
   await send('Page.enable');
+  // Probni sajt je zakljucan lozinkom: ZENYO_AUTH="korisnik:lozinka" salje je uz svaki zahtev.
+  if (process.env.ZENYO_AUTH) {
+    await send('Network.enable');
+    await send('Network.setExtraHTTPHeaders', { headers: { Authorization: 'Basic ' + Buffer.from(process.env.ZENYO_AUTH).toString('base64') } });
+  }
   const mobile = width < 1000;
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
   if (mobile) await send('Emulation.setTouchEmulationEnabled', { enabled: true });

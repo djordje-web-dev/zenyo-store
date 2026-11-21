@@ -7,7 +7,7 @@
  * Privremeno: zaliha je 10 komada po varijaciji, nazivi i opisi su na engleskom kao u dizajnu.
  */
 
-require_once '/scripts/lib-image.php';
+require_once ( getenv( 'ZENYO_SCRIPTS' ) ?: '/scripts' ) . '/lib-image.php';
 
 const ZENYO_SEED_STOCK = 10;
 

@@ -43,6 +43,15 @@ $zenyo_phone_poster = zenyo_hero_phone_poster_url();
 
 	<div class="zy-hero__scrim" aria-hidden="true"></div>
 
+	<?php // Dugme za zaustavljanje videa: pravilo pristupacnosti trazi da sve sto se samo krece moze da se zaustavi. ?>
+	<button type="button" class="zy-hero__pause" data-zy-video-toggle
+		data-label-pause="<?php esc_attr_e( 'Pause background video', 'zenyo' ); ?>"
+		data-label-play="<?php esc_attr_e( 'Play background video', 'zenyo' ); ?>"
+		aria-label="<?php esc_attr_e( 'Pause background video', 'zenyo' ); ?>">
+		<svg class="zy-hero__pause-icon zy-hero__pause-icon--pause" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12"></rect><rect x="9.5" y="2" width="3.5" height="12"></rect></svg>
+		<svg class="zy-hero__pause-icon zy-hero__pause-icon--play" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2l10 6-10 6z"></path></svg>
+	</button>
+
 	<header class="zy-hero__header">
 		<?php zenyo_lang_switcher(); ?>
 		<a class="zy-hero__cart" href="<?php echo esc_url( $zenyo_cart_url ); ?>" aria-label="<?php esc_attr_e( 'Cart', 'zenyo' ); ?>">
