@@ -39,22 +39,22 @@ $zt_gis = array(
 	'ZY-GI-TRN'  => array( 'Trening kimono za džudo', '', '500 g', array( 150, 160, 170 ) ),
 	'ZY-GI-KIDS' => array( 'Dečiji kimono za džudo', '', '350 g', array( 120, 130, 140, 150, 160 ) ),
 );
+require_once ( getenv( 'ZENYO_SCRIPTS' ) ?: '/scripts' ) . '/lib-size-guide.php';
 foreach ( $zt_gis as $sku => $gi ) {
-	$rows = '';
-	foreach ( $gi[3] as $size ) {
-		$rows .= '<tr><th scope="row">' . $size . '</th><td>—</td><td>—</td><td>—</td><td>—</td></tr>';
-	}
 	zt_product(
 		$sku,
 		array(
-			'_zenyo_title_sr'      => $gi[0],
-			'_zenyo_key_spec_sr'   => $gi[1],
-			'_zenyo_content_sr'    => '<p><strong>Težina tkanine:</strong> ' . $gi[2] . '</p>',
-			'_zenyo_size_guide_sr' => '<p>Veličine po visini u cm.</p>'
-				. '<table><thead><tr><th scope="col">Veličina</th><th scope="col">Visina</th><th scope="col">Gornji deo</th><th scope="col">Rukav</th><th scope="col">Pantalone</th></tr></thead>'
-				. '<tbody>' . $rows . '</tbody></table>',
+			'_zenyo_title_sr'    => $gi[0],
+			'_zenyo_key_spec_sr' => $gi[1],
+			'_zenyo_content_sr'  => '<p><strong>Težina tkanine:</strong> ' . $gi[2] . '</p>',
+			'_zenyo_care_sr'     => zenyo_gi_care( 'sr' ),
 		)
 	);
+	// Tabela velicina: zvanicne mere zamenjuju i staru praznu tabelu, ako u adminu nije menjana.
+	$zt_id = wc_get_product_id_by_sku( $sku );
+	if ( $zt_id && zenyo_size_guide_is_placeholder( get_post_meta( $zt_id, '_zenyo_size_guide_sr', true ) ) ) {
+		update_post_meta( $zt_id, '_zenyo_size_guide_sr', wp_slash( zenyo_size_guide_html( $sku, $gi[3], 'sr' ) ) );
+	}
 }
 
 /* ---------- pojasevi ---------- */
@@ -93,6 +93,13 @@ zt_product( 'ZY-JW-04', array( '_zenyo_title_sr' => 'Džudo narukvica', '_zenyo_
 zt_product( 'ZY-ACC-01', array( '_zenyo_title_sr' => 'Flaša za vodu', '_zenyo_excerpt_sr' => 'Minimalistička flaša za trening, putovanja i svaki dan. Inspirisana japanskom estetikom i napravljena za aktivan život.' ) );
 zt_product( 'ZY-ACC-02', array( '_zenyo_title_sr' => 'Kačket' ) );
 zt_product( 'ZY-ACC-03', array( '_zenyo_title_sr' => 'Privezak za ključeve' ) );
+
+// Oprema (nacrti).
+zt_product( 'ZY-EQ-BAG', array( '_zenyo_title_sr' => 'Sportska torba' ) );
+zt_product( 'ZY-EQ-BOARD', array( '_zenyo_title_sr' => 'Balans daska' ) );
+zt_product( 'ZY-EQ-ROPE', array( '_zenyo_title_sr' => 'Konopac za trening' ) );
+zt_product( 'ZY-EQ-GRIP', array( '_zenyo_title_sr' => 'Kugle za zgibove' ) );
+zt_product( 'ZY-EQ-JUMP', array( '_zenyo_title_sr' => 'Vijača' ) );
 
 /* ---------- kategorije ---------- */
 

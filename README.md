@@ -28,13 +28,15 @@ Potreban je pokrenut Docker Desktop.
 | `scripts/store-setup.php` | podesavanja prodavnice (RSD, Srbija, pouzece, dostava) |
 | `scripts/payments.php` | placanje karticama (RaiAccept): pali i podesava dodatak banke iz fajla `.env` |
 | `scripts/catalog.php` | kategorije, atributi i proizvodi sa cenama |
+| `scripts/product-images.php` | prave fotografije proizvoda: glavna slika, galerija i slika po boji. Svaki proizvod obradi jednom i ne dira slike menjane u adminu |
+| `scripts/lib-size-guide.php` | zvanicne adidas mere kimona (tabela velicina) i uputstvo za odrzavanje |
 | `scripts/pages.php` | tekstovi informativnih i pravnih stranica (nacrti; pravne treba da pregleda pravnik) |
 | `scripts/pages-sr.php` | srpske verzije tih stranica |
 | `scripts/translations.php` | srpski nazivi i opisi proizvoda, kategorija i boja |
 | `scripts/restock.php` | vraca probnu zalihu na 10 (probe kupovine je trose): `docker compose run --rm cli eval-file /scripts/restock.php` |
 | `theme/zenyo/languages/sr.php` | srpski tekstovi teme (dugmad, natpisi, poruke) |
 | `tools/tour.mjs` | slika sve stranice u zadatoj sirini i javlja ako nesto viri van ekrana: `node tools/tour.mjs snimci --width 390` |
-| `seed/images/` | privremene slike proizvoda iz dizajna |
+| `seed/images/` | slike za pocetni unos: prave fotografije kimona, pojaseva i opreme (smanjene na najvise 1800 px), plus privremene slike iz dizajna za kategorije, Art, Jewellery i Accessories |
 | `tools/e2e-order.mjs` | proba cele kupovine u pregledacu, od korpe do mejlova: `node tools/e2e-order.mjs`. Pravi probnu porudzbinu. Engleski: `ZENYO_LANG=en`, telefon: `ZENYO_WIDTH=390` ispred komande. |
 | `local/mu-plugins/` | samo za lokalni rad (slanje mejlova u Mailpit); ne ide na pravi sajt |
 | `tools/deploy-staging.sh` | postavlja ili osvezava probni sajt na Hostingeru |
@@ -105,6 +107,8 @@ Kartice idu preko Raiffeisen banke, njihovim dodatkom „Raiffeisen Payment Gate
 - zaliha je 10 komada po varijaciji;
 - dostava je 390 RSD (standardna) i 590 RSD (ekspres), iz dizajna;
 - Cap i Keychain su nacrti jer nemaju cenu;
+- oprema (torba, balans daska, konopac, kugle za zgibove, vijaca) ima fotografije, ali su nacrti: nemaju cenu, opis ni kategoriju, a nazivi su privremeni;
+- kategorije na pocetnoj i dalje imaju slike iz dizajna;
 - srpske nazive i tekstove sam preveo ja; treba ih procitati i ispraviti po ukusu;
 - adrese su iste na oba jezika (`/shop/`, `/product/...`), nisu prevedene;
 - pravni tekstovi (Terms, Privacy, Cookies, Shipping & Returns) su nacrti i cekaju pregled pravnika;

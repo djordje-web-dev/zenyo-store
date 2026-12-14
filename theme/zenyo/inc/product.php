@@ -78,7 +78,9 @@ function zenyo_product_script_data( $product ) {
 				'price'      => (float) $v['display_price'],
 				'priceText'  => zenyo_price_text( $v['display_price'] ),
 				'inStock'    => (bool) $v['is_in_stock'] && (bool) $v['is_purchasable'],
-				'image'      => ! empty( $v['image']['full_src'] ) && (int) $v['image_id'] !== (int) $product->get_image_id() ? $v['image']['full_src'] : '',
+				// Samo slika dodeljena bas toj varijaciji (bez nje WooCommerce vraca sliku proizvoda).
+				// Sme da bude ista kao glavna: tako se pri povratku na prvu boju vraca i njena slika.
+				'image'      => ! empty( $v['image']['full_src'] ) && get_post_thumbnail_id( $v['variation_id'] ) ? $v['image']['full_src'] : '',
 			);
 		}
 	}
@@ -302,4 +304,47 @@ add_action(
 			update_post_meta( $post_id, '_zenyo_care', wp_kses_post( wp_unslash( $_POST['zenyo_care'] ) ) );
 		}
 	}
+);
+
+/* ---------- Slika pripada jednoj boji ---------- */
+
+/**
+ * Na slici u biblioteci medija: polje "ZENYO: boja". Slika sa bojom se u galeriji proizvoda
+ * vidi samo kad je ta boja izabrana; slika bez boje se vidi uvek (npr. tabela velicina).
+ */
+add_filter(
+	'attachment_fields_to_edit',
+	function ( $fields, $post ) {
+		$current = (string) get_post_meta( $post->ID, '_zenyo_colour', true );
+		$options = '<option value="">' . esc_html( 'Sve boje (vidi se uvek)' ) . '</option>';
+		$terms   = taxonomy_exists( 'pa_colour' ) ? get_terms( array( 'taxonomy' => 'pa_colour', 'hide_empty' => false ) ) : array();
+		foreach ( is_array( $terms ) ? $terms : array() as $term ) {
+			$options .= '<option value="' . esc_attr( $term->slug ) . '"' . selected( $current, $term->slug, false ) . '>' . esc_html( $term->name ) . '</option>';
+		}
+		$fields['zenyo_colour'] = array(
+			'label' => 'ZENYO: boja',
+			'input' => 'html',
+			'html'  => '<select name="attachments[' . (int) $post->ID . '][zenyo_colour]">' . $options . '</select>',
+			'helps' => 'Slika se u galeriji proizvoda vidi samo kad kupac izabere ovu boju.',
+		);
+		return $fields;
+	},
+	10,
+	2
+);
+add_filter(
+	'attachment_fields_to_save',
+	function ( $post, $attachment ) {
+		if ( isset( $attachment['zenyo_colour'] ) ) {
+			$slug = sanitize_title( $attachment['zenyo_colour'] );
+			if ( '' === $slug ) {
+				delete_post_meta( $post['ID'], '_zenyo_colour' );
+			} else {
+				update_post_meta( $post['ID'], '_zenyo_colour', $slug );
+			}
+		}
+		return $post;
+	},
+	10,
+	2
 );

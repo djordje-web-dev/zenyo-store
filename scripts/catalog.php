@@ -404,4 +404,21 @@ zenyo_simple(
 zenyo_simple( array( 'sku' => 'ZY-ACC-02', 'name' => 'Cap', 'cats' => array( $cat_acc ), 'image' => 'accessory02.jpg' ) );
 zenyo_simple( array( 'sku' => 'ZY-ACC-03', 'name' => 'Keychain', 'cats' => array( $cat_acc ), 'image' => 'accessory03.jpg' ) );
 
+/* ---------- Oprema ---------- */
+
+WP_CLI::log( 'Oprema' );
+
+// Stigle su fotografije, ali jos nema cena, opisa ni kategorije: ulaze kao nacrti (ne vide se na sajtu).
+// Nazivi su privremeni. Galeriju dodaje product-images.php.
+$equipment = array(
+	array( 'ZY-EQ-BAG', 'Sports Bag', 'bag-01.jpg' ),
+	array( 'ZY-EQ-BOARD', 'Balance Board', 'balance-board-01.jpg' ),
+	array( 'ZY-EQ-ROPE', 'Battle Rope', 'battle-rope-01.jpg' ),
+	array( 'ZY-EQ-GRIP', 'Pull-Up Grip Balls', 'grip-balls-01.jpg' ),
+	array( 'ZY-EQ-JUMP', 'Jump Rope', 'jump-rope-01.jpg' ),
+);
+foreach ( $equipment as $e ) {
+	zenyo_simple( array( 'sku' => $e[0], 'name' => $e[1], 'cats' => array(), 'image' => $e[2] ) );
+}
+
 WP_CLI::success( 'Katalog unet.' );

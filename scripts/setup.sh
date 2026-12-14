@@ -52,6 +52,7 @@ wp eval-file "$ZENYO_SCRIPTS"/payments.php
 
 echo "== 4/5 Katalog"
 wp eval-file "$ZENYO_SCRIPTS"/catalog.php
+wp eval-file "$ZENYO_SCRIPTS"/product-images.php
 wp eval-file "$ZENYO_SCRIPTS"/categories.php
 wp eval-file "$ZENYO_SCRIPTS"/product-content.php
 wp eval-file "$ZENYO_SCRIPTS"/pages.php

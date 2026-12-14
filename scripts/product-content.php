@@ -2,8 +2,11 @@
 /**
  * Pocetni sadrzaj za stranice kimona: "Product details" i tabela velicina.
  * Upisuje samo tamo gde je prazno, pa ne gazi izmene iz admina.
- * Tabele su prazne ("—") dok ne stignu zvanicne adidas mere.
+ * Mere i uputstvo za odrzavanje su zvanicni adidas podaci (lib-size-guide.php);
+ * zamenjuju i staru praznu tabelu ("—"), ako u adminu nije menjana.
  */
+
+require_once ( getenv( 'ZENYO_SCRIPTS' ) ?: '/scripts' ) . '/lib-size-guide.php';
 
 $zenyo_gis = array(
 	'ZY-GI-IJF'  => array( '750 g', array( 165, 170, 175, 180, 185 ) ),
@@ -19,17 +22,11 @@ foreach ( $zenyo_gis as $sku => $gi ) {
 	if ( '' === trim( $product->get_description() ) ) {
 		$product->set_description( '<p><strong>Fabric weight:</strong> ' . $gi[0] . '</p>' );
 	}
-	if ( '' === (string) $product->get_meta( '_zenyo_size_guide' ) ) {
-		$rows = '';
-		foreach ( $gi[1] as $size ) {
-			$rows .= '<tr><th scope="row">' . $size . '</th><td>—</td><td>—</td><td>—</td><td>—</td></tr>';
-		}
-		$product->update_meta_data(
-			'_zenyo_size_guide',
-			'<p>Sizes by height in cm.</p>'
-			. '<table><thead><tr><th scope="col">Size</th><th scope="col">Height</th><th scope="col">Jacket</th><th scope="col">Sleeve</th><th scope="col">Trousers</th></tr></thead>'
-			. '<tbody>' . $rows . '</tbody></table>'
-		);
+	if ( zenyo_size_guide_is_placeholder( $product->get_meta( '_zenyo_size_guide' ) ) ) {
+		$product->update_meta_data( '_zenyo_size_guide', zenyo_size_guide_html( $sku, $gi[1], 'en' ) );
+	}
+	if ( '' === (string) $product->get_meta( '_zenyo_care' ) ) {
+		$product->update_meta_data( '_zenyo_care', zenyo_gi_care( 'en' ) );
 	}
 	$product->save();
 	WP_CLI::log( '  ' . $product->get_name() );

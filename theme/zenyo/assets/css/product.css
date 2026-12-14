@@ -17,26 +17,37 @@
 /* ---------- Galerija ---------- */
 .zy-gallery { display: flex; align-items: flex-start; gap: 16px; min-width: 0; }
 
-.zy-gallery__thumbs { width: 84px; flex-shrink: 0; display: flex; flex-direction: column; gap: 12px; }
+/* Slika se nikad ne opseca: prikazuje se cela, najvise koliko staje u visinu ekrana.
+   Uspravne fotografije su zato uze od kolone, a polozene nize. */
+.zy-gallery { --zy-gallery-h: clamp(560px, calc(100vh - 190px), 960px); }
+
+/* Sa mnogo slika kolona slicica ostaje visoka kao glavna slika i klizi se unutar nje. */
+.zy-gallery__thumbs {
+  width: 84px; flex-shrink: 0; display: flex; flex-direction: column; gap: 12px;
+  max-height: var(--zy-gallery-h); overflow-y: auto; scrollbar-width: none;
+}
+.zy-gallery__thumbs::-webkit-scrollbar { display: none; }
 .zy-gallery__thumb {
-  position: relative; width: 84px; height: 100px; padding: 0; overflow: hidden;
+  position: relative; width: 84px; height: 100px; padding: 0; overflow: hidden; flex-shrink: 0;
   background: #f3eee7; border: 1px solid var(--zy-line); border-radius: 0; cursor: pointer;
   transition: border-color 200ms ease;
 }
+.zy-gallery__thumb[hidden] { display: none; }
 .zy-gallery__thumb:hover { border-color: rgba(10, 10, 10, 0.4); }
 .zy-gallery__thumb[aria-pressed="true"] { border-color: var(--zy-ink); }
 .zy-gallery__thumb img {
   position: absolute; inset: 0; width: 100%; height: 100% !important;
-  object-fit: cover; display: block; max-width: none;
+  object-fit: cover; object-position: 50% 20%; display: block; max-width: none;
 }
 
-.zy-gallery__main {
-  position: relative; flex-grow: 1; min-width: 0; height: 680px; overflow: hidden;
-  background-color: #f3eee7;
+.zy-gallery__main { flex-grow: 1; min-width: 0; }
+.zy-gallery__frame {
+  position: relative; display: inline-block; vertical-align: top; max-width: 100%;
+  background-color: #f3eee7; line-height: 0;
 }
 .zy-gallery img.zy-gallery__img {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover; display: block; max-width: none;
+  display: block; width: auto; height: auto;
+  max-width: 100%; max-height: var(--zy-gallery-h);
 }
 .zy-gallery__zoom {
   position: absolute; right: 0; bottom: 0; width: 52px; height: 52px;
@@ -261,8 +272,10 @@
   /* Tablet: slika i kupovina ostaju jedno pored drugog, samo uze. */
   .zy-product__top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; }
   .zy-gallery { flex-direction: column-reverse; }
-  .zy-gallery__thumbs { width: auto; flex-direction: row; flex-wrap: wrap; }
-  .zy-gallery__main { width: 100%; height: auto; aspect-ratio: 4 / 5; }
+  .zy-gallery__thumbs { width: auto; max-height: none; overflow: visible; flex-direction: row; flex-wrap: wrap; }
+  .zy-gallery__main { width: 100%; }
+  .zy-gallery__frame { display: block; }
+  .zy-gallery img.zy-gallery__img { width: 100%; max-height: none; }
 }
 @media (max-width: 900px) {
   .zy-stack__item, .zy-stack__foot { grid-template-columns: minmax(0, 1fr); row-gap: 32px; }
