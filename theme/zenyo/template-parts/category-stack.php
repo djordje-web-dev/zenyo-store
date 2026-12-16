@@ -29,11 +29,24 @@ get_header();
 			}
 			$zenyo_image_id = (int) $zenyo_product->get_image_id();
 			$zenyo_focus    = (string) $zenyo_product->get_meta( '_zenyo_focus' );
+			// Slicice ostalih slika: samo za proizvod bez izbora boje. Kod pojaseva u boji sliku menja izbor boje.
+			$zenyo_images = $zenyo_product->get_attribute( 'pa_colour' ) ? array() : array_values( array_filter( array_merge( array( $zenyo_image_id ), $zenyo_product->get_gallery_image_ids() ) ) );
 			?>
 			<section class="zy-stack__item" data-zy-product aria-labelledby="zy-buy-title-<?php echo (int) $zenyo_product->get_id(); ?>">
-				<div class="zy-stack__media">
-					<?php if ( $zenyo_image_id ) : ?>
-						<img data-zy-main src="<?php echo esc_url( wp_get_attachment_image_url( $zenyo_image_id, 'full' ) ); ?>" alt="<?php echo esc_attr( get_post_meta( $zenyo_image_id, '_wp_attachment_image_alt', true ) ?: $zenyo_product->get_name() ); ?>"<?php echo $zenyo_focus ? ' style="object-position: ' . esc_attr( $zenyo_focus ) . ';"' : ''; ?>>
+				<div class="zy-stack__visual">
+					<div class="zy-stack__media">
+						<?php if ( $zenyo_image_id ) : ?>
+							<img data-zy-main src="<?php echo esc_url( wp_get_attachment_image_url( $zenyo_image_id, 'full' ) ); ?>" alt="<?php echo esc_attr( get_post_meta( $zenyo_image_id, '_wp_attachment_image_alt', true ) ?: $zenyo_product->get_name() ); ?>"<?php echo $zenyo_focus ? ' style="object-position: ' . esc_attr( $zenyo_focus ) . ';"' : ''; ?>>
+						<?php endif; ?>
+					</div>
+					<?php if ( count( $zenyo_images ) > 1 ) : ?>
+						<div class="zy-stack__thumbs" role="group" aria-label="<?php esc_attr_e( 'Choose image', 'zenyo' ); ?>">
+							<?php foreach ( $zenyo_images as $zenyo_i => $zenyo_id ) : ?>
+								<button type="button" class="zy-gallery__thumb" data-zy-thumb data-full="<?php echo esc_url( wp_get_attachment_image_url( $zenyo_id, 'full' ) ); ?>" data-alt="<?php echo esc_attr( get_post_meta( $zenyo_id, '_wp_attachment_image_alt', true ) ); ?>" aria-pressed="<?php echo 0 === $zenyo_i ? 'true' : 'false'; ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %d: redni broj slike */ __( 'Image %d', 'zenyo' ), $zenyo_i + 1 ) ); ?>">
+									<?php echo wp_get_attachment_image( $zenyo_id, 'woocommerce_thumbnail', false, array( 'alt' => '' ) ); ?>
+								</button>
+							<?php endforeach; ?>
+						</div>
 					<?php endif; ?>
 				</div>
 				<?php
