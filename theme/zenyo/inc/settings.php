@@ -18,7 +18,7 @@ function zenyo_settings_fields() {
 		'instagram_url' => array( 'Instagram link', 'https://www.instagram.com/zenyostore/' ),
 		'delivery_line'   => array( 'Proizvod: rok isporuke', 'Delivery 1–3 business days' ),
 		'returns_summary' => array( 'Proizvod: kratko o povracaju i zameni', '' ),
-		'hero_text'     => array( 'Pocetna: recenica iznad dugmeta Shop', 'adidas Combat Sports gear for judo and beyond.' ),
+		'hero_text'     => array( 'Pocetna: recenica iznad dugmeta Shop', 'adidas Combat Sports gear for judo.' ),
 		// Za Google: naslov kartice na pocetnoj i kratak opis sajta (do 155 znakova) koji se vidi u rezultatima pretrage.
 		'seo_title'       => array( 'Google: naslov pocetne', 'ZENYO | Judo gear and Japanese-inspired objects' ),
 		'seo_description' => array( 'Google: opis sajta (do 155 znakova)', 'ZENYO online store: judo gis and belts, plus art, jewellery and accessories inspired by judo and Japanese culture. Delivery across Serbia.' ),
@@ -28,7 +28,7 @@ function zenyo_settings_fields() {
 		'returns_summary_sr' => array( 'Proizvod: kratko o povracaju i zameni (srpski)', '' ),
 		'seo_title_sr'       => array( 'Google: naslov pocetne (srpski)', 'ZENYO | Oprema za džudo i predmeti japanske inspiracije' ),
 		'seo_description_sr' => array( 'Google: opis sajta (srpski)', 'ZENYO internet prodavnica: kimona i pojasevi za džudo, umetnost, nakit i dodaci inspirisani džudoom i japanskom kulturom. Dostava u Srbiji.' ),
-		'hero_text_sr'       => array( 'Pocetna: recenica iznad dugmeta Shop (srpski)', 'adidas Combat Sports oprema za džudo i druge borilačke sportove.' ),
+		'hero_text_sr'       => array( 'Pocetna: recenica iznad dugmeta Shop (srpski)', 'adidas Combat Sports oprema za džudo.' ),
 	);
 }
 
