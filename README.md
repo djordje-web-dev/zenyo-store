@@ -107,7 +107,7 @@ Kartice idu preko Raiffeisen banke, njihovim dodatkom „Raiffeisen Payment Gate
 - zaliha je 10 komada po varijaciji;
 - dostava je 390 RSD (standardna) i 590 RSD (ekspres), iz dizajna;
 - Cap, Keychain i oprema u kategoriji Gear (torba, balans daska, konopac, kugle za zgibove, vijaca) imaju privremenu cenu od 1 RSD (`ZENYO_PLACEHOLDER_PRICE` u `scripts/catalog.php`), da bi se videli u prodavnici. Prave cene se unose u adminu; oprema nema ni opis, a nazivi su privremeni;
-- Belts i kategorije unutar ZENYO i dalje imaju slike iz dizajna. IJF, Training, Kids i Gear imaju prave slike (`seed/images/cat-*.jpg`), isecene u razmeri okvira na Shop Index-u;
+- kategorije unutar ZENYO i dalje imaju slike iz dizajna. IJF, Training, Kids, Belts i Gear imaju prave slike (`seed/images/cat-*.jpg`), isecene u razmeri okvira na Shop Index-u;
 - srpske nazive i tekstove sam preveo ja; treba ih procitati i ispraviti po ukusu;
 - adrese su iste na oba jezika (`/shop/`, `/product/...`), nisu prevedene;
 - pravni tekstovi (Terms, Privacy, Cookies, Shipping & Returns) su nacrti i cekaju pregled pravnika;

@@ -22,6 +22,19 @@ function zp_ul( $items ) {
 function zp_html( $html ) {
 	return "<!-- wp:html -->\n{$html}\n<!-- /wp:html -->\n\n";
 }
+/**
+ * Na postojecoj stranici menja jedan deo teksta drugim. Radi samo ako stari deo stoji netaknut,
+ * pa ne gazi ono sto je u adminu vec prepravljeno. Vraca true ako je zamena uradjena.
+ */
+function zp_swap_block( $page_id, $old, $new ) {
+	$post = get_post( $page_id );
+	$old  = trim( $old );
+	if ( ! $post || false === strpos( $post->post_content, $old ) ) {
+		return false;
+	}
+	$content = str_replace( $old, trim( $new ), $post->post_content );
+	return ! is_wp_error( wp_update_post( wp_slash( array( 'ID' => $post->ID, 'post_content' => $content ) ), true ) );
+}
 /** Pitanje i odgovor: blok "Details" (naslov = pitanje). */
 function zp_qa( $question, $answer_html, $open = false ) {
 	$attr = $open ? ' {"showContent":true}' : '';

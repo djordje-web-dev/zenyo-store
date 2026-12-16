@@ -100,3 +100,41 @@ function zenyo_breadcrumb() {
 	}
 	echo '</ol></nav>';
 }
+
+/**
+ * Znakovi kartica u futeru (banka ih trazi na svakoj stranici).
+ * Fajlovi su u assets/img/cards/. Prikazuje se samo ono sto u folderu postoji, pa kad banka posalje
+ * zvanicne znakove dovoljno je ubaciti fajl pod imenom sa spiska (PNG ili SVG, visine bar 72 px).
+ * Visa, Mastercard i DinaCard su privremeno iz dodatka banke.
+ * Treci podatak je link: banka u uputstvu navodi na koju adresu koji znak mora da vodi.
+ */
+function zenyo_card_marks() {
+	$marks = array(
+		array( 'visa', 'Visa', '' ),
+		array( 'mastercard', 'Mastercard', '' ),
+		array( 'maestro', 'Maestro', '' ),
+		array( 'dinacard', 'DinaCard', '' ),
+		array( 'visa-secure', 'Visa Secure', '' ),
+		array( 'mastercard-id-check', 'Mastercard ID Check', '' ),
+		array( 'raiffeisen', 'Raiffeisen banka', 'https://www.raiffeisenbank.rs/' ),
+	);
+	$out   = '';
+	foreach ( $marks as $mark ) {
+		list( $name, $alt, $url ) = $mark;
+		$file                     = '';
+		foreach ( array( 'svg', 'png' ) as $ext ) {
+			if ( file_exists( ZENYO_DIR . '/assets/img/cards/' . $name . '.' . $ext ) ) {
+				$file = $name . '.' . $ext;
+				break;
+			}
+		}
+		if ( '' === $file ) {
+			continue;
+		}
+		$img  = '<img src="' . esc_url( ZENYO_URI . '/assets/img/cards/' . $file ) . '" alt="' . esc_attr( $alt ) . '">';
+		$out .= '<li>' . ( $url ? '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . $img . '</a>' : $img ) . '</li>';
+	}
+	if ( '' !== $out ) {
+		echo '<ul class="zy-footer__cards" aria-label="' . esc_attr__( 'Accepted cards', 'zenyo' ) . '">' . $out . '</ul>'; // phpcs:ignore
+	}
+}

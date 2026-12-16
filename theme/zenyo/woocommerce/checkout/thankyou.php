@@ -108,6 +108,9 @@ if ( $zenyo_failed ) {
 						<span class="zy-thanks__note"><?php echo esc_html( $zenyo_pay['note'] ); ?></span>
 					<?php endif; ?>
 				</dd>
+				<?php foreach ( zenyo_order_card_details( $order ) as $zenyo_label => $zenyo_value ) : // samo kod placanja karticom ?>
+					<dt><?php echo esc_html( $zenyo_label ); ?></dt><dd><?php echo esc_html( $zenyo_value ); ?></dd>
+				<?php endforeach; ?>
 			</dl>
 			<?php
 			// Ovde nacin placanja ispisuje svoja uputstva (npr. podaci za uplatu na racun).

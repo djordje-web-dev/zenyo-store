@@ -315,6 +315,45 @@ add_action(
 	5
 );
 
+/**
+ * Podaci o placanju karticom koje banka trazi da kupac dobije posle placanja:
+ * broj transakcije kod banke, vreme placanja i naplaceni iznos.
+ * Vraca [ natpis => vrednost ]; prazno ako porudzbina nije placana karticom.
+ * Prikazuju se na stranici "Hvala" i u mejlovima o porudzbini.
+ * (Autorizacioni kod dodatak banke ne cuva, pa ga ovde nema.)
+ */
+function zenyo_order_card_details( $order ) {
+	if ( 'raiaccept' !== $order->get_payment_method() || '' === (string) $order->get_transaction_id() ) {
+		return array();
+	}
+	$rows = array( __( 'Transaction number', 'zenyo' ) => $order->get_transaction_id() );
+	if ( $order->get_date_paid() ) {
+		$rows[ __( 'Payment date', 'zenyo' ) ]   = wc_format_datetime( $order->get_date_paid(), 'j. n. Y, H:i' );
+		$rows[ __( 'Amount charged', 'zenyo' ) ] = html_entity_decode( wp_strip_all_tags( wc_price( $order->get_total(), array( 'currency' => $order->get_currency() ) ) ), ENT_QUOTES, 'UTF-8' );
+	}
+	return $rows;
+}
+
+// Isti podaci u mejlovima o porudzbini (kupcu i prodavcu), ispod tabele sa stavkama.
+add_filter(
+	'woocommerce_email_order_meta_fields',
+	function ( $fields, $sent_to_admin, $order ) {
+		if ( ! $order instanceof WC_Order ) {
+			return $fields;
+		}
+		$i = 0;
+		foreach ( zenyo_order_card_details( $order ) as $label => $value ) {
+			$fields[ 'zenyo_card_' . ( ++$i ) ] = array(
+				'label' => $label,
+				'value' => $value,
+			);
+		}
+		return $fields;
+	},
+	10,
+	3
+);
+
 /** Naslov stranice za korpu, naplatu i "Hvala" (umesto naziva WordPress stranice). */
 function zenyo_flow_title() {
 	if ( is_wc_endpoint_url( 'order-received' ) ) {

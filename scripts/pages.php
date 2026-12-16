@@ -132,7 +132,21 @@ $terms .= zp_ul(
 	)
 );
 $terms .= zp_h2( '4. Payment' );
-$terms .= zp_p( 'The payment methods that are available are shown at checkout. With cash on delivery you pay the courier when you receive your order.' );
+// Stari tekst ovog odeljka (samo pouzece). Cuva se da bi se na vec napravljenoj stranici zamenio novim; vidi dole.
+$terms_pay_old = zp_p( 'The payment methods that are available are shown at checkout. With cash on delivery you pay the courier when you receive your order.' );
+// Tekst o placanju karticom: izjave koje banke po pravilu traze (bezbednost podataka, valuta, povracaj na karticu).
+// Konacan tekst uskladiti sa spiskom koji banka posalje uz ugovor.
+$terms_pay  = zp_p( 'The payment methods that are available are shown at checkout.' );
+$terms_pay .= zp_ul(
+	array(
+		'<strong>Cash on delivery:</strong> you pay the courier when you receive your order.',
+		'<strong>Payment card:</strong> Visa, Mastercard or DinaCard, online, when you place the order.',
+	)
+);
+$terms_pay .= zp_p( 'Card payments are made on the secure payment page of Raiffeisen Bank, to which you are taken after you confirm the order. You enter your card details only there; we never see or store them. The transfer of data is encrypted, and your bank may ask you to confirm the payment additionally (3-D Secure).' );
+$terms_pay .= zp_p( 'Your card is charged in Serbian dinars (RSD), in the amount shown at checkout. If your card is issued in another currency, the conversion is done by your bank at its own rate.' );
+$terms_pay .= zp_p( 'If you paid by card and we return the money to you, in full or in part and for whatever reason, the refund is made only to the card used for the payment, through the bank.' );
+$terms     .= $terms_pay;
 $terms .= zp_h2( '5. Delivery' );
 $terms .= zp_p( 'We deliver within Serbia. The conditions of delivery are described on the <a href="/shipping-returns/">Shipping &amp; Returns</a> page.' );
 $terms .= zp_h2( '6. Withdrawal, exchanges and complaints' );
@@ -245,6 +259,11 @@ foreach ( $zp_pages as $slug => $page ) {
 	// WordPress pri instalaciji sam napravi praznu "Privacy Policy" kao nacrt; nju zamenjujemo.
 	if ( $existing && 'draft' !== $existing->post_status ) {
 		$zp_ids[ $slug ] = $existing->ID;
+		// Uslovi kupovine: ako odeljak o placanju jos ima stari tekst, menjamo samo njega. Ostatak stranice se ne dira.
+		if ( 'terms' === $slug && zp_swap_block( $existing->ID, $terms_pay_old, $terms_pay ) ) {
+			WP_CLI::log( '  dopunjeno (placanje karticom): ' . $page[0] );
+			continue;
+		}
 		WP_CLI::log( '  preskacem (postoji): ' . $page[0] );
 		continue;
 	}

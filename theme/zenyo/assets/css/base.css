@@ -295,6 +295,12 @@ a.zy-lang__item:hover { color: var(--zy-ink); }
 .zy-footer__col a { font-size: 15px; line-height: 1.5; color: var(--zy-gray); }
 .zy-footer__col a:hover { color: var(--zy-white); }
 
+/* Znakovi kartica: svaki na beloj plocici, jer su znakovi pravljeni za svetlu podlogu. */
+.zy-footer__cards { list-style: none; margin: 48px 0 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.zy-footer__cards li { display: flex; align-items: center; justify-content: center; height: 34px; padding: 6px 10px; background: var(--zy-white); border-radius: 3px; }
+.zy-footer__cards a { display: flex; height: 100%; }
+.zy-footer__cards img { display: block; height: 100%; width: auto; }
+.zy-footer__cards + .zy-footer__bottom { margin-top: 22px; }
 .zy-footer__bottom {
   margin-top: 48px; padding-top: 22px;
   border-top: 1px solid rgba(255, 255, 255, 0.12);

@@ -67,6 +67,8 @@ $zenyo_sep   = '<span class="zy-footer__sep" aria-hidden="true">|</span>';
 
 	</div>
 
+	<?php zenyo_card_marks(); ?>
+
 	<div class="zy-footer__bottom">
 		<address>
 			<span class="zy-footer__row">

@@ -7,7 +7,7 @@
  * Izuzetak je slika: ako kategorija jos ima sliku koju je postavila ova skripta, a ovde je sada
  * navedena druga, slika se menja (i kadriranje sa njom). Slika izabrana u adminu se ne dira.
  *
- * Slike cat-ijf, cat-training, cat-kids i cat-gear su vec isecene u razmeri okvira na Shop Index-u
+ * Slike cat-ijf, cat-training, cat-kids, cat-belts i cat-gear su vec isecene u razmeri okvira na Shop Index-u
  * (kao u dizajnu), pa im je kadriranje 50% 50%.
  */
 
@@ -18,7 +18,7 @@ $zenyo_categories = array(
 	'IJF Competition Judo Gi' => array( '', 1, 'cat-ijf.jpg', '50% 50%', 'light', '' ),
 	'Training Judo Gi'        => array( '', 2, 'cat-training.jpg', '50% 50%', 'light', '' ),
 	'Kids Judo Gi'            => array( '', 3, 'cat-kids.jpg', '50% 50%', 'light', '' ),
-	'Belts'                   => array( '', 4, 'belt-ijf.jpg', '90% 50%', 'light', '' ),
+	'Belts'                   => array( '', 4, 'cat-belts.jpg', '50% 50%', 'light', '' ),
 	'Gear'                    => array( '', 5, 'cat-gear.jpg', '50% 50%', 'light', '' ),
 	'ZENYO'                   => array( '', 6, 'cat-zenyo.jpg', '16% 50%', 'light', 'Objects inspired by judo and Japanese culture.' ),
 	'Art'                     => array( 'ZENYO', 1, 'cat-art.jpg', '50% 50%', 'dark', '' ),

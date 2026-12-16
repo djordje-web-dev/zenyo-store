@@ -131,7 +131,21 @@ $terms .= zp_ul(
 	)
 );
 $terms .= zp_h2( '4. Plaćanje' );
-$terms .= zp_p( 'Dostupni načini plaćanja prikazani su pri poručivanju. Kod plaćanja pouzećem plaćate kuriru kada preuzmete porudžbinu.' );
+// Stari tekst ovog odeljka (samo pouzece). Cuva se da bi se na vec napravljenoj stranici zamenio novim; vidi dole.
+$terms_pay_old = zp_p( 'Dostupni načini plaćanja prikazani su pri poručivanju. Kod plaćanja pouzećem plaćate kuriru kada preuzmete porudžbinu.' );
+// Tekst o placanju karticom: izjave koje banke po pravilu traze (bezbednost podataka, valuta, povracaj na karticu).
+// Konacan tekst uskladiti sa spiskom koji banka posalje uz ugovor.
+$terms_pay  = zp_p( 'Dostupni načini plaćanja prikazani su pri poručivanju.' );
+$terms_pay .= zp_ul(
+	array(
+		'<strong>Pouzećem:</strong> plaćate kuriru kada preuzmete porudžbinu.',
+		'<strong>Platnom karticom:</strong> Visa, Mastercard ili DinaCard, preko interneta, u trenutku poručivanja.',
+	)
+);
+$terms_pay .= zp_p( 'Plaćanje karticom obavlja se na sigurnoj stranici za plaćanje Raiffeisen banke, na koju prelazite kada potvrdite porudžbinu. Podatke o kartici unosite samo tamo; mi ih ne vidimo i ne čuvamo. Prenos podataka je šifrovan, a vaša banka može da zatraži dodatnu potvrdu plaćanja (3-D Secure).' );
+$terms_pay .= zp_p( 'Kartica se zadužuje u dinarima (RSD), u iznosu prikazanom pri poručivanju. Ako je vaša kartica izdata u drugoj valuti, preračunavanje vrši vaša banka po svom kursu.' );
+$terms_pay .= zp_p( 'Ako ste platili karticom, a novac vam vraćamo, delimično ili u celosti i bez obzira na razlog, povraćaj vršimo isključivo na karticu kojom je plaćeno, preko banke.' );
+$terms     .= $terms_pay;
 $terms .= zp_h2( '5. Dostava' );
 $terms .= zp_p( 'Isporučujemo na teritoriji Srbije. Uslovi dostave opisani su na stranici <a href="/shipping-returns/">Dostava i povraćaj</a>.' );
 $terms .= zp_h2( '6. Odustanak, zamena i reklamacije' );
@@ -259,6 +273,11 @@ foreach ( $zs_pages as $slug => $page ) {
 		)
 	);
 	if ( $existing ) {
+		// Uslovi kupovine: ako odeljak o placanju jos ima stari tekst, menjamo samo njega. Ostatak stranice se ne dira.
+		if ( 'terms' === $slug && zp_swap_block( $existing[0]->ID, $terms_pay_old, $terms_pay ) ) {
+			WP_CLI::log( '  dopunjeno (placanje karticom): ' . $page[0] );
+			continue;
+		}
 		WP_CLI::log( '  preskacem (postoji): ' . $page[0] );
 		continue;
 	}
