@@ -65,8 +65,14 @@ $zenyo_photos = array(
 	'ZY-EQ-BOARD' => array( 'images' => zenyo_photo_series( 'balance-board', 2 ) ),
 	'ZY-EQ-ROPE'  => array( 'images' => zenyo_photo_series( 'battle-rope', 2 ) ),
 	'ZY-EQ-GRIP'  => array( 'images' => zenyo_photo_series( 'grip-balls', 2 ) ),
-	'ZY-EQ-JUMP'  => array( 'images' => zenyo_photo_series( 'jump-rope', 2 ) ),
+	// Slika 3 je crvena vijaca (stigla kasnije).
+	'ZY-EQ-JUMP'  => array( 'images' => zenyo_photo_series( 'jump-rope', 3 ) ),
 );
+
+/** Da li je slika iz seed/images vec ubacena u biblioteku medija. */
+function zenyo_image_imported( $file ) {
+	return (bool) get_posts( array( 'post_type' => 'attachment', 'meta_key' => '_zenyo_seed', 'meta_value' => $file, 'numberposts' => 1, 'fields' => 'ids' ) );
+}
 
 foreach ( $zenyo_photos as $sku => $set ) {
 	$product = wc_get_product( wc_get_product_id_by_sku( $sku ) );
@@ -79,6 +85,21 @@ foreach ( $zenyo_photos as $sku => $set ) {
 	$count   = 0;
 	if ( ZENYO_PHOTOS_VERSION === (string) $product->get_meta( '_zenyo_photos' ) ) {
 		$note = 'vec ima fotografije';
+		// Dopuna: slika dodata u spisak naknadno, koja jos nikad nije ubacena, ide na kraj galerije.
+		// Desava se jednom po slici, pa ako se kasnije ukloni u adminu, ne vraca se.
+		$new_ids = array();
+		foreach ( array_slice( $set['images'], 1 ) as $file ) {
+			if ( ! zenyo_image_imported( $file ) && ( $id = zenyo_image( $file ) ) ) {
+				update_post_meta( $id, '_wp_attachment_image_alt', $product->get_name() );
+				$new_ids[] = $id;
+			}
+		}
+		if ( $new_ids ) {
+			$product->set_gallery_image_ids( array_merge( $product->get_gallery_image_ids(), $new_ids ) );
+			$product->save();
+			$count = count( $new_ids );
+			$note  = 'dodato u galeriju: ' . $count;
+		}
 	} elseif ( ( $current && '' === (string) get_post_meta( $current, '_zenyo_seed', true ) ) || $product->get_gallery_image_ids() ) {
 		$note = 'slike menjane u adminu';
 	} else {
