@@ -69,9 +69,14 @@
 /* Napomena: WooCommerce ima pravilo "img { height: auto }"; zato su pravila za slike ovde
    pisana preciznije (npr. ".zy-tile img.zy-tile__img"), da bi slika popunila ceo okvir. */
 
-/* Velika slika. Okvir stoji; menja se samo slika u njemu. */
+/* Velika slika. Okvir stoji; menja se samo slika u njemu.
+   Okvir ima razmeru iz dizajna (376 : 399) na svakoj sirini ekrana: slike kategorija su isecene
+   bas u toj razmeri, pa se vide cele. Da se okvir siri sa ekranom, pregledac bi ih dodatno sekao. */
+.zy-shopx { --zy-panel-ratio: 376 / 399; }
 .zy-shopx__panel {
-  flex: 1 1 560px; min-width: 0;
+  flex: 0 0 auto; aspect-ratio: var(--zy-panel-ratio); margin-left: auto;
+  /* Na niskom a sirokom prozoru spisak levo zadrzava bar 360 px. */
+  max-width: calc(100% - 360px - clamp(32px, 5vw, 80px)); min-width: 0;
   position: relative; overflow: hidden; display: block;
   align-self: stretch; min-height: 0;
   text-decoration: none; color: var(--zy-ink);
@@ -222,7 +227,8 @@
   /* Redosled: naslov, slika, spisak. Slika se sama smenjuje (shop-index.js), jer na dodir nema prelaska misem. */
   .zy-shopx__left { display: contents; }
   .zy-shopx__head { order: 1; gap: 14px; }
-  .zy-shopx__panel { order: 2; flex: none; aspect-ratio: 4 / 3; max-height: 62vh; }
+  /* Ista razmera kao na racunaru; okvir je najvise 62% visine ekrana, pa je na tabletu uzi od stranice. */
+  .zy-shopx__panel { order: 2; flex: none; align-self: center; margin-left: 0; max-width: 100%; width: min(100%, calc(62vh * 376 / 399)); }
   .zy-shopx__nav { order: 3; }
   .zy-shopx__row { padding: 18px 0 16px; }
   .zy-tiles { grid-template-columns: minmax(0, 1fr); row-gap: 32px; }
@@ -232,5 +238,5 @@
 }
 @media (max-width: 700px) {
   .zy-list__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 16px; }
-  .zy-shopx__panel { aspect-ratio: 1 / 1; }
+  .zy-shopx__panel { width: 100%; }
 }

@@ -18,7 +18,7 @@ function zenyo_settings_fields() {
 		'instagram_url' => array( 'Instagram link', 'https://www.instagram.com/zenyostore/' ),
 		'delivery_line'   => array( 'Proizvod: rok isporuke', 'Delivery 1–3 business days' ),
 		'returns_summary' => array( 'Proizvod: kratko o povracaju i zameni', '' ),
-		'hero_text'     => array( 'Pocetna: recenica iznad dugmeta Shop', 'adidas Combat Sports gear for judo and beyond is on its way. Get ready to gear up.' ),
+		'hero_text'     => array( 'Pocetna: recenica iznad dugmeta Shop', 'adidas Combat Sports gear for judo and beyond.' ),
 		// Za Google: naslov kartice na pocetnoj i kratak opis sajta (do 155 znakova) koji se vidi u rezultatima pretrage.
 		'seo_title'       => array( 'Google: naslov pocetne', 'ZENYO | Judo gear and Japanese-inspired objects' ),
 		'seo_description' => array( 'Google: opis sajta (do 155 znakova)', 'ZENYO online store: judo gis and belts, plus art, jewellery and accessories inspired by judo and Japanese culture. Delivery across Serbia.' ),
@@ -28,7 +28,7 @@ function zenyo_settings_fields() {
 		'returns_summary_sr' => array( 'Proizvod: kratko o povracaju i zameni (srpski)', '' ),
 		'seo_title_sr'       => array( 'Google: naslov pocetne (srpski)', 'ZENYO | Oprema za džudo i predmeti japanske inspiracije' ),
 		'seo_description_sr' => array( 'Google: opis sajta (srpski)', 'ZENYO internet prodavnica: kimona i pojasevi za džudo, umetnost, nakit i dodaci inspirisani džudoom i japanskom kulturom. Dostava u Srbiji.' ),
-		'hero_text_sr'       => array( 'Pocetna: recenica iznad dugmeta Shop (srpski)', 'adidas Combat Sports oprema za džudo i druge borilačke sportove uskoro stiže. Spremite se.' ),
+		'hero_text_sr'       => array( 'Pocetna: recenica iznad dugmeta Shop (srpski)', 'adidas Combat Sports oprema za džudo i druge borilačke sportove.' ),
 	);
 }
 
@@ -46,16 +46,18 @@ function zenyo_hero_poster_url() {
 	return $url ? $url : ZENYO_URI . '/assets/img/hero-poster.jpg';
 }
 
-/** Uspravan video za telefon. Prazno ako nije izabran: tada i telefon dobija obican video. */
+/** Uspravan video za telefon: onaj izabran u adminu, ili fajl iz teme ako nista nije izabrano. */
 function zenyo_hero_phone_video_url() {
-	$id = (int) get_theme_mod( 'zenyo_hero_video_phone', 0 );
-	return $id ? (string) wp_get_attachment_url( $id ) : '';
+	$id  = (int) get_theme_mod( 'zenyo_hero_video_phone', 0 );
+	$url = $id ? (string) wp_get_attachment_url( $id ) : '';
+	return $url ? $url : ZENYO_URI . '/assets/video/hero-phone.mp4';
 }
 
-/** Uspravna slika za telefon dok se video ucitava. Prazno ako nije izabrana: tada se koristi obicna slika. */
+/** Uspravna slika za telefon dok se video ucitava: ona izabrana u adminu, ili fajl iz teme. */
 function zenyo_hero_phone_poster_url() {
-	$id = (int) get_theme_mod( 'zenyo_hero_poster_phone', 0 );
-	return $id ? (string) wp_get_attachment_image_url( $id, 'full' ) : '';
+	$id  = (int) get_theme_mod( 'zenyo_hero_poster_phone', 0 );
+	$url = $id ? (string) wp_get_attachment_image_url( $id, 'full' ) : '';
+	return $url ? $url : ZENYO_URI . '/assets/img/hero-poster-phone.jpg';
 }
 
 /** Vrednost podesavanja, ili primer iz dizajna ako nista nije uneto. */
@@ -172,7 +174,7 @@ add_action(
 				'zenyo_hero_video_phone',
 				array(
 					'label'       => 'Pocetna: video za telefon (uspravan)',
-					'description' => 'MP4, 1080x1920 (uspravno), bez zvuka, do 4 MB. Prazno = i telefon prikazuje obican video.',
+					'description' => 'MP4, 1080x1920 (uspravno), bez zvuka, do 4 MB. Prazno = uspravan video iz teme.',
 					'section'     => 'zenyo_contact',
 					'mime_type'   => 'video',
 				)
@@ -185,7 +187,7 @@ add_action(
 				'zenyo_hero_poster_phone',
 				array(
 					'label'       => 'Pocetna: slika za telefon dok se video ucitava (uspravna)',
-					'description' => 'Prvi kadar uspravnog videa. Prazno = koristi se obicna slika.',
+					'description' => 'Prvi kadar uspravnog videa. Prazno = uspravna slika iz teme.',
 					'section'     => 'zenyo_contact',
 					'mime_type'   => 'image',
 				)

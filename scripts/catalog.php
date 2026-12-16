@@ -10,6 +10,8 @@
 require_once ( getenv( 'ZENYO_SCRIPTS' ) ?: '/scripts' ) . '/lib-image.php';
 
 const ZENYO_SEED_STOCK = 10;
+// Privremena cena (RSD) za proizvode kojima prava cena jos nije poznata, da bi se videli u prodavnici.
+const ZENYO_PLACEHOLDER_PRICE = 1;
 
 /* ---------- pomocne funkcije ---------- */
 
@@ -179,7 +181,8 @@ $cat_ijf      = zenyo_cat( 'IJF Competition Judo Gi' );
 $cat_training = zenyo_cat( 'Training Judo Gi' );
 $cat_kids     = zenyo_cat( 'Kids Judo Gi' );
 $cat_belts    = zenyo_cat( 'Belts' );
-$cat_zenyo    = zenyo_cat( 'ZENYO' );
+$cat_gear     = zenyo_cat( 'Gear' );
+$cat_zenyo   = zenyo_cat( 'ZENYO' );
 $cat_art      = zenyo_cat( 'Art', $cat_zenyo );
 $cat_jewel    = zenyo_cat( 'Jewellery', $cat_zenyo );
 $cat_acc      = zenyo_cat( 'Accessories', $cat_zenyo );
@@ -400,16 +403,16 @@ zenyo_simple(
 		'short' => 'A minimalist bottle for training, travel and everyday use. Inspired by Japanese aesthetics and made for an active lifestyle.',
 	)
 );
-// Cap i Keychain jos nemaju cenu ni opis: ulaze kao nacrti.
-zenyo_simple( array( 'sku' => 'ZY-ACC-02', 'name' => 'Cap', 'cats' => array( $cat_acc ), 'image' => 'accessory02.jpg' ) );
-zenyo_simple( array( 'sku' => 'ZY-ACC-03', 'name' => 'Keychain', 'cats' => array( $cat_acc ), 'image' => 'accessory03.jpg' ) );
+// Cap i Keychain jos nemaju pravu cenu ni opis: privremena cena.
+zenyo_simple( array( 'sku' => 'ZY-ACC-02', 'name' => 'Cap', 'cats' => array( $cat_acc ), 'image' => 'accessory02.jpg', 'price' => ZENYO_PLACEHOLDER_PRICE ) );
+zenyo_simple( array( 'sku' => 'ZY-ACC-03', 'name' => 'Keychain', 'cats' => array( $cat_acc ), 'image' => 'accessory03.jpg', 'price' => ZENYO_PLACEHOLDER_PRICE ) );
 
-/* ---------- Oprema ---------- */
+/* ---------- Gear (oprema) ---------- */
 
-WP_CLI::log( 'Oprema' );
+WP_CLI::log( 'Gear' );
 
-// Stigle su fotografije, ali jos nema cena, opisa ni kategorije: ulaze kao nacrti (ne vide se na sajtu).
-// Nazivi su privremeni. Galeriju dodaje product-images.php.
+// Stigle su fotografije, ali jos nema pravih cena ni opisa: privremena cena, nazivi su privremeni.
+// Galeriju dodaje product-images.php.
 $equipment = array(
 	array( 'ZY-EQ-BAG', 'Sports Bag', 'bag-01.jpg' ),
 	array( 'ZY-EQ-BOARD', 'Balance Board', 'balance-board-01.jpg' ),
@@ -418,7 +421,27 @@ $equipment = array(
 	array( 'ZY-EQ-JUMP', 'Jump Rope', 'jump-rope-01.jpg' ),
 );
 foreach ( $equipment as $e ) {
-	zenyo_simple( array( 'sku' => $e[0], 'name' => $e[1], 'cats' => array(), 'image' => $e[2] ) );
+	zenyo_simple( array( 'sku' => $e[0], 'name' => $e[1], 'cats' => array( $cat_gear ), 'image' => $e[2], 'price' => ZENYO_PLACEHOLDER_PRICE ) );
+}
+
+/* ---------- Dopuna ranije unetih proizvoda bez cene ---------- */
+
+// Na sajtu koji je podesen ranije ovi proizvodi vec postoje kao nacrti bez cene, pa ih unos iznad preskace.
+// Ovde dobijaju privremenu cenu i objavljuju se, a oprema ulazi u Gear. Proizvod koji vec ima cenu se ne dira.
+$zenyo_no_price = array( 'ZY-ACC-02' => 0, 'ZY-ACC-03' => 0 ) + array_fill_keys( array_column( $equipment, 0 ), $cat_gear );
+foreach ( $zenyo_no_price as $sku => $cat ) {
+	$product = wc_get_product( wc_get_product_id_by_sku( $sku ) );
+	if ( ! $product || '' !== (string) $product->get_regular_price() ) {
+		continue;
+	}
+	$product->set_regular_price( (string) ZENYO_PLACEHOLDER_PRICE );
+	$product->set_status( 'publish' );
+	// Bez kategorije = samo podrazumevana "Uncategorized".
+	if ( $cat && ! array_diff( $product->get_category_ids(), array( (int) get_option( 'default_product_cat' ) ) ) ) {
+		$product->set_category_ids( array( $cat ) );
+	}
+	$product->save();
+	WP_CLI::log( '  ~ ' . $product->get_name() . ': privremena cena ' . ZENYO_PLACEHOLDER_PRICE . ' RSD, objavljen' );
 }
 
 WP_CLI::success( 'Katalog unet.' );

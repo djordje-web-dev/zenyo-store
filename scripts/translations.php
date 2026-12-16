@@ -94,7 +94,7 @@ zt_product( 'ZY-ACC-01', array( '_zenyo_title_sr' => 'Flaša za vodu', '_zenyo_e
 zt_product( 'ZY-ACC-02', array( '_zenyo_title_sr' => 'Kačket' ) );
 zt_product( 'ZY-ACC-03', array( '_zenyo_title_sr' => 'Privezak za ključeve' ) );
 
-// Oprema (nacrti).
+// Oprema (kategorija Gear).
 zt_product( 'ZY-EQ-BAG', array( '_zenyo_title_sr' => 'Sportska torba' ) );
 zt_product( 'ZY-EQ-BOARD', array( '_zenyo_title_sr' => 'Balans daska' ) );
 zt_product( 'ZY-EQ-ROPE', array( '_zenyo_title_sr' => 'Konopac za trening' ) );
@@ -107,6 +107,7 @@ zt_product( 'ZY-EQ-JUMP', array( '_zenyo_title_sr' => 'Vijača' ) );
 zt_term( 'IJF Competition Judo Gi', 'product_cat', array( 'zenyo_name_sr' => 'IJF takmičarski kimono za džudo' ) );
 zt_term( 'Training Judo Gi', 'product_cat', array( 'zenyo_name_sr' => 'Trening kimono za džudo' ) );
 zt_term( 'Kids Judo Gi', 'product_cat', array( 'zenyo_name_sr' => 'Dečiji kimono za džudo' ) );
+zt_term( 'Gear', 'product_cat', array( 'zenyo_name_sr' => 'Oprema' ) );
 zt_term( 'ZENYO', 'product_cat', array( 'zenyo_description_sr' => 'Predmeti inspirisani džudoom i japanskom kulturom.' ) );
 zt_term( 'Art', 'product_cat', array( 'zenyo_name_sr' => 'Umetnost', 'zenyo_description_sr' => 'Japanski pojmovi koji inspirišu svakodnevni život.', 'zenyo_select_label_sr' => 'Izaberite rad' ) );
 zt_term( 'Jewellery', 'product_cat', array( 'zenyo_name_sr' => 'Nakit', 'zenyo_description_sr' => 'Nakit japanske inspiracije za svaki dan.', 'zenyo_select_label_sr' => 'Izaberite nakit' ) );

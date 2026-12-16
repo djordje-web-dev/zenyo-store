@@ -3,17 +3,24 @@
  * Slike, kadriranje, redosled i opisi kategorija, kao u dizajnu.
  * Pokrece se kroz setup.sh posle catalog.php. Upisuje samo ono sto jos nije podeseno,
  * pa ne gazi izmene napravljene u adminu.
+ *
+ * Izuzetak je slika: ako kategorija jos ima sliku koju je postavila ova skripta, a ovde je sada
+ * navedena druga, slika se menja (i kadriranje sa njom). Slika izabrana u adminu se ne dira.
+ *
+ * Slike cat-ijf, cat-training, cat-kids i cat-gear su vec isecene u razmeri okvira na Shop Index-u
+ * (kao u dizajnu), pa im je kadriranje 50% 50%.
  */
 
 require_once ( getenv( 'ZENYO_SCRIPTS' ) ?: '/scripts' ) . '/lib-image.php';
 
 // naziv => [ roditelj, redosled, slika, kadriranje, boja natpisa, opis ]
 $zenyo_categories = array(
-	'IJF Competition Judo Gi' => array( '', 1, 'ijf.jpg', '50% 50%', 'light', '' ),
-	'Training Judo Gi'        => array( '', 2, 'training.jpg', '50% 30%', 'light', '' ),
-	'Kids Judo Gi'            => array( '', 3, 'kids.jpg', '50% 40%', 'light', '' ),
+	'IJF Competition Judo Gi' => array( '', 1, 'cat-ijf.jpg', '50% 50%', 'light', '' ),
+	'Training Judo Gi'        => array( '', 2, 'cat-training.jpg', '50% 50%', 'light', '' ),
+	'Kids Judo Gi'            => array( '', 3, 'cat-kids.jpg', '50% 50%', 'light', '' ),
 	'Belts'                   => array( '', 4, 'belt-ijf.jpg', '90% 50%', 'light', '' ),
-	'ZENYO'                   => array( '', 5, 'cat-zenyo.jpg', '16% 50%', 'light', 'Objects inspired by judo and Japanese culture.' ),
+	'Gear'                    => array( '', 5, 'cat-gear.jpg', '50% 50%', 'light', '' ),
+	'ZENYO'                   => array( '', 6, 'cat-zenyo.jpg', '16% 50%', 'light', 'Objects inspired by judo and Japanese culture.' ),
 	'Art'                     => array( 'ZENYO', 1, 'cat-art.jpg', '50% 50%', 'dark', '' ),
 	'Jewellery'               => array( 'ZENYO', 2, 'cat-jewellery.jpg', '50% 50%', 'light', '' ),
 	'Accessories'             => array( 'ZENYO', 3, 'cat-accessories.jpg', '50% 50%', 'light', '' ),
@@ -35,10 +42,19 @@ foreach ( $zenyo_categories as $name => $c ) {
 	if ( '' === (string) get_term_meta( $term->term_id, 'order', true ) || '0' === (string) get_term_meta( $term->term_id, 'order', true ) ) {
 		update_term_meta( $term->term_id, 'order', $c[1] );
 	}
-	if ( ! get_term_meta( $term->term_id, 'thumbnail_id', true ) ) {
+	$current      = (int) get_term_meta( $term->term_id, 'thumbnail_id', true );
+	$current_seed = $current ? (string) get_post_meta( $current, '_zenyo_seed', true ) : '';
+	if ( ! $current ) {
 		$image_id = zenyo_image( $c[2] );
 		if ( $image_id ) {
 			update_term_meta( $term->term_id, 'thumbnail_id', $image_id );
+		}
+	} elseif ( '' !== $current_seed && $current_seed !== $c[2] ) {
+		// Stara slika iz ove skripte: menja se novom, a kadriranje je vazilo za staru.
+		$image_id = zenyo_image( $c[2] );
+		if ( $image_id ) {
+			update_term_meta( $term->term_id, 'thumbnail_id', $image_id );
+			update_term_meta( $term->term_id, 'zenyo_focus', $c[3] );
 		}
 	}
 	if ( ! get_term_meta( $term->term_id, 'zenyo_focus', true ) ) {
@@ -51,6 +67,13 @@ foreach ( $zenyo_categories as $name => $c ) {
 		wp_update_term( $term->term_id, 'product_cat', array( 'description' => $c[5] ) );
 	}
 	WP_CLI::log( '  ' . $name );
+}
+
+// Gear je dodat kasnije, na 5. mesto. Na sajtu podesenom ranije ZENYO jos ima staro 5. mesto: pomera se na 6.
+$zenyo_gear_term = get_term_by( 'name', 'Gear', 'product_cat' );
+$zenyo_main_term = get_term_by( 'name', 'ZENYO', 'product_cat' );
+if ( $zenyo_gear_term && $zenyo_main_term && '5' === (string) get_term_meta( $zenyo_gear_term->term_id, 'order', true ) && '5' === (string) get_term_meta( $zenyo_main_term->term_id, 'order', true ) ) {
+	update_term_meta( $zenyo_main_term->term_id, 'order', 6 );
 }
 
 // Belts: oba pojasa se kupuju sa stranice kategorije; zajednicka tabela duzina.
@@ -100,7 +123,7 @@ foreach ( $zenyo_galleries as $name => $g ) {
 }
 
 // Redosled proizvoda kao u dizajnu (po sifri). Menja se i u adminu prevlacenjem (Products -> Sorting).
-$zenyo_order = array( 'ZY-GI-IJF', 'ZY-GI-TRN', 'ZY-GI-KIDS', 'ZY-BELT-COL', 'ZY-BELT-IJF', 'ZY-ART-01', 'ZY-ART-02', 'ZY-ART-03', 'ZY-ART-04', 'ZY-ART-05', 'ZY-ART-06', 'ZY-ART-SET', 'ZY-JW-01', 'ZY-JW-02', 'ZY-JW-03', 'ZY-JW-04', 'ZY-ACC-01', 'ZY-ACC-02', 'ZY-ACC-03' );
+$zenyo_order = array( 'ZY-GI-IJF', 'ZY-GI-TRN', 'ZY-GI-KIDS', 'ZY-BELT-COL', 'ZY-BELT-IJF', 'ZY-ART-01', 'ZY-ART-02', 'ZY-ART-03', 'ZY-ART-04', 'ZY-ART-05', 'ZY-ART-06', 'ZY-ART-SET', 'ZY-JW-01', 'ZY-JW-02', 'ZY-JW-03', 'ZY-JW-04', 'ZY-ACC-01', 'ZY-ACC-02', 'ZY-ACC-03', 'ZY-EQ-BAG', 'ZY-EQ-BOARD', 'ZY-EQ-ROPE', 'ZY-EQ-GRIP', 'ZY-EQ-JUMP' );
 foreach ( $zenyo_order as $i => $sku ) {
 	$id = wc_get_product_id_by_sku( $sku );
 	if ( $id && 0 === (int) get_post_field( 'menu_order', $id ) ) {

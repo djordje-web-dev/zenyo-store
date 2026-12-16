@@ -79,7 +79,7 @@ Prazno srpsko polje znaci da se na srpskom sajtu vidi engleski tekst. Kod je u `
 
 Mobilni dizajn ne postoji; raspored je izveden iz desktop dizajna. Granice: do 700 px telefon, do 1000 px tablet.
 
-Video na pocetnoj ima i verziju za telefon: Appearance -> Customize -> „ZENYO - kontakt i firma", polja „Pocetna: video za telefon (uspravan)" i „Pocetna: slika za telefon...". Oba su neobavezna. Uspravan video dobijaju uspravni ekrani do 1000 px sirine (telefon i uspravno okrenut tablet); svi ostali dobijaju obican video. Svaki uredjaj skida samo jedan video. Prazno polje = koristi se obican video, odnosno obicna slika.
+Video na pocetnoj ima i verziju za telefon: Appearance -> Customize -> „ZENYO - kontakt i firma", polja „Pocetna: video za telefon (uspravan)" i „Pocetna: slika za telefon...". Oba su neobavezna. Uspravan video dobijaju uspravni ekrani do 1000 px sirine (telefon i uspravno okrenut tablet); svi ostali dobijaju obican video. Svaki uredjaj skida samo jedan video. Prazno polje = koristi se fajl iz teme: `assets/video/hero.mp4` i `hero-phone.mp4`, slike `assets/img/hero-poster.jpg` i `hero-poster-phone.jpg` (prvi kadar videa).
 
 ## Placanje karticama
 
@@ -106,9 +106,8 @@ Kartice idu preko Raiffeisen banke, njihovim dodatkom „Raiffeisen Payment Gate
 
 - zaliha je 10 komada po varijaciji;
 - dostava je 390 RSD (standardna) i 590 RSD (ekspres), iz dizajna;
-- Cap i Keychain su nacrti jer nemaju cenu;
-- oprema (torba, balans daska, konopac, kugle za zgibove, vijaca) ima fotografije, ali su nacrti: nemaju cenu, opis ni kategoriju, a nazivi su privremeni;
-- kategorije na pocetnoj i dalje imaju slike iz dizajna;
+- Cap, Keychain i oprema u kategoriji Gear (torba, balans daska, konopac, kugle za zgibove, vijaca) imaju privremenu cenu od 1 RSD (`ZENYO_PLACEHOLDER_PRICE` u `scripts/catalog.php`), da bi se videli u prodavnici. Prave cene se unose u adminu; oprema nema ni opis, a nazivi su privremeni;
+- Belts i kategorije unutar ZENYO i dalje imaju slike iz dizajna. IJF, Training, Kids i Gear imaju prave slike (`seed/images/cat-*.jpg`), isecene u razmeri okvira na Shop Index-u;
 - srpske nazive i tekstove sam preveo ja; treba ih procitati i ispraviti po ukusu;
 - adrese su iste na oba jezika (`/shop/`, `/product/...`), nisu prevedene;
 - pravni tekstovi (Terms, Privacy, Cookies, Shipping & Returns) su nacrti i cekaju pregled pravnika;
