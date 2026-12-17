@@ -1,8 +1,11 @@
 <?php
 /**
- * Kategorija u kojoj se svi proizvodi kupuju sa iste stranice, jedan ispod drugog (dizajn: Belts).
+ * Kategorija u kojoj se proizvodi kupuju sa stranice kategorije (dizajn: Belts).
  * Ukljucuje se u adminu: Products -> Categories -> izmena kategorije -> "ZENYO: izgled stranice".
- * Svaki proizvod ima sliku levo i izbor, cenu i dugme desno; nema odlaska na stranicu proizvoda.
+ *
+ * Prvo se vide plocice proizvoda, jedna pored druge (pojasevi u boji, crni pojas), kao potkategorije.
+ * Klik na plocicu otvara taj proizvod na istoj adresi sa dodatkom ?item=...: slika levo, izbor, cena i dugme desno.
+ * Kategorija sa samo jednim proizvodom preskace plocice.
  */
 
 $zenyo_term     = get_queried_object();
@@ -10,23 +13,61 @@ $zenyo_guide    = zenyo_term_meta( $zenyo_term->term_id, 'zenyo_size_guide' );
 $zenyo_delivery = zenyo_opt( 'delivery_line' );
 $zenyo_ship_url = zenyo_page_url( 'shipping-returns' );
 
+$zenyo_products = array();
+while ( have_posts() ) {
+	the_post();
+	$zenyo_p = wc_get_product( get_the_ID() );
+	if ( $zenyo_p ) {
+		$zenyo_products[] = $zenyo_p;
+	}
+}
+$zenyo_item = zenyo_stack_item();
+if ( ! $zenyo_item && 1 === count( $zenyo_products ) ) {
+	$zenyo_item = $zenyo_products[0];
+}
+
+// Plocice: izbor proizvoda.
+if ( ! $zenyo_item ) :
+	get_header( null, array( 'screen' => true ) );
+	?>
+	<div class="zy-tiles zy-tiles--pick">
+		<div class="zy-tiles__intro">
+			<h1 class="zy-title"><?php echo esc_html( $zenyo_term->name ); ?></h1>
+			<?php if ( $zenyo_term->description ) : ?>
+				<p class="zy-tiles__desc"><?php echo esc_html( $zenyo_term->description ); ?></p>
+			<?php endif; ?>
+		</div>
+		<nav class="zy-tiles__grid zy-tiles__grid--pick" aria-label="<?php echo esc_attr( $zenyo_term->name ); ?>">
+			<?php
+			foreach ( $zenyo_products as $zenyo_p ) :
+				$zenyo_img   = $zenyo_p->get_image_id() ? wp_get_attachment_image_url( $zenyo_p->get_image_id(), 'full' ) : '';
+				$zenyo_focus = (string) $zenyo_p->get_meta( '_zenyo_focus' );
+				?>
+				<a class="zy-tile zy-tile--dark" href="<?php echo esc_url( zenyo_stack_item_url( $zenyo_term, $zenyo_p ) ); ?>">
+					<?php if ( $zenyo_img ) : ?>
+						<span class="zy-tile__media"><img class="zy-tile__img" src="<?php echo esc_url( $zenyo_img ); ?>" alt=""<?php echo $zenyo_focus ? ' style="object-position: ' . esc_attr( $zenyo_focus ) . ';"' : ''; ?>></span>
+					<?php endif; ?>
+					<span class="zy-tile__label">
+						<span class="zy-tile__name"><?php echo esc_html( $zenyo_p->get_name() ); ?></span>
+						<span class="zy-tile__dash" aria-hidden="true"></span>
+						<svg class="zy-tile__arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><path d="M3 12h17"></path><path d="M14 6l6 6-6 6"></path></svg>
+					</span>
+				</a>
+			<?php endforeach; ?>
+		</nav>
+	</div>
+	<?php
+	get_footer();
+	return;
+endif;
+
 get_header();
 ?>
 <div class="zy-stack">
 
-	<div class="zy-stack__head">
-		<h1 class="zy-buy__title"><?php echo esc_html( $zenyo_term->name ); ?></h1>
-		<div class="zy-buy__dash" aria-hidden="true"></div>
-	</div>
-
 	<div class="zy-stack__items">
 		<?php
-		while ( have_posts() ) :
-			the_post();
-			$zenyo_product = wc_get_product( get_the_ID() );
-			if ( ! $zenyo_product ) {
-				continue;
-			}
+		foreach ( array( $zenyo_item ) as $zenyo_product ) :
 			$zenyo_image_id = (int) $zenyo_product->get_image_id();
 			$zenyo_focus    = (string) $zenyo_product->get_meta( '_zenyo_focus' );
 			// Slicice ostalih slika: samo za proizvod bez izbora boje. Kod pojaseva u boji sliku menja izbor boje.
@@ -55,14 +96,14 @@ get_header();
 					null,
 					array(
 						'product'      => $zenyo_product,
-						'heading'      => 'h2',
+						'heading'      => 'h1',
 						'guide_id'     => $zenyo_guide ? 'zy-guide' : '',
 						'colour_style' => 'row',
 					)
 				);
 				?>
 			</section>
-		<?php endwhile; ?>
+		<?php endforeach; ?>
 	</div>
 
 	<?php if ( $zenyo_delivery ) : ?>

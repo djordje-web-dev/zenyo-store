@@ -13,7 +13,7 @@
 /**
  * Izgled stranice kategorije:
  *   'auto'    - pravila iznad
- *   'stack'   - svi proizvodi jedan ispod drugog, svaki sa svojim izborom i dugmetom (Belts)
+ *   'stack'   - plocice proizvoda jedna pored druge; klik otvara kupovinu na istoj stranici (Belts)
  *   'gallery' - slike gore, jedan zajednicki deo za kupovinu dole (Art, Jewellery, Accessories)
  */
 function zenyo_category_layout( $term_id ) {
@@ -24,6 +24,29 @@ function zenyo_category_layout( $term_id ) {
 /** Izgled kategorije koja se upravo prikazuje, ili '' ako ovo nije stranica kategorije. */
 function zenyo_current_category_layout() {
 	return ( function_exists( 'is_product_category' ) && is_product_category() ) ? zenyo_category_layout( get_queried_object_id() ) : '';
+}
+
+/** Adresa proizvoda unutar kategorije sa izgledom "stack": adresa kategorije sa dodatkom ?item=naziv-proizvoda. */
+function zenyo_stack_item_url( $term, $product ) {
+	$url = get_term_link( $term );
+	return is_wp_error( $url ) ? '' : add_query_arg( 'item', $product->get_slug(), $url );
+}
+
+/** Proizvod izabran na stranici kategorije sa izgledom "stack" (?item=...), ili null dok se vide plocice. */
+function zenyo_stack_item() {
+	static $item = false;
+	if ( false !== $item ) {
+		return $item;
+	}
+	$item = null;
+	if ( 'stack' !== zenyo_current_category_layout() || empty( $_GET['item'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+		return $item;
+	}
+	$post = get_page_by_path( sanitize_title( wp_unslash( $_GET['item'] ) ), OBJECT, 'product' ); // phpcs:ignore WordPress.Security.NonceVerification
+	if ( $post && 'publish' === $post->post_status && has_term( (int) get_queried_object_id(), 'product_cat', $post ) ) {
+		$item = wc_get_product( $post->ID ) ?: null;
+	}
+	return $item;
 }
 
 /** Glavne kategorije za Shop Index, po redosledu iz admina (prevlacenjem u Products -> Categories). */
@@ -213,7 +236,7 @@ add_action(
 			<td>
 				<select id="zenyo_layout" name="zenyo_layout">
 					<option value="auto" <?php selected( $layout, 'auto' ); ?>>Automatski (jedan proizvod: pravo na njega; vise: lista)</option>
-					<option value="stack" <?php selected( $layout, 'stack' ); ?>>Svi proizvodi se kupuju sa ove stranice (kao Belts)</option>
+					<option value="stack" <?php selected( $layout, 'stack' ); ?>>Plocice proizvoda, kupovina na ovoj stranici (kao Belts)</option>
 					<option value="gallery" <?php selected( $layout, 'gallery' ); ?>>Galerija gore, kupovina dole (kao Art, Jewellery, Accessories)</option>
 				</select>
 			</td>

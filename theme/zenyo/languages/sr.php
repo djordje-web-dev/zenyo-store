@@ -82,6 +82,8 @@ return array(
 		'Product information sections' => 'Odeljci sa podacima o proizvodu',
 		'Product images'       => 'Slike proizvoda',
 		'Choose image'         => 'Izaberite sliku',
+		'Previous image'       => 'Prethodna slika',
+		'Next image'           => 'Sledeća slika',
 		'Image %d'             => 'Slika %d',
 		'Enlarge image'        => 'Uvećaj sliku',
 		'Enlarged image'       => 'Uvećana slika',

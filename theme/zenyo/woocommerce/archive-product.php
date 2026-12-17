@@ -3,7 +3,7 @@
  * Sve stranice koje prikazuju vise proizvoda ili kategorija. Bira jedan od pet izgleda:
  *
  *   /shop/                      -> Shop Index: glavne kategorije i velika slika
- *   kategorija sa izgledom "stack" -> svi proizvodi se kupuju sa te stranice (Belts)
+ *   kategorija sa izgledom "stack" -> plocice proizvoda, pa kupovina na istoj stranici (Belts)
  *   kategorija sa izgledom "gallery" -> slike gore, kupovina dole (Art, Jewellery, Accessories)
  *   kategorija sa potkategorijama -> plocice potkategorija (ZENYO: Art / Jewellery / Accessories)
  *   sve ostalo                  -> lista proizvoda (kategorija sa vise proizvoda, "View all", pretraga)

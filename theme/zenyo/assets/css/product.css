@@ -56,6 +56,16 @@
   transition: background 200ms ease, color 200ms ease;
 }
 .zy-gallery__zoom:hover { background: var(--zy-black); color: var(--zy-white); }
+/* Strelice za listanje slika, na sredini leve i desne ivice glavne slike (pravi ih product.js kad ima vise slika). */
+.zy-gallery__nav {
+  position: absolute; top: 50%; z-index: 2; width: 44px; height: 44px; margin-top: -22px;
+  display: flex; align-items: center; justify-content: center; padding: 0;
+  background: rgba(255, 255, 255, 0.85); color: var(--zy-ink); border: none; border-radius: 0; cursor: pointer;
+  transition: background 200ms ease, color 200ms ease;
+}
+.zy-gallery__nav--prev { left: 0; }
+.zy-gallery__nav--next { right: 0; }
+.zy-gallery__nav:hover { background: var(--zy-black); color: var(--zy-white); }
 
 /* ---------- Kolona za kupovinu ---------- */
 .zy-buy { min-width: 0; display: flex; flex-direction: column; gap: 26px; padding-top: 2px; }
@@ -229,11 +239,7 @@
 .zy-dialog__body tbody td { color: rgba(10, 10, 10, 0.55); }
 
 /* ---------- Vise proizvoda na jednoj stranici (Belts) ---------- */
-.zy-stack__head {
-  display: flex; flex-direction: column; align-items: flex-start; gap: 16px;
-  padding: 20px var(--zy-gutter) 44px;
-}
-.zy-stack__items { display: flex; flex-direction: column; padding: 0 var(--zy-gutter); }
+.zy-stack__items { display: flex; flex-direction: column; padding: 20px var(--zy-gutter) 0; }
 .zy-stack__item {
   display: grid;
   grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
@@ -276,7 +282,14 @@
   /* Tablet: slika i kupovina ostaju jedno pored drugog, samo uze. */
   .zy-product__top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; }
   .zy-gallery { flex-direction: column-reverse; }
-  .zy-gallery__thumbs { width: auto; max-height: none; overflow: visible; flex-direction: row; flex-wrap: wrap; }
+  /* Slicice su jedan red ispod slike, sirok kao slika; kad ih je vise, red se prevlaci levo-desno. */
+  .zy-gallery__thumbs, .zy-stack__thumbs {
+    width: 100%; max-height: none; flex-direction: row; flex-wrap: nowrap;
+    overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+    -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; overscroll-behavior-x: contain;
+  }
+  .zy-stack__thumbs::-webkit-scrollbar { display: none; }
+  .zy-gallery__thumb { scroll-snap-align: start; }
   .zy-gallery__main { width: 100%; }
   .zy-gallery__frame { display: block; }
   .zy-gallery img.zy-gallery__img { width: 100%; max-height: none; }

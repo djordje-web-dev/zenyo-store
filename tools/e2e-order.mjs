@@ -93,7 +93,7 @@ try {
   await run(`${H} qa('[data-zy-item]')[1].click(); q('[data-zy-add]').click(); await wait(2500);`);
   await goto('/product/training-judo-gi/');
   await run(`${H} q('[data-zy-option="white"]').click(); q('[data-zy-option="170"]').click(); q('[data-zy-add]').click(); await wait(2500);`);
-  await goto('/product-category/belts/');
+  await goto('/product-category/belts/?item=coloured-judo-belt');
   const count = await run(`${H} const a=qa('[data-zy-product]')[0]; q('[data-zy-option="blue"]',a).click(); q('[data-zy-option="280"]',a).click(); q('[data-zy-add]',a).click(); await wait(2500); q('[data-zy-add]',a).click(); await wait(2500); return txt(q('.zy-cart__count'));`);
   check('brojac korpe posle 4 dodavanja', count === '4', count);
 

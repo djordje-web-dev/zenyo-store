@@ -146,6 +146,19 @@
 }
 .zy-tiles__grid--3 .zy-tile:first-child { grid-row: 1 / span 2; }
 
+/* Plocice proizvoda (Belts): dve manje plocice jedna pored druge, na sredini ekrana.
+   Slika je polozena (kao fotografije pojaseva) i vidi se cela; naziv je ispod nje. */
+.zy-tiles--pick { display: flex; flex-direction: column; }
+.zy-tiles__grid--pick {
+  flex: 1; grid-template-columns: repeat(2, minmax(0, 420px)); grid-auto-rows: auto;
+  justify-content: center; align-content: center; gap: 36px; padding-bottom: 48px;
+}
+.zy-tiles__grid--pick .zy-tile { display: flex; flex-direction: column; background: none; color: var(--zy-ink); }
+.zy-tiles__grid--pick .zy-tile__media { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; background: #f3eee7; }
+.zy-tiles__grid--pick .zy-tile__label { position: static; padding-top: 18px; gap: 12px; }
+.zy-tiles__grid--pick .zy-tile__name { font-size: 16px; line-height: 1.35; }
+.zy-tiles__grid--pick .zy-tile__arrow { position: absolute; right: 0; bottom: 0; }
+
 .zy-tile {
   position: relative; overflow: hidden; display: block;
   text-decoration: none; background: #6d5a49; color: var(--zy-white);
@@ -276,6 +289,14 @@
   .zy-tiles__grid--3 .zy-tile:first-child { grid-row: auto; }
   .zy-tile { aspect-ratio: 4 / 3; }
   .zy-tile__label { top: 28px; left: 28px; }
+  .zy-tiles__grid--pick { grid-template-columns: repeat(2, minmax(0, 420px)); gap: 20px; padding-bottom: 24px; }
+  .zy-tiles__grid--pick .zy-tile { aspect-ratio: auto; }
+}
+@media (max-width: 700px) {
+  /* Telefon: plocice jedna ispod druge, preko cele sirine (prvo pojasevi u boji, pa crni). */
+  .zy-tiles__grid--pick { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .zy-tiles__grid--pick .zy-tile__label { padding-top: 14px; gap: 10px; }
+  .zy-tiles__grid--pick .zy-tile__name { font-size: 15px; }
 }
 @media (max-width: 700px) {
   .zy-list__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 16px; }

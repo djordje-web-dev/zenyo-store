@@ -54,7 +54,12 @@ function zenyo_breadcrumb_items() {
 			$items[0][1] = '';
 		}
 	} elseif ( function_exists( 'is_product_category' ) && is_product_category() ) {
-		$add_category_chain( get_queried_object(), false );
+		// Proizvod otvoren sa plocica (Belts): kategorija postaje link nazad, a naziv proizvoda je poslednji.
+		$stack_item = function_exists( 'zenyo_stack_item' ) ? zenyo_stack_item() : null;
+		$add_category_chain( get_queried_object(), (bool) $stack_item );
+		if ( $stack_item ) {
+			$items[] = array( $stack_item->get_name(), '' );
+		}
 	} elseif ( function_exists( 'is_product' ) && is_product() ) {
 		$terms = get_the_terms( get_the_ID(), 'product_cat' );
 		$title = get_the_title();

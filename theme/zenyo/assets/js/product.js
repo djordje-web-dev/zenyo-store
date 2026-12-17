@@ -62,6 +62,15 @@
       mainImg.src = src;
       if (alt) mainImg.alt = alt;
       thumbs.forEach(function (b) { b.setAttribute('aria-pressed', b === thumb ? 'true' : 'false'); });
+      // Red (ili kolona) slicica se sam pomeri tako da se izabrana vidi; stranica se pri tom ne pomera.
+      var strip = thumb && thumb.parentNode;
+      if (strip && typeof strip.scrollTo === 'function') {
+        strip.scrollTo({
+          left: thumb.offsetLeft - strip.offsetLeft - (strip.clientWidth - thumb.offsetWidth) / 2,
+          top: thumb.offsetTop - strip.offsetTop - (strip.clientHeight - thumb.offsetHeight) / 2,
+          behavior: 'smooth'
+        });
+      }
     }
 
     /* Galerija po boji: slicica moze da pripada jednoj boji (data-colour="blue"); bez oznake se vidi uvek.
@@ -94,6 +103,27 @@
         showImage(thumb.getAttribute('data-full'), thumb.getAttribute('data-alt'), thumb);
       });
     });
+
+    /* Strelice preko glavne slike: prethodna i sledeca slika (samo medju slicicama koje se trenutno vide). */
+    function step(dir) {
+      var shown = thumbs.filter(function (b) { return !b.hidden; });
+      if (shown.length < 2) return;
+      var at = shown.indexOf(shown.filter(function (b) { return b.getAttribute('aria-pressed') === 'true'; })[0]);
+      var next = shown[(at + dir + shown.length) % shown.length];
+      showImage(next.getAttribute('data-full'), next.getAttribute('data-alt'), next);
+    }
+
+    if (mainImg && thumbs.length > 1) {
+      [[-1, 'prev', 'M15 5l-7 7 7 7'], [1, 'next', 'M9 5l7 7-7 7']].forEach(function (a) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'zy-gallery__nav zy-gallery__nav--' + a[1];
+        btn.setAttribute('aria-label', t[a[1]]);
+        btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><path d="' + a[2] + '"></path></svg>';
+        btn.addEventListener('click', function () { step(a[0]); });
+        mainImg.parentNode.appendChild(btn);
+      });
+    }
 
     function setStatus(text, isError) {
       if (!statusEl) return;

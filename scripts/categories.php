@@ -76,7 +76,7 @@ if ( $zenyo_gear_term && $zenyo_main_term && '5' === (string) get_term_meta( $ze
 	update_term_meta( $zenyo_main_term->term_id, 'order', 6 );
 }
 
-// Belts: oba pojasa se kupuju sa stranice kategorije; zajednicka tabela duzina.
+// Belts: plocice pojaseva jedna pored druge, kupovina na stranici kategorije (?item=...); zajednicka tabela duzina.
 $zenyo_belts = get_term_by( 'name', 'Belts', 'product_cat' );
 if ( $zenyo_belts ) {
 	if ( '' === (string) get_term_meta( $zenyo_belts->term_id, 'zenyo_layout', true ) ) {

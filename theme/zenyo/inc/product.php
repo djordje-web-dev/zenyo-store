@@ -109,6 +109,8 @@ function zenyo_product_script_data( $product ) {
 			'soldOut' => __( 'Sold out', 'zenyo' ),
 			'error'   => __( 'Could not add to cart. Please try again.', 'zenyo' ),
 			'adding'  => __( 'Adding…', 'zenyo' ),
+			'prev'    => __( 'Previous image', 'zenyo' ),
+			'next'    => __( 'Next image', 'zenyo' ),
 		),
 	);
 }
