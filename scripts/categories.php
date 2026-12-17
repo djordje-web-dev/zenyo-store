@@ -19,9 +19,9 @@ $zenyo_categories = array(
 	'Training Judo Gi'        => array( '', 2, 'cat-training.jpg', '50% 50%', 'light', '' ),
 	'Kids Judo Gi'            => array( '', 3, 'cat-kids.jpg', '50% 50%', 'light', '' ),
 	'Belts'                   => array( '', 4, 'cat-belts.jpg', '50% 50%', 'light', '' ),
-	'Gear'                    => array( '', 5, 'cat-gear.jpg', '50% 50%', 'light', '' ),
-	'ZENYO'                   => array( '', 6, 'cat-zenyo.jpg', '16% 50%', 'light', 'Objects inspired by judo and Japanese culture.' ),
-	'Art'                     => array( 'ZENYO', 1, 'cat-art.jpg', '50% 50%', 'dark', '' ),
+	'Gear'                    => array( '', 5, 'cat-gear.jpg', '50% 50%', 'light', 'Training gear for judo and combat sports.' ),
+	'ZENYO'                   => array( '', 6, 'cat-zenyo-stones.jpg', '35% 50%', 'light', 'Objects inspired by judo and Japanese culture.' ),
+	'Art'                     => array( 'ZENYO', 1, 'cat-art-cover.jpg', '55% 50%', 'dark', '' ),
 	'Jewellery'               => array( 'ZENYO', 2, 'cat-jewellery.jpg', '50% 50%', 'light', '' ),
 	'Accessories'             => array( 'ZENYO', 3, 'cat-accessories.jpg', '50% 50%', 'light', '' ),
 );
@@ -122,12 +122,29 @@ foreach ( $zenyo_galleries as $name => $g ) {
 	}
 }
 
+// Jewellery i Accessories jos nisu u prodaji: plocica je zatamnjena, pise "Uskoro...", proizvodi se ne prikazuju.
+// Ukljucuje se i iskljucuje u adminu, na kategoriji ("ZENYO: uskoro"); ovde se upisuje samo prvi put.
+foreach ( array( 'Jewellery', 'Accessories' ) as $name ) {
+	$term = get_term_by( 'name', $name, 'product_cat' );
+	if ( $term && '' === (string) get_term_meta( $term->term_id, 'zenyo_soon', true ) ) {
+		update_term_meta( $term->term_id, 'zenyo_soon', 'yes' );
+	}
+}
+
 // Redosled proizvoda kao u dizajnu (po sifri). Menja se i u adminu prevlacenjem (Products -> Sorting).
-$zenyo_order = array( 'ZY-GI-IJF', 'ZY-GI-TRN', 'ZY-GI-KIDS', 'ZY-BELT-COL', 'ZY-BELT-IJF', 'ZY-ART-01', 'ZY-ART-02', 'ZY-ART-03', 'ZY-ART-04', 'ZY-ART-05', 'ZY-ART-06', 'ZY-ART-SET', 'ZY-JW-01', 'ZY-JW-02', 'ZY-JW-03', 'ZY-JW-04', 'ZY-ACC-01', 'ZY-ACC-02', 'ZY-ACC-03', 'ZY-EQ-BAG', 'ZY-EQ-BOARD', 'ZY-EQ-ROPE', 'ZY-EQ-GRIP', 'ZY-EQ-JUMP' );
+$zenyo_order = array( 'ZY-GI-IJF', 'ZY-GI-TRN', 'ZY-GI-KIDS', 'ZY-BELT-COL', 'ZY-BELT-IJF', 'ZY-ART-01', 'ZY-ART-02', 'ZY-ART-03', 'ZY-ART-04', 'ZY-ART-05', 'ZY-ART-06', 'ZY-ART-SET', 'ZY-JW-01', 'ZY-JW-02', 'ZY-JW-03', 'ZY-JW-04', 'ZY-ACC-01', 'ZY-ACC-02', 'ZY-ACC-03', 'ZY-EQ-BAG', 'ZY-EQ-GRIP', 'ZY-EQ-ROPE', 'ZY-EQ-JUMP', 'ZY-EQ-BOARD' );
 foreach ( $zenyo_order as $i => $sku ) {
 	$id = wc_get_product_id_by_sku( $sku );
 	if ( $id && 0 === (int) get_post_field( 'menu_order', $id ) ) {
 		wp_update_post( array( 'ID' => $id, 'menu_order' => ( $i + 1 ) * 10 ) );
+	}
+}
+
+// Oprema je ranije imala drugi redosled. Proizvod koji jos ima staro mesto iz ove skripte dobija novo.
+foreach ( array( 'ZY-EQ-BOARD' => array( 210, 240 ), 'ZY-EQ-GRIP' => array( 230, 210 ), 'ZY-EQ-JUMP' => array( 240, 230 ) ) as $sku => $move ) {
+	$id = wc_get_product_id_by_sku( $sku );
+	if ( $id && $move[0] === (int) get_post_field( 'menu_order', $id ) ) {
+		wp_update_post( array( 'ID' => $id, 'menu_order' => $move[1] ) );
 	}
 }
 

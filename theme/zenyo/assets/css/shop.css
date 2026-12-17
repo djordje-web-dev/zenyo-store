@@ -170,6 +170,19 @@
 .zy-tile:hover .zy-tile__arrow { transform: translateX(4px); }
 .zy-tile:focus-visible { outline-offset: 4px; }
 
+/* Potkategorija koja jos nije u prodaji: zatamnjena slika i natpis "Uskoro..." sa crvenom crticom ispod pocetka. */
+.zy-tile--soon { cursor: default; background: #2b2420; color: var(--zy-white); }
+.zy-tile--soon img.zy-tile__img, .zy-tile--soon:hover img.zy-tile__img { transform: scale(1.04); filter: blur(2px) brightness(0.5); }
+.zy-tile__soon {
+  position: absolute; left: 35%; top: 50%; transform: translateY(-50%);
+  padding-bottom: 12px;
+  font-size: clamp(22px, 1.9vw, 30px); font-weight: 500; line-height: 1; letter-spacing: 0.1em;
+}
+.zy-tile__soon::after {
+  content: ""; position: absolute; left: 0; bottom: 0;
+  width: 36px; height: 3px; background: var(--zy-red);
+}
+
 /* ---------- Lista proizvoda (radni izgled, ceka dizajn) ---------- */
 .zy-list { padding: 24px var(--zy-gutter) 96px; }
 
@@ -201,6 +214,27 @@
 .zy-card:hover .zy-card__dash { width: 40px; }
 .zy-card__price { font-size: 14px; font-weight: 600; letter-spacing: 0.04em; color: var(--zy-ink-85); }
 
+/* ---------- Kategorija sa vise proizvoda (dizajn: Oprema) ----------
+   Polozene slike, po tri u redu; nepun poslednji red je na sredini. Naziv levo, strelica desno, bez cene. */
+.zy-list--cat .zy-title { margin-bottom: 20px; }
+.zy-list__desc { margin: 0 0 28px; max-width: 240px; font-size: 15px; line-height: 1.5; color: rgba(10, 10, 10, 0.7); }
+.zy-list--cat .zy-list__grid { --zy-cols: 3; display: flex; flex-wrap: wrap; justify-content: center; gap: 28px 27px; }
+.zy-list--cat .zy-list__grid li { flex: 0 0 calc((100% - (var(--zy-cols) - 1) * 27px) / var(--zy-cols)); min-width: 0; }
+.zy-list--cat .zy-card__media { aspect-ratio: 466 / 271; margin-bottom: 0; background-color: #dddce1; }
+/* Uspravna slika se vidi cela. Sa strane je njena krajnja ivica razvucena u sirinu, pa se pozadina nastavlja bez prelaza. */
+.zy-card__media--whole img.zy-card__img { object-fit: contain; }
+.zy-card__edge { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; }
+.zy-card__edge--l { left: 0; }
+.zy-card__edge--r { right: 0; }
+.zy-card .zy-card__edge img { position: absolute; top: 0; width: 6000%; height: 100%; max-width: none; object-fit: fill; display: block; }
+.zy-card__edge--l img { left: 0; }
+.zy-card__edge--r img { right: 0; }
+.zy-card__row { align-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 16px; }
+.zy-card__row .zy-card__name { font-family: var(--zy-font-ui); font-size: 13px; font-weight: 600; letter-spacing: 0.14em; }
+.zy-card__row svg { flex-shrink: 0; transition: transform 300ms ease; }
+.zy-card:hover .zy-card__row svg { transform: translateX(4px); }
+.zy-list--cat .zy-card__price { margin-top: 6px; }
+
 .zy-list__empty { color: var(--zy-ink-60); }
 .zy-list .woocommerce-pagination { margin-top: 56px; }
 .zy-list .woocommerce-pagination ul {
@@ -220,6 +254,12 @@
 @media (max-width: 1100px) {
   .zy-list__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+@media (max-width: 1000px) {
+  .zy-list--cat .zy-list__grid { --zy-cols: 2; }
+}
+@media (max-width: 560px) {
+  .zy-list--cat .zy-list__grid { --zy-cols: 1; }
+}
 @media (max-width: 900px) {
   /* Na uskom ekranu nista ne mora da stane u jedan ekran. */
   .zy-light--screen { height: auto; overflow: visible; }
@@ -235,6 +275,7 @@
   .zy-tiles__grid, .zy-tiles__grid--3 { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-rows: auto; }
   .zy-tiles__grid--3 .zy-tile:first-child { grid-row: auto; }
   .zy-tile { aspect-ratio: 4 / 3; }
+  .zy-tile__label { top: 28px; left: 28px; }
 }
 @media (max-width: 700px) {
   .zy-list__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 16px; }

@@ -1,7 +1,7 @@
 /**
  * Stranica sa galerijom i jednim delom za kupovinu (Art, Jewellery, Accessories).
  *
- * Klik na sliku bira proizvod u padajucoj listi. Lista velicina, opis i cena prate izabrani proizvod,
+ * Klik na sliku bira proizvod u padajucoj listi. Dugme u uglu slike otvara uvecani prikaz. Lista velicina, opis i cena prate izabrani proizvod,
  * a cena se mnozi kolicinom. Podaci stizu sa servera u <script id="zy-gallery-data">:
  *   products: [{ id, name, text, material, details: [[naziv, vrednost]], price, priceText,
  *                sizeLabel, variations: [{ id, value, name, price, inStock }] }]
@@ -168,6 +168,27 @@
       .catch(function () { setStatus(t.error); })
       .then(function () { renderPrice(current()); });
   });
+
+  // Uvecani prikaz slike (dugme u uglu slike). Slika vec ima vodeni zig; ovde se samo otvara i zatvara.
+  var viewer = root.querySelector('[data-zy-viewer]');
+  if (viewer && typeof viewer.showModal === 'function') {
+    var viewerImg = viewer.querySelector('[data-zy-viewer-img]');
+    root.addEventListener('click', function (event) {
+      var zoom = event.target.closest('[data-zy-zoom]');
+      if (!zoom) return;
+      viewerImg.src = zoom.getAttribute('data-zy-zoom');
+      viewerImg.alt = zoom.getAttribute('data-zy-zoom-alt') || '';
+      viewer.showModal();
+    });
+    // Zatvara dugme, kao i klik pored slike.
+    viewer.addEventListener('click', function (event) {
+      if (event.target === viewer || event.target.closest('[data-zy-viewer-close]')) viewer.close();
+    });
+    viewer.addEventListener('close', function () { viewerImg.removeAttribute('src'); });
+    viewerImg.addEventListener('contextmenu', function (event) { event.preventDefault(); });
+  } else {
+    Array.prototype.slice.call(root.querySelectorAll('[data-zy-zoom]')).forEach(function (b) { b.hidden = true; });
+  }
 
   render();
 })();

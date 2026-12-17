@@ -120,6 +120,15 @@ function zenyo_product_label( $product ) {
 }
 
 /**
+ * Slika za uvecani prikaz na stranici sa galerijom (Art): cela slika, sa vodenim zigom.
+ * ID slike iz biblioteke medija je u polju "_zenyo_preview_id" (kutija "ZENYO" na proizvodu).
+ */
+function zenyo_product_preview_url( $product ) {
+	$id = (int) $product->get_meta( '_zenyo_preview_id' );
+	return $id ? (string) wp_get_attachment_image_url( $id, 'full' ) : '';
+}
+
+/**
  * Podaci za stranicu sa galerijom (assets/js/gallery.js).
  * Za proizvod sa varijacijama koristi se prva osobina (npr. velicina otiska).
  */
@@ -236,6 +245,7 @@ function zenyo_product_meta_box( $post ) {
 	$extra = get_post_meta( $post->ID, '_zenyo_japanese', true );
 	$mat   = get_post_meta( $post->ID, '_zenyo_material', true );
 	$set   = get_post_meta( $post->ID, '_zenyo_is_set', true );
+	$prev  = (int) get_post_meta( $post->ID, '_zenyo_preview_id', true );
 	?>
 	<p>
 		<label for="zenyo_key_spec"><strong>Oznaka ispod naziva</strong></label><br>
@@ -262,6 +272,11 @@ function zenyo_product_meta_box( $post ) {
 	<p>
 		<label for="zenyo_material">Kratka napomena ispod opisa (npr. Printed on canvas)</label><br>
 		<input type="text" id="zenyo_material" name="zenyo_material" value="<?php echo esc_attr( $mat ); ?>" class="widefat">
+	</p>
+	<p>
+		<label for="zenyo_preview_id">Uvecani prikaz: ID slike iz biblioteke medija (otvara je dugme u uglu slike u galeriji)</label><br>
+		<input type="number" min="0" id="zenyo_preview_id" name="zenyo_preview_id" value="<?php echo $prev ? (int) $prev : ''; ?>" class="small-text">
+		<span class="description">Slika mora vec da ima vodeni zig; sajt ga ne dodaje sam. Prazno = nema dugmeta.</span>
 	</p>
 	<p>
 		<label><input type="checkbox" name="zenyo_is_set" value="yes" <?php checked( $set, 'yes' ); ?>> Ovo je komplet (nema svoju sliku u galeriji, nudi se samo u padajucoj listi)</label>
@@ -297,6 +312,9 @@ add_action(
 		}
 		if ( isset( $_POST['zenyo_material'] ) ) {
 			update_post_meta( $post_id, '_zenyo_material', sanitize_text_field( wp_unslash( $_POST['zenyo_material'] ) ) );
+		}
+		if ( isset( $_POST['zenyo_preview_id'] ) ) {
+			update_post_meta( $post_id, '_zenyo_preview_id', absint( $_POST['zenyo_preview_id'] ) );
 		}
 		// Polje za potvrdu se ne salje kad nije oznaceno, pa ga uvek upisujemo.
 		update_post_meta( $post_id, '_zenyo_is_set', isset( $_POST['zenyo_is_set'] ) ? 'yes' : 'no' );

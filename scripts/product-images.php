@@ -28,7 +28,8 @@ function zenyo_photo_series( $prefix, $count ) {
 //            'focus'  => koji deo glavne slike ostaje u kadru kad se slika opseca,
 //            'colours'=> boja => slika koja se prikaze kad kupac izabere tu boju,
 //            'gallery'=> prefiks => [ boja => brojevi slika te boje ]: u galeriji se vide samo slike izabrane boje;
-//                        slika bez boje (tabela velicina, oba kimona zajedno) vidi se uvek ]
+//                        slika bez boje (tabela velicina, oba kimona zajedno) vidi se uvek,
+//            'preview'=> slika za uvecani prikaz u galeriji (Art): cela slika sa vodenim zigom ]
 $zenyo_photos = array(
 	'ZY-GI-IJF'   => array(
 		'images'  => array_merge( zenyo_photo_series( 'gi-ijf', 10 ), array( 'gi-ijf-size-guide.jpg' ) ),
@@ -67,6 +68,16 @@ $zenyo_photos = array(
 	'ZY-EQ-GRIP'  => array( 'images' => zenyo_photo_series( 'grip-balls', 2 ) ),
 	// Slika 3 je crvena vijaca (stigla kasnije).
 	'ZY-EQ-JUMP'  => array( 'images' => zenyo_photo_series( 'jump-rope', 3 ) ),
+	// Art: slika na platnu u prostoru (art-mock) i cela slika sa vodenim zigom za uvecani prikaz (artNN-preview).
+	// Uvecani prikaz je napravljen iz PDF-a za stampu: napust opsecen, najvise 1800 px, preko svega natpis ZENYO.
+	// Sami PDF-ovi za stampu se ne stavljaju na sajt.
+	'ZY-ART-01'   => array( 'images' => array( 'art-mock-01.jpg' ), 'preview' => 'art01-preview.jpg' ),
+	'ZY-ART-02'   => array( 'images' => array( 'art-mock-02.jpg' ), 'preview' => 'art02-preview.jpg' ),
+	'ZY-ART-03'   => array( 'images' => array( 'art-mock-03.jpg' ), 'preview' => 'art03-preview.jpg' ),
+	'ZY-ART-04'   => array( 'images' => array( 'art-mock-04.jpg' ), 'preview' => 'art04-preview.jpg' ),
+	'ZY-ART-05'   => array( 'images' => array( 'art-mock-05.jpg' ), 'preview' => 'art05-preview.jpg' ),
+	'ZY-ART-06'   => array( 'images' => array( 'art-mock-06.jpg' ), 'preview' => 'art06-preview.jpg' ),
+	'ZY-ART-SET'  => array( 'images' => array( 'art-mock-01.jpg' ) ),
 );
 
 /** Da li je slika iz seed/images vec ubacena u biblioteku medija. */
@@ -119,6 +130,16 @@ foreach ( $zenyo_photos as $sku => $set ) {
 		}
 		$count = count( $ids );
 		$note  = $count . ' slika';
+	}
+
+	// Slika za uvecani prikaz: upisuje se samo ako polje na proizvodu jos nije popunjeno.
+	if ( ! empty( $set['preview'] ) && ! (int) $product->get_meta( '_zenyo_preview_id' ) ) {
+		$preview_id = zenyo_image( $set['preview'] );
+		if ( $preview_id ) {
+			update_post_meta( $preview_id, '_wp_attachment_image_alt', $product->get_name() );
+			update_post_meta( $product->get_id(), '_zenyo_preview_id', $preview_id );
+			$note .= ', uvecani prikaz';
+		}
 	}
 
 	// Kojoj boji pripada koja slika galerije (polje "ZENYO: boja" na slici). Upisuje se samo gde je prazno.

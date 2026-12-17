@@ -3,6 +3,7 @@
  * Kategorija koja ima potkategorije: naslov levo, velike plocice sa slikama desno.
  * Dizajnirano za ZENYO (Art / Jewellery / Accessories), ali radi za svaku takvu kategoriju.
  * Sa tri potkategorije prva je visoka, a druge dve su jedna iznad druge, kao u dizajnu.
+ * Potkategorija oznacena kao "Uskoro" (polje u adminu) je zatamnjena i nije link.
  */
 
 $zenyo_term  = get_queried_object();
@@ -32,6 +33,21 @@ get_header( null, array( 'screen' => true ) );
 		<?php
 		foreach ( $zenyo_tiles as $tile ) :
 			$zenyo_img = zenyo_category_image_url( $tile->term_id );
+			if ( zenyo_category_is_soon( $tile->term_id ) ) :
+				?>
+				<div class="zy-tile zy-tile--light zy-tile--soon">
+					<?php if ( $zenyo_img ) : ?>
+						<img class="zy-tile__img" src="<?php echo esc_url( $zenyo_img ); ?>" alt="" style="object-position: <?php echo esc_attr( zenyo_category_focus( $tile->term_id ) ); ?>;">
+					<?php endif; ?>
+					<span class="zy-tile__label">
+						<span class="zy-tile__name"><?php echo esc_html( $tile->name ); ?></span>
+						<span class="zy-tile__dash" aria-hidden="true"></span>
+					</span>
+					<span class="zy-tile__soon"><?php esc_html_e( 'Coming soon...', 'zenyo' ); ?></span>
+				</div>
+				<?php
+				continue;
+			endif;
 			?>
 			<a class="zy-tile zy-tile--<?php echo esc_attr( zenyo_category_label_tone( $tile->term_id ) ); ?>" href="<?php echo esc_url( zenyo_category_url( $tile ) ); ?>">
 				<?php if ( $zenyo_img ) : ?>

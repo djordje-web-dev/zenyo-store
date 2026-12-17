@@ -32,6 +32,21 @@ function zt_term( $name, $taxonomy, $fields ) {
 	}
 }
 
+/** Zamenjuje raniji tekst iz ove skripte novim. Tekst menjan u adminu (razlicit od starog) se ne dira. */
+function zt_product_replace( $sku, $key, $old, $new ) {
+	$id = wc_get_product_id_by_sku( $sku );
+	if ( $id && $old === (string) get_post_meta( $id, $key, true ) ) {
+		update_post_meta( $id, $key, wp_slash( $new ) );
+	}
+}
+
+function zt_term_replace( $name, $key, $old, $new ) {
+	$term = get_term_by( 'name', $name, 'product_cat' );
+	if ( $term && $old === (string) get_term_meta( $term->term_id, $key, true ) ) {
+		update_term_meta( $term->term_id, $key, wp_slash( $new ) );
+	}
+}
+
 /* ---------- kimona ---------- */
 
 $zt_gis = array(
@@ -73,14 +88,19 @@ $zt_art = array(
 	'06' => 'Kako se ponašaš — kodeks vrednosti, discipline, časti i karaktera koji vodi tvoje postupke.',
 );
 foreach ( $zt_art as $no => $short ) {
-	zt_product( 'ZY-ART-' . $no, array( '_zenyo_excerpt_sr' => $short, '_zenyo_material_sr' => 'Štampa na platnu' ) );
+	zt_product_replace( 'ZY-ART-' . $no, '_zenyo_material_sr', 'Štampa na platnu', 'Štampano na platnu' );
+	zt_product( 'ZY-ART-' . $no, array( '_zenyo_excerpt_sr' => $short, '_zenyo_material_sr' => 'Štampano na platnu' ) );
 }
+// Tekstovi iz dizajna zamenjuju ranije.
+zt_product_replace( 'ZY-ART-SET', '_zenyo_title_sr', 'Komplet — svih 6 radova', 'Komplet — svih 6 slika' );
+zt_product_replace( 'ZY-ART-SET', '_zenyo_excerpt_sr', 'Šest japanskih pojmova. Jedna kolekcija.', 'Šest japanskih koncepata. Jedna kolekcija.' );
+zt_product_replace( 'ZY-ART-SET', '_zenyo_material_sr', 'Štampa na platnu', 'Štampano na platnu' );
 zt_product(
 	'ZY-ART-SET',
 	array(
-		'_zenyo_title_sr'    => 'Komplet — svih 6 radova',
-		'_zenyo_excerpt_sr'  => 'Šest japanskih pojmova. Jedna kolekcija.',
-		'_zenyo_material_sr' => 'Štampa na platnu',
+		'_zenyo_title_sr'    => 'Komplet — svih 6 slika',
+		'_zenyo_excerpt_sr'  => 'Šest japanskih koncepata. Jedna kolekcija.',
+		'_zenyo_material_sr' => 'Štampano na platnu',
 	)
 );
 
@@ -94,12 +114,18 @@ zt_product( 'ZY-ACC-01', array( '_zenyo_title_sr' => 'Flaša za vodu', '_zenyo_e
 zt_product( 'ZY-ACC-02', array( '_zenyo_title_sr' => 'Kačket' ) );
 zt_product( 'ZY-ACC-03', array( '_zenyo_title_sr' => 'Privezak za ključeve' ) );
 
-// Oprema (kategorija Gear).
-zt_product( 'ZY-EQ-BAG', array( '_zenyo_title_sr' => 'Sportska torba' ) );
-zt_product( 'ZY-EQ-BOARD', array( '_zenyo_title_sr' => 'Balans daska' ) );
-zt_product( 'ZY-EQ-ROPE', array( '_zenyo_title_sr' => 'Konopac za trening' ) );
-zt_product( 'ZY-EQ-GRIP', array( '_zenyo_title_sr' => 'Kugle za zgibove' ) );
-zt_product( 'ZY-EQ-JUMP', array( '_zenyo_title_sr' => 'Vijača' ) );
+// Oprema (kategorija Gear): [ raniji naziv, naziv iz dizajna ].
+$zt_gear = array(
+	'ZY-EQ-BAG'   => array( 'Sportska torba', 'Torba za trening' ),
+	'ZY-EQ-GRIP'  => array( 'Kugle za zgibove', 'Lopte za hvat na vratilu' ),
+	'ZY-EQ-ROPE'  => array( 'Konopac za trening', 'Battle konopac' ),
+	'ZY-EQ-JUMP'  => array( 'Vijača', 'Brza vijača' ),
+	'ZY-EQ-BOARD' => array( 'Balans daska', 'Daska za ravnotežu' ),
+);
+foreach ( $zt_gear as $sku => $names ) {
+	zt_product_replace( $sku, '_zenyo_title_sr', $names[0], $names[1] );
+	zt_product( $sku, array( '_zenyo_title_sr' => $names[1] ) );
+}
 
 /* ---------- kategorije ---------- */
 
@@ -107,9 +133,11 @@ zt_product( 'ZY-EQ-JUMP', array( '_zenyo_title_sr' => 'Vijača' ) );
 zt_term( 'IJF Competition Judo Gi', 'product_cat', array( 'zenyo_name_sr' => 'IJF takmičarski kimono za džudo' ) );
 zt_term( 'Training Judo Gi', 'product_cat', array( 'zenyo_name_sr' => 'Trening kimono za džudo' ) );
 zt_term( 'Kids Judo Gi', 'product_cat', array( 'zenyo_name_sr' => 'Dečiji kimono za džudo' ) );
-zt_term( 'Gear', 'product_cat', array( 'zenyo_name_sr' => 'Oprema' ) );
+zt_term( 'Gear', 'product_cat', array( 'zenyo_name_sr' => 'Oprema', 'zenyo_description_sr' => 'Oprema za trening za džudo i borilačke sportove.' ) );
+zt_term_replace( 'Art', 'zenyo_description_sr', 'Japanski pojmovi koji inspirišu svakodnevni život.', 'Japanski koncepti koji inspirišu svakodnevni život.' );
+zt_term_replace( 'Art', 'zenyo_select_label_sr', 'Izaberite rad', 'Izaberite sliku' );
 zt_term( 'ZENYO', 'product_cat', array( 'zenyo_description_sr' => 'Predmeti inspirisani džudoom i japanskom kulturom.' ) );
-zt_term( 'Art', 'product_cat', array( 'zenyo_name_sr' => 'Umetnost', 'zenyo_description_sr' => 'Japanski pojmovi koji inspirišu svakodnevni život.', 'zenyo_select_label_sr' => 'Izaberite rad' ) );
+zt_term( 'Art', 'product_cat', array( 'zenyo_name_sr' => 'Umetnost', 'zenyo_description_sr' => 'Japanski koncepti koji inspirišu svakodnevni život.', 'zenyo_select_label_sr' => 'Izaberite sliku' ) );
 zt_term( 'Jewellery', 'product_cat', array( 'zenyo_name_sr' => 'Nakit', 'zenyo_description_sr' => 'Nakit japanske inspiracije za svaki dan.', 'zenyo_select_label_sr' => 'Izaberite nakit' ) );
 zt_term( 'Accessories', 'product_cat', array( 'zenyo_name_sr' => 'Dodaci', 'zenyo_description_sr' => 'Dodaci japanske inspiracije za svaki dan.', 'zenyo_select_label_sr' => 'Izaberite dodatak' ) );
 

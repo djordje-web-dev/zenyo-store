@@ -103,6 +103,29 @@ function zenyo_category_label_tone( $term_id ) {
 	return 'dark' === get_term_meta( $term_id, 'zenyo_label_tone', true ) ? 'dark' : 'light';
 }
 
+/** Kategorija oznacena kao "Uskoro": plocica je zatamnjena i ne vodi nikuda, a proizvodi se ne prikazuju. */
+function zenyo_category_is_soon( $term_id ) {
+	return 'yes' === get_term_meta( $term_id, 'zenyo_soon', true );
+}
+
+/** ID-jevi svih kategorija oznacenih kao "Uskoro". */
+function zenyo_soon_category_ids() {
+	static $ids = null;
+	if ( null === $ids ) {
+		$ids = get_terms(
+			array(
+				'taxonomy'   => 'product_cat',
+				'hide_empty' => false,
+				'fields'     => 'ids',
+				'meta_key'   => 'zenyo_soon', // phpcs:ignore WordPress.DB.SlowDBQuery
+				'meta_value' => 'yes', // phpcs:ignore WordPress.DB.SlowDBQuery
+			)
+		);
+		$ids = is_wp_error( $ids ) ? array() : array_map( 'intval', $ids );
+	}
+	return $ids;
+}
+
 /** Da li je ovo "View all" (svi proizvodi) ili pretraga, a ne Shop Index. */
 function zenyo_is_view_all() {
 	return isset( $_GET['view'] ) && 'all' === $_GET['view']; // phpcs:ignore WordPress.Security.NonceVerification
@@ -116,6 +139,22 @@ function zenyo_view_all_url() {
 add_action(
 	'template_redirect',
 	function () {
+		// Kategorija "Uskoro" i njeni proizvodi jos nisu u prodaji: adresa vodi na nadredjenu kategoriju.
+		$soon = zenyo_soon_category_ids();
+		if ( $soon && function_exists( 'is_product_category' ) ) {
+			$term = null;
+			if ( is_product_category() && in_array( (int) get_queried_object_id(), $soon, true ) ) {
+				$term = get_queried_object();
+			} elseif ( is_product() ) {
+				$hit  = array_intersect( $soon, wc_get_product_term_ids( get_queried_object_id(), 'product_cat' ) );
+				$term = $hit ? get_term( reset( $hit ), 'product_cat' ) : null;
+			}
+			if ( $term && ! is_wp_error( $term ) ) {
+				$parent = $term->parent ? get_term_link( (int) $term->parent, 'product_cat' ) : '';
+				wp_safe_redirect( $parent && ! is_wp_error( $parent ) ? $parent : zenyo_shop_url(), 302 );
+				exit;
+			}
+		}
 		if ( function_exists( 'is_product_category' ) && is_product_category() ) {
 			$product_id = zenyo_category_single_product( get_queried_object_id() );
 			if ( $product_id ) {
@@ -123,6 +162,25 @@ add_action(
 				exit;
 			}
 		}
+	}
+);
+
+// Proizvodi iz kategorija "Uskoro" se ne vide u listama ("View all", pretraga).
+add_action(
+	'woocommerce_product_query',
+	function ( $q ) {
+		$soon = zenyo_soon_category_ids();
+		if ( ! $soon ) {
+			return;
+		}
+		$tax_query   = (array) $q->get( 'tax_query' );
+		$tax_query[] = array(
+			'taxonomy' => 'product_cat',
+			'field'    => 'term_id',
+			'terms'    => $soon,
+			'operator' => 'NOT IN',
+		);
+		$q->set( 'tax_query', $tax_query );
 	}
 );
 
@@ -144,6 +202,12 @@ add_action(
 		$layout = zenyo_category_layout( $term->term_id );
 		$guide  = get_term_meta( $term->term_id, 'zenyo_size_guide', true );
 		?>
+		<tr class="form-field">
+			<th scope="row">ZENYO: uskoro</th>
+			<td>
+				<label><input type="checkbox" name="zenyo_soon" value="yes" <?php checked( zenyo_category_is_soon( $term->term_id ) ); ?>> Jos nije u prodaji: plocica je zatamnjena, pise „Uskoro...", a proizvodi se ne prikazuju</label>
+			</td>
+		</tr>
 		<tr class="form-field">
 			<th scope="row"><label for="zenyo_layout">ZENYO: izgled stranice</label></th>
 			<td>
@@ -199,6 +263,10 @@ add_action(
 			if ( '' === $focus || preg_match( '/^\d{1,3}% \d{1,3}%$/', $focus ) ) {
 				update_term_meta( $term_id, 'zenyo_focus', $focus );
 			}
+		}
+		// Polje za potvrdu se ne salje kad nije oznaceno; zenyo_layout je znak da je ovo nas obrazac.
+		if ( isset( $_POST['zenyo_layout'] ) ) {
+			update_term_meta( $term_id, 'zenyo_soon', isset( $_POST['zenyo_soon'] ) ? 'yes' : 'no' );
 		}
 		if ( isset( $_POST['zenyo_layout'] ) ) {
 			$layout = sanitize_key( $_POST['zenyo_layout'] );

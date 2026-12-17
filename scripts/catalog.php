@@ -345,7 +345,7 @@ foreach ( $artworks as $art ) {
 			'sku'        => 'ZY-ART-' . $art[0],
 			'name'       => $art[1],
 			'cats'       => array( $cat_art ),
-			'image'      => 'art' . $art[0] . '.jpg',
+			'image'      => 'art-mock-' . $art[0] . '.jpg',
 			'short'      => $art[3],
 			'meta'       => array( '_zenyo_japanese' => $art[2], '_zenyo_material' => 'Printed on canvas' ),
 			'attrs'      => array( $a_print => array_keys( $print_sizes ) ),
@@ -358,7 +358,7 @@ zenyo_variable(
 		'sku'        => 'ZY-ART-SET',
 		'name'       => 'Complete Set — All 6 Artworks',
 		'cats'       => array( $cat_art ),
-		'image'      => 'art01.jpg',
+		'image'      => 'art-mock-01.jpg',
 		'short'      => 'Six Japanese concepts. One collection.',
 		'meta'       => array( '_zenyo_is_set' => 'yes', '_zenyo_material' => 'Printed on canvas' ),
 		'attrs'      => array( $a_print => array_keys( $print_sizes ) ),
@@ -411,14 +411,14 @@ zenyo_simple( array( 'sku' => 'ZY-ACC-03', 'name' => 'Keychain', 'cats' => array
 
 WP_CLI::log( 'Gear' );
 
-// Stigle su fotografije, ali jos nema pravih cena ni opisa: privremena cena, nazivi su privremeni.
+// Stigle su fotografije, ali jos nema pravih cena ni opisa: privremena cena. Nazivi i redosled su iz dizajna.
 // Galeriju dodaje product-images.php.
 $equipment = array(
-	array( 'ZY-EQ-BAG', 'Sports Bag', 'bag-01.jpg' ),
-	array( 'ZY-EQ-BOARD', 'Balance Board', 'balance-board-01.jpg' ),
-	array( 'ZY-EQ-ROPE', 'Battle Rope', 'battle-rope-01.jpg' ),
+	array( 'ZY-EQ-BAG', 'Training Bag', 'bag-01.jpg' ),
 	array( 'ZY-EQ-GRIP', 'Pull-Up Grip Balls', 'grip-balls-01.jpg' ),
-	array( 'ZY-EQ-JUMP', 'Jump Rope', 'jump-rope-01.jpg' ),
+	array( 'ZY-EQ-ROPE', 'Battle Rope', 'battle-rope-01.jpg' ),
+	array( 'ZY-EQ-JUMP', 'Speed Rope', 'jump-rope-01.jpg' ),
+	array( 'ZY-EQ-BOARD', 'Balance Board', 'balance-board-01.jpg' ),
 );
 foreach ( $equipment as $e ) {
 	zenyo_simple( array( 'sku' => $e[0], 'name' => $e[1], 'cats' => array( $cat_gear ), 'image' => $e[2], 'price' => ZENYO_PLACEHOLDER_PRICE ) );
@@ -442,6 +442,15 @@ foreach ( $zenyo_no_price as $sku => $cat ) {
 	}
 	$product->save();
 	WP_CLI::log( '  ~ ' . $product->get_name() . ': privremena cena ' . ZENYO_PLACEHOLDER_PRICE . ' RSD, objavljen' );
+}
+
+// Nazivi opreme iz dizajna zamenjuju ranije privremene nazive, ako u adminu nisu menjani.
+foreach ( array( 'ZY-EQ-BAG' => array( 'Sports Bag', 'Training Bag' ), 'ZY-EQ-JUMP' => array( 'Jump Rope', 'Speed Rope' ) ) as $sku => $names ) {
+	$id = wc_get_product_id_by_sku( $sku );
+	if ( $id && $names[0] === get_post_field( 'post_title', $id, 'raw' ) ) {
+		wp_update_post( array( 'ID' => $id, 'post_title' => $names[1] ) );
+		WP_CLI::log( '  ~ ' . $names[0] . ' -> ' . $names[1] );
+	}
 }
 
 WP_CLI::success( 'Katalog unet.' );

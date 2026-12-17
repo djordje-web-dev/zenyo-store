@@ -36,7 +36,7 @@ Potreban je pokrenut Docker Desktop.
 | `scripts/restock.php` | vraca probnu zalihu na 10 (probe kupovine je trose): `docker compose run --rm cli eval-file /scripts/restock.php` |
 | `theme/zenyo/languages/sr.php` | srpski tekstovi teme (dugmad, natpisi, poruke) |
 | `tools/tour.mjs` | slika sve stranice u zadatoj sirini i javlja ako nesto viri van ekrana: `node tools/tour.mjs snimci --width 390` |
-| `seed/images/` | slike za pocetni unos: prave fotografije kimona, pojaseva i opreme (smanjene na najvise 1800 px), plus privremene slike iz dizajna za kategorije, Art, Jewellery i Accessories |
+| `seed/images/` | slike za pocetni unos: prave fotografije kimona, pojaseva i opreme (smanjene na najvise 1800 px), slike za Art (`art-mock-*` je platno u prostoru, `art*-preview` je cela slika sa vodenim zigom), plus privremene slike iz dizajna za Jewellery i Accessories |
 | `tools/e2e-order.mjs` | proba cele kupovine u pregledacu, od korpe do mejlova: `node tools/e2e-order.mjs`. Pravi probnu porudzbinu. Engleski: `ZENYO_LANG=en`, telefon: `ZENYO_WIDTH=390` ispred komande. |
 | `local/mu-plugins/` | samo za lokalni rad (slanje mejlova u Mailpit); ne ide na pravi sajt |
 | `tools/deploy-staging.sh` | postavlja ili osvezava probni sajt na Hostingeru |
@@ -75,6 +75,12 @@ Srpski je osnovni (`/cart/`), engleski ima `/en/` na pocetku adrese (`/en/cart/`
 
 Prazno srpsko polje znaci da se na srpskom sajtu vidi engleski tekst. Kod je u `theme/zenyo/inc/lang.php` i `lang-admin.php`.
 
+## Umetnost (Art) i „Uskoro"
+
+- **Uvecani prikaz slike:** dugme u uglu svake slike na stranici Umetnost otvara celu sliku preko ekrana. Ta slika vec ima vodeni zig (natpis ZENYO preko cele slike) i najvise 1800 px; sajt zig ne dodaje sam. Napravljena je iz PDF-a za stampu. **PDF-ovi za stampu se ne stavljaju na sajt ni u Git**, jer bi svako mogao da ih skine i odstampa.
+- **Nova ili zamenjena slika:** ubaci sliku sa zigom u Media, pa na proizvodu, u kutiji „ZENYO", upisi njen ID u „Uvecani prikaz". Prazno polje = nema dugmeta.
+- **„Uskoro":** Nakit i Dodaci su oznaceni kao „uskoro" (Products -> Categories -> izmena kategorije -> „ZENYO: uskoro"). Plocica je zatamnjena i nije link, adresa kategorije i njenih proizvoda vodi nazad na ZENYO, a proizvodi se ne vide ni u „Pogledaj sve" ni u pretrazi. Kad roba stigne, skini kvacicu.
+
 ## Telefon i tablet
 
 Mobilni dizajn ne postoji; raspored je izveden iz desktop dizajna. Granice: do 700 px telefon, do 1000 px tablet.
@@ -106,8 +112,8 @@ Kartice idu preko Raiffeisen banke, njihovim dodatkom „Raiffeisen Payment Gate
 
 - zaliha je 10 komada po varijaciji;
 - dostava je 390 RSD (standardna) i 590 RSD (ekspres), iz dizajna;
-- Cap, Keychain i oprema u kategoriji Gear (torba, balans daska, konopac, kugle za zgibove, vijaca) imaju privremenu cenu od 1 RSD (`ZENYO_PLACEHOLDER_PRICE` u `scripts/catalog.php`), da bi se videli u prodavnici. Prave cene se unose u adminu; oprema nema ni opis, a nazivi su privremeni;
-- kategorije unutar ZENYO i dalje imaju slike iz dizajna. IJF, Training, Kids, Belts i Gear imaju prave slike (`seed/images/cat-*.jpg`), isecene u razmeri okvira na Shop Index-u;
+- Cap, Keychain i oprema u kategoriji Gear (torba, daska za ravnotezu, konopac, lopte za hvat, vijaca) imaju privremenu cenu od 1 RSD (`ZENYO_PLACEHOLDER_PRICE` u `scripts/catalog.php`). Stranica Oprema cene ne prikazuje, ali se vide na stranici proizvoda. Prave cene se unose u adminu; oprema nema ni opis;
+- Nakit i Dodaci i dalje imaju slike iz dizajna (oznaceni su kao „uskoro"). IJF, Training, Kids, Belts i Gear imaju prave slike (`seed/images/cat-*.jpg`), isecene u razmeri okvira na Shop Index-u;
 - srpske nazive i tekstove sam preveo ja; treba ih procitati i ispraviti po ukusu;
 - adrese su iste na oba jezika (`/shop/`, `/product/...`), nisu prevedene;
 - pravni tekstovi (Terms, Privacy, Cookies, Shipping & Returns) su nacrti i cekaju pregled pravnika;

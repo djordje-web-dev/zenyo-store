@@ -26,16 +26,17 @@ $zenyo_gallery = array_values(
 		}
 	)
 );
-// U padajucoj listi: prvo obicni proizvodi redom iz galerije, pa kompleti.
+// U padajucoj listi: prvo kompleti (komplet je izabran kad se stranica otvori, kao u dizajnu), pa proizvodi redom iz galerije.
 $zenyo_options = array_merge(
-	$zenyo_gallery,
 	array_filter(
 		$zenyo_products,
 		function ( $p ) {
 			return 'yes' === $p->get_meta( '_zenyo_is_set' );
 		}
-	)
+	),
+	$zenyo_gallery
 );
+$zenyo_has_zoom = false;
 
 // Mreza: do 4 slike u jednom redu; 5-6 slika u dva reda po tri; vise od toga po cetiri u redu.
 $zenyo_count = count( $zenyo_gallery );
@@ -69,7 +70,12 @@ get_header( null, array( 'screen' => $zenyo_fits ) );
 		</div>
 
 		<ul class="zy-gal__grid" style="grid-template-columns: repeat(<?php echo (int) $zenyo_cols; ?>, minmax(0, 1fr)); grid-template-rows: repeat(<?php echo (int) $zenyo_rows; ?>, minmax(0, 1fr));">
-			<?php foreach ( $zenyo_gallery as $i => $zenyo_p ) : ?>
+			<?php
+			foreach ( $zenyo_gallery as $i => $zenyo_p ) :
+				// Uvecani prikaz (slika sa vodenim zigom): otvara ga dugme u uglu slike.
+				$zenyo_zoom     = zenyo_product_preview_url( $zenyo_p );
+				$zenyo_has_zoom = $zenyo_has_zoom || '' !== $zenyo_zoom;
+				?>
 				<li>
 					<button type="button" class="zy-gal__item" data-zy-item="<?php echo (int) $zenyo_p->get_id(); ?>" aria-pressed="false" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: naziv proizvoda */ __( 'Select %s', 'zenyo' ), $zenyo_p->get_name() ) ); ?>">
 						<span class="zy-gal__media">
@@ -81,6 +87,11 @@ get_header( null, array( 'screen' => $zenyo_fits ) );
 						</span>
 						<span class="zy-gal__caption"><span><?php echo esc_html( sprintf( '%02d', $i + 1 ) ); ?></span><span><?php echo esc_html( zenyo_product_label( $zenyo_p ) ); ?></span></span>
 					</button>
+					<?php if ( '' !== $zenyo_zoom ) : ?>
+						<button type="button" class="zy-gal__zoom" data-zy-zoom="<?php echo esc_url( $zenyo_zoom ); ?>" data-zy-zoom-alt="<?php echo esc_attr( zenyo_product_label( $zenyo_p ) ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: naziv proizvoda */ __( 'Enlarge %s', 'zenyo' ), $zenyo_p->get_name() ) ); ?>" title="<?php esc_attr_e( 'Enlarge', 'zenyo' ); ?>">
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" aria-hidden="true"><path d="M14 4h6v6"></path><path d="M20 4l-7 7"></path><path d="M10 20H4v-6"></path><path d="M4 20l7-7"></path></svg>
+						</button>
+					<?php endif; ?>
 				</li>
 			<?php endforeach; ?>
 		</ul>
@@ -140,6 +151,15 @@ get_header( null, array( 'screen' => $zenyo_fits ) );
 
 		</div>
 	</section>
+
+	<?php if ( $zenyo_has_zoom ) : ?>
+		<dialog class="zy-gal__viewer" data-zy-viewer aria-label="<?php esc_attr_e( 'Enlarged image', 'zenyo' ); ?>">
+			<img data-zy-viewer-img src="" alt="" draggable="false">
+			<button type="button" class="zy-gal__viewer-close" data-zy-viewer-close aria-label="<?php esc_attr_e( 'Close', 'zenyo' ); ?>">
+				<svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 2L16 16M16 2L2 16"></path></svg>
+			</button>
+		</dialog>
+	<?php endif; ?>
 
 	<script type="application/json" id="zy-gallery-data"><?php echo wp_json_encode( zenyo_gallery_script_data( $zenyo_options ) ); ?></script>
 

@@ -56,6 +56,11 @@ return array(
 		'Select options'       => 'Izaberi opcije',
 		'Select product'       => 'Izaberite proizvod',
 		'Select %s'            => 'Izaberi: %s',
+		'Coming soon...'       => 'Uskoro...',
+		'Enlarge'              => 'Uvećaj',
+		'Enlarge %s'           => 'Uvećaj: %s',
+		'Enlarged image'       => 'Uvećana slika',
+		'Close'                => 'Zatvori',
 		'Buy'                  => 'Kupovina',
 		'Price'                => 'Cena',
 
@@ -183,7 +188,7 @@ return array(
 		'Colour'      => 'Boja',
 		'Size'        => 'Veličina',
 		'Length (cm)' => 'Dužina (cm)',
-		'Print size'  => 'Veličina otiska',
+		'Print size'  => 'Veličina',
 		'Material'    => 'Materijal',
 
 		// Dostava (WooCommerce -> Settings -> Shipping).
