@@ -37,7 +37,7 @@ get_header( null, array( 'left' => 'logo' ) );
 			<?php if ( count( $zenyo_images ) > 1 ) : ?>
 				<div class="zy-gallery__thumbs" role="group" aria-label="<?php esc_attr_e( 'Choose image', 'zenyo' ); ?>">
 					<?php foreach ( $zenyo_images as $i => $image_id ) : ?>
-						<button type="button" class="zy-gallery__thumb" data-zy-thumb data-colour="<?php echo esc_attr( (string) get_post_meta( $image_id, '_zenyo_colour', true ) ); ?>" data-full="<?php echo esc_url( wp_get_attachment_image_url( $image_id, 'full' ) ); ?>" data-alt="<?php echo esc_attr( get_post_meta( $image_id, '_wp_attachment_image_alt', true ) ); ?>" aria-pressed="<?php echo 0 === $i ? 'true' : 'false'; ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %d: redni broj slike */ __( 'Image %d', 'zenyo' ), $i + 1 ) ); ?>">
+						<button type="button" class="zy-gallery__thumb" data-zy-thumb data-full="<?php echo esc_url( wp_get_attachment_image_url( $image_id, 'full' ) ); ?>" data-alt="<?php echo esc_attr( get_post_meta( $image_id, '_wp_attachment_image_alt', true ) ); ?>" aria-pressed="<?php echo 0 === $i ? 'true' : 'false'; ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %d: redni broj slike */ __( 'Image %d', 'zenyo' ), $i + 1 ) ); ?>">
 							<?php echo wp_get_attachment_image( $image_id, 'woocommerce_thumbnail', false, array( 'alt' => '' ) ); ?>
 						</button>
 					<?php endforeach; ?>

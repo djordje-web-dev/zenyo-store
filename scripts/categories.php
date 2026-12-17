@@ -94,12 +94,6 @@ if ( $zenyo_belts ) {
 		);
 	}
 }
-$zenyo_black_belt = wc_get_product( wc_get_product_id_by_sku( 'ZY-BELT-IJF' ) );
-if ( $zenyo_black_belt && '' === (string) $zenyo_black_belt->get_meta( '_zenyo_focus' ) ) {
-	$zenyo_black_belt->update_meta_data( '_zenyo_focus', '70% 50%' );
-	$zenyo_black_belt->save();
-}
-
 // Art, Jewellery, Accessories: galerija gore, kupovina dole.
 $zenyo_galleries = array(
 	'Art'         => array( 'Select artwork', 'Japanese concepts that inspire everyday life.' ),

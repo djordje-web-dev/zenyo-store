@@ -68,20 +68,13 @@ get_header();
 	<div class="zy-stack__items">
 		<?php
 		foreach ( array( $zenyo_item ) as $zenyo_product ) :
-			$zenyo_image_id = (int) $zenyo_product->get_image_id();
-			$zenyo_focus    = (string) $zenyo_product->get_meta( '_zenyo_focus' );
-			// Slicice ostalih slika: samo za proizvod bez izbora boje. Kod pojaseva u boji sliku menja izbor boje.
-			$zenyo_images = $zenyo_product->get_attribute( 'pa_colour' ) ? array() : array_values( array_filter( array_merge( array( $zenyo_image_id ), $zenyo_product->get_gallery_image_ids() ) ) );
+			// Sve slike proizvoda: slicice sa strane (na telefonu ispod), kao na stranicama kimona. Izbor boje nista ne sakriva.
+			$zenyo_images = array_values( array_filter( array_merge( array( (int) $zenyo_product->get_image_id() ), $zenyo_product->get_gallery_image_ids() ) ) );
 			?>
 			<section class="zy-stack__item" data-zy-product aria-labelledby="zy-buy-title-<?php echo (int) $zenyo_product->get_id(); ?>">
-				<div class="zy-stack__visual">
-					<div class="zy-stack__media">
-						<?php if ( $zenyo_image_id ) : ?>
-							<img data-zy-main src="<?php echo esc_url( wp_get_attachment_image_url( $zenyo_image_id, 'full' ) ); ?>" alt="<?php echo esc_attr( get_post_meta( $zenyo_image_id, '_wp_attachment_image_alt', true ) ?: $zenyo_product->get_name() ); ?>"<?php echo $zenyo_focus ? ' style="object-position: ' . esc_attr( $zenyo_focus ) . ';"' : ''; ?>>
-						<?php endif; ?>
-					</div>
+				<div class="zy-gallery">
 					<?php if ( count( $zenyo_images ) > 1 ) : ?>
-						<div class="zy-stack__thumbs" role="group" aria-label="<?php esc_attr_e( 'Choose image', 'zenyo' ); ?>">
+						<div class="zy-gallery__thumbs" role="group" aria-label="<?php esc_attr_e( 'Choose image', 'zenyo' ); ?>">
 							<?php foreach ( $zenyo_images as $zenyo_i => $zenyo_id ) : ?>
 								<button type="button" class="zy-gallery__thumb" data-zy-thumb data-full="<?php echo esc_url( wp_get_attachment_image_url( $zenyo_id, 'full' ) ); ?>" data-alt="<?php echo esc_attr( get_post_meta( $zenyo_id, '_wp_attachment_image_alt', true ) ); ?>" aria-pressed="<?php echo 0 === $zenyo_i ? 'true' : 'false'; ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %d: redni broj slike */ __( 'Image %d', 'zenyo' ), $zenyo_i + 1 ) ); ?>">
 									<?php echo wp_get_attachment_image( $zenyo_id, 'woocommerce_thumbnail', false, array( 'alt' => '' ) ); ?>
@@ -89,6 +82,16 @@ get_header();
 							<?php endforeach; ?>
 						</div>
 					<?php endif; ?>
+					<div class="zy-gallery__main">
+						<?php if ( $zenyo_images ) : ?>
+							<div class="zy-gallery__frame">
+								<img class="zy-gallery__img" data-zy-main src="<?php echo esc_url( wp_get_attachment_image_url( $zenyo_images[0], 'full' ) ); ?>" alt="<?php echo esc_attr( get_post_meta( $zenyo_images[0], '_wp_attachment_image_alt', true ) ?: $zenyo_product->get_name() ); ?>">
+								<button type="button" class="zy-gallery__zoom" data-zy-open="zy-zoom" aria-label="<?php esc_attr_e( 'Enlarge image', 'zenyo' ); ?>">
+									<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5L21 21"></path></svg>
+								</button>
+							</div>
+						<?php endif; ?>
+					</div>
 				</div>
 				<?php
 				get_template_part(
@@ -116,6 +119,14 @@ get_header();
 			</p>
 		</div>
 	<?php endif; ?>
+
+	<?php // Uvecana slika. ?>
+	<dialog class="zy-dialog zy-dialog--zoom" id="zy-zoom" aria-label="<?php esc_attr_e( 'Enlarged image', 'zenyo' ); ?>">
+		<img data-zy-zoom-img src="" alt="">
+		<button type="button" class="zy-dialog__close zy-dialog__close--corner" data-zy-close aria-label="<?php esc_attr_e( 'Close enlarged image', 'zenyo' ); ?>">
+			<svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 2L16 16M16 2L2 16"></path></svg>
+		</button>
+	</dialog>
 
 	<?php
 	if ( $zenyo_guide ) {

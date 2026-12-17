@@ -58,7 +58,7 @@
     function showImage(src, alt, thumb) {
       if (!mainImg || !src) return;
       // Slika stigla od izbora boje: ako u galeriji postoji ista, obelezi njenu slicicu.
-      if (!thumb) thumb = thumbs.filter(function (b) { return !b.hidden && b.getAttribute('data-full') === src; })[0] || null;
+      if (!thumb) thumb = thumbs.filter(function (b) { return b.getAttribute('data-full') === src; })[0] || null;
       mainImg.src = src;
       if (alt) mainImg.alt = alt;
       thumbs.forEach(function (b) { b.setAttribute('aria-pressed', b === thumb ? 'true' : 'false'); });
@@ -73,30 +73,8 @@
       }
     }
 
-    /* Galerija po boji: slicica moze da pripada jednoj boji (data-colour="blue"); bez oznake se vidi uvek.
-       Dok boja nije izabrana vide se sve slike; posle izbora samo slike te boje. */
+    // Slicice se nikad ne sakrivaju: uvek se vide sve slike, a izbor boje samo prebaci na sliku te boje.
     var COLOUR_KEY = 'pa_colour';
-    var thumbColours = thumbs.map(function (b) { return b.getAttribute('data-colour'); }).filter(Boolean);
-    var shownColour = null; // null = prikazane su sve slike
-
-    function filterThumbs() {
-      if (!thumbColours.length) return;
-      var colour = selected[COLOUR_KEY] || null;
-      // Boja bez svojih slika: ostaju sve.
-      if (colour && thumbColours.indexOf(colour) === -1) colour = null;
-      if (colour === shownColour) return;
-      shownColour = colour;
-      thumbs.forEach(function (b) {
-        var c = b.getAttribute('data-colour');
-        b.hidden = !!colour && !!c && c !== colour;
-      });
-      // Ako je prikazana slika druge boje, predji na prvu sliku ove boje.
-      var current = thumbs.filter(function (b) { return b.getAttribute('aria-pressed') === 'true'; })[0];
-      if (!current || current.hidden) {
-        var first = thumbs.filter(function (b) { return !b.hidden; })[0];
-        if (first) showImage(first.getAttribute('data-full'), first.getAttribute('data-alt'), first);
-      }
-    }
 
     thumbs.forEach(function (thumb) {
       thumb.addEventListener('click', function () {
@@ -104,9 +82,9 @@
       });
     });
 
-    /* Strelice preko glavne slike: prethodna i sledeca slika (samo medju slicicama koje se trenutno vide). */
+    /* Strelice preko glavne slike: prethodna i sledeca slika. */
     function step(dir) {
-      var shown = thumbs.filter(function (b) { return !b.hidden; });
+      var shown = thumbs;
       if (shown.length < 2) return;
       var at = shown.indexOf(shown.filter(function (b) { return b.getAttribute('aria-pressed') === 'true'; })[0]);
       var next = shown[(at + dir + shown.length) % shown.length];
@@ -205,10 +183,8 @@
         render();
         render(); // drugi prolaz: ako je prvi skinuo neku vrednost, da se ostale grupe usklade
 
-        var colourBefore = shownColour;
-        filterThumbs();
         // Promenjena boja: prikazi njenu sliku (ako je ima). Izbor velicine ne dira sliku koju kupac gleda.
-        if (key === COLOUR_KEY || shownColour !== colourBefore || !thumbColours.length) {
+        if (key === COLOUR_KEY || !data.labels[COLOUR_KEY]) {
           var withImage = matching(selected).filter(function (v) { return v.image; })[0];
           if (withImage) showImage(withImage.image, '', null);
         }
@@ -262,7 +238,6 @@
     }
 
     render();
-    filterThumbs();
   }
 
   slice(document.querySelectorAll('[data-zy-product]')).forEach(initProduct);

@@ -32,7 +32,6 @@
   background: #f3eee7; border: 1px solid var(--zy-line); border-radius: 0; cursor: pointer;
   transition: border-color 200ms ease;
 }
-.zy-gallery__thumb[hidden] { display: none; }
 .zy-gallery__thumb:hover { border-color: rgba(10, 10, 10, 0.4); }
 .zy-gallery__thumb[aria-pressed="true"] { border-color: var(--zy-ink); }
 .zy-gallery__thumb img {
@@ -250,15 +249,6 @@
 }
 .zy-stack__item:first-child { padding-top: 0; border-top: none; }
 .zy-stack__item:last-child { padding-bottom: 40px; }
-.zy-stack__media { position: relative; height: 560px; overflow: hidden; background-color: #f3eee7; }
-.zy-stack__media img {
-  position: absolute; inset: 0; width: 100%; height: 100% !important;
-  object-fit: cover; display: block; max-width: none;
-}
-/* Slicice ispod slike (proizvod sa vise slika, npr. crni pojas). */
-.zy-stack__visual { min-width: 0; }
-.zy-stack__thumbs { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
-.zy-stack__thumbs .zy-gallery__thumb img { object-position: 50% 50%; }
 .zy-stack__foot {
   display: grid;
   grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
@@ -283,12 +273,11 @@
   .zy-product__top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; }
   .zy-gallery { flex-direction: column-reverse; }
   /* Slicice su jedan red ispod slike, sirok kao slika; kad ih je vise, red se prevlaci levo-desno. */
-  .zy-gallery__thumbs, .zy-stack__thumbs {
+  .zy-gallery__thumbs {
     width: 100%; max-height: none; flex-direction: row; flex-wrap: nowrap;
     overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
     -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; overscroll-behavior-x: contain;
   }
-  .zy-stack__thumbs::-webkit-scrollbar { display: none; }
   .zy-gallery__thumb { scroll-snap-align: start; }
   .zy-gallery__main { width: 100%; }
   .zy-gallery__frame { display: block; }
@@ -296,7 +285,6 @@
 }
 @media (max-width: 900px) {
   .zy-stack__item, .zy-stack__foot { grid-template-columns: minmax(0, 1fr); row-gap: 32px; }
-  .zy-stack__media { height: auto; aspect-ratio: 4 / 3; }
   .zy-stack__foot > span { display: none; }
   .zy-dialog--side { padding: 28px 24px 32px; }
 }
