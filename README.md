@@ -26,7 +26,8 @@ Potreban je pokrenut Docker Desktop.
 | `theme/zenyo/` | nasa tema; izmene se odmah vide na sajtu |
 | `scripts/setup.sh` | instalira WordPress, WooCommerce i pokrece dve skripte ispod |
 | `scripts/store-setup.php` | podesavanja prodavnice (RSD, Srbija, pouzece, dostava) |
-| `scripts/payments.php` | placanje karticama (RaiAccept): pali i podesava dodatak banke iz fajla `.env` |
+| `scripts/payments.php` | placanje karticama: podesava ga iz fajla `.env` (samo placanje je u `theme/zenyo/inc/payment-upc.php`) |
+| `secrets/upc/` | kljucevi za placanje karticama; **ne ide u Git** (vidi „Placanje karticama") |
 | `scripts/catalog.php` | kategorije, atributi i proizvodi sa cenama |
 | `scripts/product-images.php` | prave fotografije proizvoda: glavna slika, galerija i slika po boji. Svaki proizvod obradi jednom i ne dira slike menjane u adminu |
 | `scripts/lib-size-guide.php` | zvanicne adidas mere kimona (tabela velicina) i uputstvo za odrzavanje |
@@ -53,7 +54,7 @@ Adresa: **https://test.zenyostore.com** (Hostinger, folder `public_html/test` un
 - **Ulaz:** pregledac prvo trazi korisnicko ime i lozinku: `STAGING_HTTP_USER` i `STAGING_HTTP_PASSWORD` iz `.env`. Njih dajes Sretenu i banci.
 - **Admin:** https://test.zenyostore.com/wp-admin, `STAGING_WP_ADMIN_USER` i `STAGING_WP_ADMIN_PASSWORD` iz `.env`.
 - **Osvezavanje posle izmena u kodu:** `sh tools/deploy-staging.sh` (u Git Bash-u, treba PuTTY). Prebaci temu i skripte i ponovo pusti podesavanje. Ne brise porudzbine ni izmene iz admina.
-- **Kartice** su u probnom rezimu, nista se stvarno ne naplacuje.
+- **Kartice** su u probnom rezimu (probni podaci banke), nista se stvarno ne naplacuje.
 - **Mejlovi:** svi, i oni za kupca, idu na zenyofightstore@gmail.com, sa oznakom „[TEST za: ...]" u naslovu (`staging/mu-plugins/zenyo-staging.php`).
 - **Google ga ne vidi** (iskljuceno indeksiranje i zakljucan lozinkom). Otvorena je samo adresa na koju banka javlja rezultat placanja.
 - Glavni sajt zenyostore.com (stranica „uskoro") i ostali sajtovi na nalogu se ne diraju.
@@ -89,15 +90,55 @@ Video na pocetnoj ima i verziju za telefon: Appearance -> Customize -> „ZENYO 
 
 ## Placanje karticama
 
-Kartice idu preko Raiffeisen banke, njihovim dodatkom „Raiffeisen Payment Gateway" (RaiAccept). Kupac na naplati izabere karticu, ode na stranicu banke, tamo unese podatke i vrati se kod nas. Podatke o kartici sajt nikad ne vidi.
+Kartice idu preko Raiffeisen banke, sistemom „eCommerce Connect" (procesor je UPC). Kupac na naplati izabere karticu, ode na stranicu banke, tamo unese podatke i vrati se kod nas. Podatke o kartici sajt nikad ne vidi. Kod je u `theme/zenyo/inc/payment-upc.php`, a uputstva banke u `D:\Downloads\Uputstva` (tehnicko: `Shop_Gateway_Interface_Token_eng.pdf`).
 
-- **Pristupni podaci** su u `.env` (`RAIACCEPT_API_USERNAME`, `RAIACCEPT_API_PASSWORD`). Posle izmene: `docker compose run --rm cli eval-file /scripts/payments.php`. Prazno = kartice se ne prikazuju, ostaje pouzece.
-- **Probni i pravi rad:** sada je probni (sandbox), nista se stvarno ne naplacuje. Za pravi rad banka salje druge podatke posle ugovora: `RAIACCEPT_PROD_USERNAME`, `RAIACCEPT_PROD_PASSWORD` i `RAIACCEPT_MODE=production`.
-- **Placena porudzbina** sama prelazi u „Processing" (placeno, ceka slanje). „Completed" stavljas ti kad paket krene.
-- **Odustajanje na stranici banke:** porudzbina se otkaze, artikli se vrate u korpu, kupac se vraca na naplatu sa porukom.
-- **Povracaj novca:** u adminu, na porudzbini, dugme Refund.
-- **Lokalno ogranicenje:** banka ne moze da javi rezultat sajtu na `localhost`, pa se stanje porudzbine osvezi tek kad se kupac vrati sa stranice banke. Na pravom i probnom sajtu na internetu banka javlja i sama.
+**Kako radi**
+
+1. Sajt salje kupca na stranicu banke sa brojem i iznosom porudzbine i nasim **potpisom** (pravi se privatnim kljucem).
+2. Banka sama javlja sajtu rezultat (NOTIFY_URL). Sajt proveri potpis banke i iznos, pa porudzbinu oznaci kao placenu ili neuspelu. Ako nesto ne valja, kaze banci da ponisti placanje.
+3. Banka vraca kupca na sajt: na stranicu „Hvala", na „Placanje nije uspelo" ili, ako je odustao, nazad na naplatu (korpa ostaje).
+
+**Podaci i kljucevi**
+
+- U `.env`: `UPC_MERCHANT_ID`, `UPC_TERMINAL_ID`, `UPC_GATEWAY_URL` (stizu od banke), `UPC_SERVER_CERT`, `UPC_DELAY`. Tu su zapisani i pristupni podaci za Trgovacki portal. Posle izmene: `docker compose run --rm cli eval-file /scripts/payments.php`. Ako nesto nedostaje, kartice se ne prikazuju i ostaje pouzece.
+- U `secrets/upc/` (van Git-a):
+  - `1732621.pem` – nas privatni kljuc. **Ne salje se nikome** i ne sme da bude dostupan sa interneta. Ako se izgubi, pravi se nov i ponovo salje sertifikat.
+  - `1732621.crt` (i `1732621.zip`) – nas sertifikat; salje se UPC-u na ec@upc.ua. **Vazi do 18. 12. 2027**, posle toga se pravi nov.
+  - `1732621.pub` – javni kljuc (banka ga trazi u uputstvu; sajt ga ne koristi).
+  - `test-server.cert` – sertifikat banke za probni rad, njime proveravamo potpis banke.
+  - `config.dat` – podaci firme upisani u sertifikat.
+- Nov par kljuceva (u Git Bash-u, u `secrets/upc/`; umesto 1732621 ide MerchantID):
+  `openssl genrsa -out 1732621.pem 1024`, `openssl req -new -key 1732621.pem -x509 -days 365 -config config.dat -out 1732621.crt`, `openssl x509 -in 1732621.crt -noout -pubkey > 1732621.pub`.
+
+**Trgovacki portal banke** (probni: https://ecg.test.upc.ua/rbrs/merchant/, podaci u `.env`)
+
+- Na kartici „Terminal" upisuju se adrese sajta. Tacne adrese ispise `payments.php`, a vide se i u adminu (WooCommerce -> Settings -> Payments -> „Kartice (Raiffeisen banka)"):
+  - SUCCESS_URL i FAILURE_URL: `https://test.zenyostore.com/wc-api/zenyo_upc_return/`
+  - NOTIFY_URL: `https://test.zenyostore.com/wc-api/zenyo_upc_notify/`
+- Portal ima jednu adresu po terminalu, pa banka posle placanja vraca kupca na sajt koji je tamo upisan (probni sajt), a ne na `localhost`.
+
+**Predautorizacija (vazno za svakodnevni rad)**
+
+Banka je u uputstvu trazila model predautorizacije (`UPC_DELAY=1`): placanjem se novac kupcu samo **rezervise**. Porudzbina na sajtu prelazi u „Processing", a u belesci porudzbine pise podsetnik. **Kad posaljes paket, naplatu potvrdjujes u Trgovackom portalu** (uputstvo: `Uputstvo za Trgovački portal.pdf`). Rezervacija sigurno vazi 7 dana, a posle 30 dana naplata vise nije moguca. Naplata pre slanja paketa nije dozvoljena. `UPC_DELAY=0` znaci naplatu odmah, ali samo ako je tako dogovoreno sa bankom.
+
+**Ostalo**
+
+- **Povracaj novca i ponistavanje** rade se u Trgovackom portalu, ne u adminu sajta.
+- **Sta kupac dobija:** na stranici „Hvala" i u mejlu vidi broj transakcije, autorizacioni kod, datum i iznos (banka to trazi).
+- **Dnevnik:** svaka poruka banke upisuje se u WooCommerce -> Status -> Logs, pod `zenyo-upc`. Tu se vidi i kod greske (npr. 405 = banka ne priznaje nas potpis, tj. sertifikat nije ucitan kod UPC-a).
+- **Znakovi u futeru** (Visa, Mastercard, DinaCard; Visa Secure, Mastercard ID Check, Raiffeisen) su iz kompleta banke, u `theme/zenyo/assets/img/cards/`, sa linkovima i velicinama koje banka propisuje.
 - Nazivi „Card payment" i opis prevode se u `theme/zenyo/languages/sr.php`, odeljak `dynamic`.
+- **Pravi rad:** posle testiranja banka salje prave podatke (MerchantID, TerminalID, adresu i svoj sertifikat). Menjaju se vrednosti u `.env`, sertifikat banke ide u `secrets/upc/`, pravi se nov par kljuceva i ponovo pusta `payments.php`.
+- Raniji dodatak banke (RaiAccept) vise se ne koristi; `setup.sh` ga gasi.
+
+**Koraci do pustanja kartica (stanje 18. 12. 2026)**
+
+1. ✔ Kljucevi napravljeni, placanje ugradjeno i isprobano lokalno sa odglumljenim odgovorima banke.
+2. Poslati `secrets/upc/1732621.zip` na ec@upc.ua (na engleskom; u kopiji pos@raiffeisenbank.rs) i sacekati potvrdu da je sertifikat ucitan. Do tada banka svaki pokusaj odbija kodom 405.
+3. Postaviti probni sajt: `sh tools/deploy-staging.sh`.
+4. U Trgovackom portalu upisati tri adrese i promeniti pocetnu lozinku.
+5. Probati placanja karticama iz dokumenta `Test card numbers.docx` (uspesno, odbijeno, odustajanje) i potvrditi uspesna u portalu.
+6. Javiti banci da je testiranje gotovo; salju prave podatke.
 
 ## Google, kolacici, fontovi
 

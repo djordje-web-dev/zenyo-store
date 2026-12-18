@@ -107,39 +107,49 @@ function zenyo_breadcrumb() {
 }
 
 /**
- * Znakovi kartica u futeru (banka ih trazi na svakoj stranici).
- * Fajlovi su u assets/img/cards/. Prikazuje se samo ono sto u folderu postoji, pa kad banka posalje
- * zvanicne znakove dovoljno je ubaciti fajl pod imenom sa spiska (PNG ili SVG, visine bar 72 px).
- * Visa, Mastercard i DinaCard su privremeno iz dodatka banke.
- * Treci podatak je link: banka u uputstvu navodi na koju adresu koji znak mora da vodi.
+ * Znakovi kartica i banke u futeru (banka ih trazi na svakoj stranici, u neizmenjenom obliku).
+ * Fajlovi su u assets/img/cards/ i dosli su od banke ("Novi Logo komplet"). Prikazuje se samo ono sto u folderu postoji.
+ *
+ * Po uputstvu banke ("Prilog 1"):
+ *   - znakovi kartica (Visa, Mastercard, DinaCard) su jedna grupa;
+ *   - znakovi zastite (Visa Secure, Mastercard ID Check) su odvojena grupa, veliki 60 do 155 px,
+ *     i svaki vodi na propisanu adresu;
+ *   - znak Raiffeisen banke vodi na sajt banke.
  */
 function zenyo_card_marks() {
-	$marks = array(
-		array( 'visa', 'Visa', '' ),
-		array( 'mastercard', 'Mastercard', '' ),
-		array( 'maestro', 'Maestro', '' ),
-		array( 'dinacard', 'DinaCard', '' ),
-		array( 'visa-secure', 'Visa Secure', '' ),
-		array( 'mastercard-id-check', 'Mastercard ID Check', '' ),
-		array( 'raiffeisen', 'Raiffeisen banka', 'https://www.raiffeisenbank.rs/' ),
+	$groups = array(
+		'cards'  => array(
+			array( 'visa', 'Visa', '' ),
+			array( 'mastercard', 'Mastercard', '' ),
+			array( 'maestro', 'Maestro', '' ),
+			array( 'dinacard', 'DinaCard', '' ),
+		),
+		'secure' => array(
+			array( 'visa-secure', 'Visa Secure', 'https://rs.visa.com/run-your-business/small-business-tools/payment-technology/visa-secure.html' ),
+			array( 'mastercard-id-check', 'Mastercard Identity Check', 'https://www.mastercard.rs/sr-rs/korisnici/podrska/sigurnost-i-zastita/identity-check.html' ),
+			array( 'raiffeisen', 'Raiffeisen banka', 'https://www.raiffeisenbank.rs/' ),
+		),
 	);
-	$out   = '';
-	foreach ( $marks as $mark ) {
-		list( $name, $alt, $url ) = $mark;
-		$file                     = '';
-		foreach ( array( 'svg', 'png' ) as $ext ) {
-			if ( file_exists( ZENYO_DIR . '/assets/img/cards/' . $name . '.' . $ext ) ) {
-				$file = $name . '.' . $ext;
-				break;
+	foreach ( $groups as $group => $marks ) {
+		$out = '';
+		foreach ( $marks as $mark ) {
+			list( $name, $alt, $url ) = $mark;
+			$file                     = '';
+			foreach ( array( 'svg', 'png' ) as $ext ) {
+				if ( file_exists( ZENYO_DIR . '/assets/img/cards/' . $name . '.' . $ext ) ) {
+					$file = $name . '.' . $ext;
+					break;
+				}
 			}
+			if ( '' === $file ) {
+				continue;
+			}
+			$img  = '<img src="' . esc_url( ZENYO_URI . '/assets/img/cards/' . $file ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy">';
+			$out .= '<li class="zy-mark--' . esc_attr( $name ) . '">' . ( $url ? '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . $img . '</a>' : $img ) . '</li>';
 		}
-		if ( '' === $file ) {
-			continue;
+		if ( '' !== $out ) {
+			$label = 'cards' === $group ? __( 'Accepted cards', 'zenyo' ) : __( 'Secure payment', 'zenyo' );
+			echo '<ul class="zy-footer__cards zy-footer__cards--' . esc_attr( $group ) . '" aria-label="' . esc_attr( $label ) . '">' . $out . '</ul>'; // phpcs:ignore
 		}
-		$img  = '<img src="' . esc_url( ZENYO_URI . '/assets/img/cards/' . $file ) . '" alt="' . esc_attr( $alt ) . '">';
-		$out .= '<li>' . ( $url ? '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . $img . '</a>' : $img ) . '</li>';
-	}
-	if ( '' !== $out ) {
-		echo '<ul class="zy-footer__cards" aria-label="' . esc_attr__( 'Accepted cards', 'zenyo' ) . '">' . $out . '</ul>'; // phpcs:ignore
 	}
 }

@@ -297,9 +297,14 @@ a.zy-lang__item:hover { color: var(--zy-ink); }
 
 /* Znakovi kartica: svaki na beloj plocici, jer su znakovi pravljeni za svetlu podlogu. */
 .zy-footer__cards { list-style: none; margin: 48px 0 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.zy-footer__cards li { display: flex; align-items: center; justify-content: center; height: 34px; padding: 6px 10px; background: var(--zy-white); border-radius: 3px; }
-.zy-footer__cards a { display: flex; height: 100%; }
-.zy-footer__cards img { display: block; height: 100%; width: auto; }
+.zy-footer__cards li { display: flex; align-items: center; justify-content: center; padding: 6px 10px; background: var(--zy-white); border-radius: 3px; }
+.zy-footer__cards a { display: flex; }
+/* Velicine po pravilima banke: znak kartice bar 37x23 px, znak zastite (Visa Secure, ID Check) izmedju 60 i 155 px. */
+.zy-footer__cards img { display: block; height: 26px; width: auto; }
+.zy-footer__cards--secure { margin-top: 10px; align-items: stretch; }
+.zy-footer__cards .zy-mark--visa-secure img { height: 60px; }
+.zy-footer__cards .zy-mark--mastercard-id-check img { height: 44px; }
+.zy-footer__cards .zy-mark--raiffeisen img { height: 30px; }
 .zy-footer__cards + .zy-footer__bottom { margin-top: 22px; }
 .zy-footer__bottom {
   margin-top: 48px; padding-top: 22px;

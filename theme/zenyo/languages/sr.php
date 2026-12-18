@@ -156,9 +156,11 @@ return array(
 		'Awaiting payment confirmation' => 'Čeka se potvrda uplate',
 		'Payment instructions will follow by email.' => 'Uputstvo za plaćanje stiže mejlom.',
 		'Transaction number'   => 'Broj transakcije',
+		'Authorization code'   => 'Autorizacioni kod',
 		'Payment date'         => 'Datum plaćanja',
 		'Amount charged'       => 'Naplaćeni iznos',
 		'Accepted cards'       => 'Kartice koje prihvatamo',
+		'Secure payment'       => 'Sigurno plaćanje',
 		'What happens next?'   => 'Šta sledi?',
 		'You will receive an order confirmation email with all details.' => 'Dobićete mejl sa potvrdom porudžbine i svim detaljima.',
 		'We will prepare your order and notify you when it is shipped.'  => 'Pripremićemo porudžbinu i javiti vam kada bude poslata.',
@@ -169,6 +171,10 @@ return array(
 		'You can return to your cart and try again.'   => 'Možete se vratiti u korpu i pokušati ponovo.',
 		'Try payment again'    => 'Pokušaj plaćanje ponovo',
 		'Payment was cancelled and nothing has been charged. Your cart has been kept, so you can try again or choose another payment method.' => 'Plaćanje je otkazano i ništa nije naplaćeno. Vaša korpa je sačuvana, pa možete pokušati ponovo ili izabrati drugi način plaćanja.',
+		'We have not received the payment result from the bank yet. If the payment went through, you will get a confirmation email shortly; otherwise you can try again.' => 'Rezultat plaćanja još nije stigao od banke. Ako je plaćanje prošlo, uskoro ćete dobiti mejl sa potvrdom; u suprotnom možete pokušati ponovo.',
+		'Card payment is temporarily unavailable. Please choose another payment method or try again later.' => 'Plaćanje karticom trenutno nije dostupno. Izaberite drugi način plaćanja ili pokušajte kasnije.',
+		'Taking you to the secure payment page of Raiffeisen Bank…' => 'Prelazimo na sigurnu stranicu za plaćanje Raiffeisen banke…',
+		'Continue'             => 'Nastavi',
 		'There is no recent order to show.' => 'Nema nedavne porudžbine za prikaz.',
 
 		// FAQ i kontakt.

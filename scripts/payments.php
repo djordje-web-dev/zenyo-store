@@ -1,67 +1,85 @@
 <?php
 /**
- * Placanje karticama: RaiAccept (Raiffeisen banka).
- * Pokrece se kroz setup.sh. Pristupne podatke cita iz fajla .env, da ne budu u kodu ni u Git-u:
+ * Placanje karticama: Raiffeisen banka, sistem eCommerce Connect (procesor UPC).
+ * Samo placanje je u temi (theme/zenyo/inc/payment-upc.php); ova skripta ga samo podesava.
+ * Pokrece se kroz setup.sh. Podatke cita iz fajla .env, da ne budu u kodu ni u Git-u:
  *
- *   RAIACCEPT_API_USERNAME, RAIACCEPT_API_PASSWORD    probni nalog (sandbox)
- *   RAIACCEPT_PROD_USERNAME, RAIACCEPT_PROD_PASSWORD  pravi nalog; stize od banke posle ugovora
- *   RAIACCEPT_MODE=production                         prebacuje na prava placanja (podrazumevano: sandbox)
+ *   UPC_MERCHANT_ID   broj trgovca (MerchantID)
+ *   UPC_TERMINAL_ID   terminal (TerminalID)
+ *   UPC_GATEWAY_URL   adresa stranice banke (probna: https://ecg.test.upc.ua/rbrs/pay)
+ *   UPC_KEYS_DIR      folder na serveru u kom su kljucevi (podrazumevano: /secrets/upc)
+ *   UPC_SERVER_CERT   naziv fajla sa sertifikatom banke u tom folderu (podrazumevano: test-server.cert)
+ *   UPC_DELAY         1 = predautorizacija (novac se rezervise, naplata se potvrdjuje u portalu); 0 = odmah
  *
- * Dok podataka nema, kartice se na naplati ne prikazuju i ostaje samo pouzece.
+ * U folderu sa kljucevima moraju da budu: <MerchantID>.pem (nas privatni kljuc) i sertifikat banke.
+ * Dok nesto od ovoga nedostaje, kartice se na naplati ne prikazuju i ostaje samo pouzece.
  */
 
-if ( ! class_exists( 'RaiAccept_Gateway' ) ) {
-	WP_CLI::warning( 'Dodatak Raiffeisen Payment Gateway nije ukljucen; kartice preskocene.' );
+if ( ! class_exists( 'Zenyo_UPC_Gateway' ) ) {
+	WP_CLI::warning( 'Tema ZENYO nije ukljucena ili WooCommerce ne radi; kartice preskocene.' );
 	return;
 }
 
-$zp_env = function ( $key ) {
-	return trim( (string) getenv( $key ) );
+$zp_env = function ( $key, $fallback = '' ) {
+	$value = trim( (string) getenv( $key ) );
+	return '' !== $value ? $value : $fallback;
 };
 
-$zp_mode = 'production' === $zp_env( 'RAIACCEPT_MODE' ) ? 'production' : 'sandbox';
-$zp_user = $zp_env( 'production' === $zp_mode ? 'RAIACCEPT_PROD_USERNAME' : 'RAIACCEPT_API_USERNAME' );
-$zp_pass = $zp_env( 'production' === $zp_mode ? 'RAIACCEPT_PROD_PASSWORD' : 'RAIACCEPT_API_PASSWORD' );
-$zp_on   = '' !== $zp_user && '' !== $zp_pass;
+$zp_merchant = $zp_env( 'UPC_MERCHANT_ID' );
+$zp_terminal = $zp_env( 'UPC_TERMINAL_ID' );
+$zp_url      = $zp_env( 'UPC_GATEWAY_URL' );
+$zp_dir      = rtrim( $zp_env( 'UPC_KEYS_DIR', '/secrets/upc' ), '/' );
+$zp_key      = $zp_dir . '/' . $zp_merchant . '.pem';
+$zp_cert     = $zp_dir . '/' . $zp_env( 'UPC_SERVER_CERT', 'test-server.cert' );
 
-$zp_old = get_option( 'woocommerce_raiaccept_settings', array() );
+$zp_missing = array();
+if ( '' === $zp_merchant || '' === $zp_terminal || '' === $zp_url ) {
+	$zp_missing[] = 'u .env nema UPC_MERCHANT_ID, UPC_TERMINAL_ID ili UPC_GATEWAY_URL';
+} else {
+	if ( ! is_readable( $zp_key ) ) {
+		$zp_missing[] = 'nema privatnog kljuca ' . $zp_key;
+	}
+	if ( ! is_readable( $zp_cert ) ) {
+		$zp_missing[] = 'nema sertifikata banke ' . $zp_cert;
+	}
+}
+$zp_on = ! $zp_missing;
+
+$zp_old = get_option( 'woocommerce_zenyo_upc_settings', array() );
 $zp_new = array_merge(
 	is_array( $zp_old ) ? $zp_old : array(),
 	array(
-		'enabled'             => $zp_on ? 'yes' : 'no',
-		'enable_plugin'       => $zp_on ? 'yes' : 'no',
-		'api_mode'            => $zp_mode,
-		'sandbox_username'    => $zp_env( 'RAIACCEPT_API_USERNAME' ),
-		'sandbox_password'    => $zp_env( 'RAIACCEPT_API_PASSWORD' ),
-		'production_username' => $zp_env( 'RAIACCEPT_PROD_USERNAME' ),
-		'production_password' => $zp_env( 'RAIACCEPT_PROD_PASSWORD' ),
+		'enabled'     => $zp_on ? 'yes' : 'no',
 		// Nazivi su engleski; srpski prevod je u theme/zenyo/languages/sr.php (odeljak dynamic).
-		'title'               => 'Card payment',
-		'description'         => 'Visa, Mastercard, DinaCard. You enter your card details on the secure page of Raiffeisen Bank.',
-		// Kupac odlazi na stranicu banke i vraca se kod nas (ne otvara se prozor preko nase stranice).
-		'display_type'        => 'redirect',
-		// Bez pamcenja kartica: kupci nemaju naloge.
-		'enable_one_click_checkout' => 'no',
-		// Cene su u dinarima i tako se i naplacuju, bez preracunavanja.
-		'currency'            => '0',
-		'geo_zone_id'         => '-1',
-		// Placena porudzbina ide u "Processing" (placeno, ceka slanje), a ne odmah u "Completed".
-		// "Completed" stavljas ti kad paket krene, i tada kupac dobija mejl da je poslato.
-		'order_status_completed_id' => 'wc-processing',
-		'order_status_refunded_id'  => 'wc-refunded',
-		'order_status_cancelled_id' => 'wc-cancelled',
-		'order_status_failed_id'    => 'wc-failed',
-		'enable_debug_log'    => 'no',
-		// Apple Pay provera domena treba samo kad se placa u prozoru na nasoj stranici.
-		'enable_applepay_domain_association' => 'no',
+		'title'       => 'Card payment',
+		'description' => 'Visa, Mastercard, DinaCard. You enter your card details on the secure page of Raiffeisen Bank.',
+		'merchant_id' => $zp_merchant,
+		'terminal_id' => $zp_terminal,
+		'gateway_url' => $zp_url,
+		'key_file'    => $zp_key,
+		'server_cert' => $zp_cert,
+		'delay'       => '0' === $zp_env( 'UPC_DELAY', '1' ) ? 'no' : 'yes',
 	)
 );
-update_option( 'woocommerce_raiaccept_settings', $zp_new );
+update_option( 'woocommerce_zenyo_upc_settings', $zp_new );
 
-// Stare prijave kod banke vise ne vaze ako su se podaci promenili; dodatak ce se sam ponovo prijaviti.
-RaiAccept_Token_Storage::clear_all();
+// Raniji dodatak banke (RaiAccept) vise se ne koristi; gasimo ga da kupac ne vidi dva placanja karticom.
+$zp_rai = get_option( 'woocommerce_raiaccept_settings' );
+if ( is_array( $zp_rai ) ) {
+	$zp_rai['enabled']       = 'no';
+	$zp_rai['enable_plugin'] = 'no';
+	update_option( 'woocommerce_raiaccept_settings', $zp_rai );
+}
 
 // Kartica je prva na spisku, pouzece drugo.
-update_option( 'woocommerce_gateway_order', array( 'raiaccept' => 0, 'cod' => 1 ) );
+update_option( 'woocommerce_gateway_order', array( 'zenyo_upc' => 0, 'cod' => 1 ) );
 
-WP_CLI::log( $zp_on ? 'Kartice ukljucene (RaiAccept, ' . $zp_mode . ').' : 'Kartice iskljucene: u .env nema RAIACCEPT podataka.' );
+if ( $zp_on ) {
+	$zp_base = untrailingslashit( get_option( 'home' ) );
+	WP_CLI::log( 'Kartice ukljucene (Raiffeisen / UPC, trgovac ' . $zp_merchant . ', ' . ( 'yes' === $zp_new['delay'] ? 'predautorizacija' : 'naplata odmah' ) . ').' );
+	WP_CLI::log( '  Adrese za Trgovacki portal banke (kartica Terminal):' );
+	WP_CLI::log( '    SUCCESS_URL i FAILURE_URL: ' . $zp_base . '/wc-api/zenyo_upc_return/' );
+	WP_CLI::log( '    NOTIFY_URL:                ' . $zp_base . '/wc-api/zenyo_upc_notify/' );
+} else {
+	WP_CLI::log( 'Kartice iskljucene: ' . implode( '; ', $zp_missing ) . '.' );
+}

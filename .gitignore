@@ -1,4 +1,6 @@
 .env
+# Kljucevi za placanje karticama (privatni kljuc banke). Nikad u Git.
+secrets/
 node_modules/
 *.log
 .DS_Store

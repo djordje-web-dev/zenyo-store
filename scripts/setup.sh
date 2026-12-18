@@ -39,9 +39,9 @@ wp plugin delete hello akismet 2>/dev/null || true
 wp plugin is-installed woocommerce || wp plugin install woocommerce ${ZENYO_WC_VERSION:+--version=$ZENYO_WC_VERSION}
 wp plugin is-active woocommerce || wp plugin activate woocommerce
 wp theme activate zenyo
-# Placanje karticama: dodatak Raiffeisen banke (RaiAccept). Podesava ga scripts/payments.php iz fajla .env.
-wp plugin is-installed raiffeisen-payment-gateway || wp plugin install raiffeisen-payment-gateway --version=1.2.0 || echo "  (dodatak za kartice nije preuzet; pokreni setup ponovo kad bude interneta)"
-wp plugin is-active raiffeisen-payment-gateway || wp plugin activate raiffeisen-payment-gateway || true
+# Placanje karticama je u temi (inc/payment-upc.php); podesava ga scripts/payments.php iz fajla .env.
+# Raniji dodatak banke (RaiAccept) se vise ne koristi, pa ga gasimo ako je ostao.
+if wp plugin is-active raiffeisen-payment-gateway 2>/dev/null; then wp plugin deactivate raiffeisen-payment-gateway; fi
 # Srpski jezicki paketi (WooCommerce poruke i mejlovi na srpskom). Sajt ih sam prebacuje u latinicu.
 wp language core is-installed sr_RS || wp language core install sr_RS || echo "  (srpski paket nije preuzet; pokreni setup ponovo kad bude interneta)"
 wp language plugin is-installed woocommerce sr_RS || wp language plugin install woocommerce sr_RS || true

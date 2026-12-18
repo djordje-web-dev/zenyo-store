@@ -10,7 +10,8 @@
 # Moze da se pokrene vise puta; ne brise porudzbine ni izmene iz admina.
 #
 # Radi SAMO u folderu poddomena. Glavni sajt i ostale sajtove na nalogu ne dira.
-# Podatke cita iz .env (HOSTINGER_SSH_*, STAGING_*, RAIACCEPT_*). Treba PuTTY (plink).
+# Podatke cita iz .env (HOSTINGER_SSH_*, STAGING_*, UPC_*). Treba PuTTY (plink).
+# Kljucevi za placanje karticama (secrets/upc/) idu u folder VAN sajta, nedostupan sa interneta.
 set -e
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -47,7 +48,10 @@ remote() { plink -ssh -batch -T -P "$PORT" -l "$SSHUSER" -pwfile "$(cygpath -w "
 
 echo "== 1/3 Prenos fajlova"
 remote 'rm -rf ~/zenyo-deploy/incoming && mkdir -p ~/zenyo-deploy/incoming'
-tar czf - -C "$ROOT" theme/zenyo scripts seed staging/mu-plugins | remote 'tar xzf - -C ~/zenyo-deploy/incoming && echo "  preneto: $(find ~/zenyo-deploy/incoming -type f | wc -l) fajlova"'
+# Od kljuceva saljemo samo ono sto sajtu treba: nas privatni kljuc (.pem) i sertifikat banke (.cert).
+KEYS=$(cd "$ROOT" && ls secrets/upc/*.pem secrets/upc/*.cert 2>/dev/null || true)
+[ -n "$KEYS" ] || echo "  (nema kljuceva u secrets/upc/; kartice ce na probnom sajtu biti iskljucene)"
+tar czf - -C "$ROOT" theme/zenyo scripts seed staging/mu-plugins $KEYS | remote 'tar xzf - -C ~/zenyo-deploy/incoming && echo "  preneto: $(find ~/zenyo-deploy/incoming -type f | wc -l) fajlova"'
 
 echo "== 2/3 WordPress i podesavanje"
 {
@@ -55,10 +59,13 @@ echo "== 2/3 WordPress i podesavanje"
   echo "DB_NAME=$(q "$(val STAGING_DB_NAME)"); DB_USER=$(q "$(val STAGING_DB_USER)"); DB_PASSWORD=$(q "$(val STAGING_DB_PASSWORD)")"
   echo "WP_ADMIN_USER=$(q "$(val STAGING_WP_ADMIN_USER)"); WP_ADMIN_PASSWORD=$(q "$(val STAGING_WP_ADMIN_PASSWORD)"); WP_ADMIN_EMAIL=$(q "$MAIL_TO")"
   echo "HTTP_USER=$(q "$(val STAGING_HTTP_USER)"); HTTP_PASSWORD=$(q "$(val STAGING_HTTP_PASSWORD)")"
-  echo "RAIACCEPT_API_USERNAME=$(q "$(val RAIACCEPT_API_USERNAME)"); RAIACCEPT_API_PASSWORD=$(q "$(val RAIACCEPT_API_PASSWORD)"); RAIACCEPT_MODE=sandbox"
+  echo "UPC_MERCHANT_ID=$(q "$(val UPC_MERCHANT_ID)"); UPC_TERMINAL_ID=$(q "$(val UPC_TERMINAL_ID)"); UPC_GATEWAY_URL=$(q "$(val UPC_GATEWAY_URL)")"
+  echo "UPC_SERVER_CERT=$(q "$(val UPC_SERVER_CERT)"); UPC_DELAY=$(q "$(val UPC_DELAY)")"
   cat <<'REMOTE'
 set -e
-export WP_ADMIN_USER WP_ADMIN_PASSWORD WP_ADMIN_EMAIL RAIACCEPT_API_USERNAME RAIACCEPT_API_PASSWORD RAIACCEPT_MODE ZENYO_URL
+export WP_ADMIN_USER WP_ADMIN_PASSWORD WP_ADMIN_EMAIL ZENYO_URL
+export UPC_MERCHANT_ID UPC_TERMINAL_ID UPC_GATEWAY_URL UPC_SERVER_CERT UPC_DELAY
+export UPC_KEYS_DIR="$HOME/zenyo-deploy/secrets/upc"
 export ZENYO_PHP=/opt/alt/php83/usr/bin/php
 export ZENYO_WP_PATH="$HOME/domains/$STAGING_DOMAIN$STAGING_DIR"
 export ZENYO_SCRIPTS="$HOME/zenyo-deploy/scripts" ZENYO_SEED="$HOME/zenyo-deploy/seed"
@@ -87,6 +94,11 @@ rm -rf "$W/wp-content/themes/zenyo" && mv "$IN/theme/zenyo" "$W/wp-content/theme
 cp "$IN/staging/mu-plugins/"*.php "$W/wp-content/mu-plugins/"
 rm -rf "$HOME/zenyo-deploy/scripts" "$HOME/zenyo-deploy/seed"
 mv "$IN/scripts" "$HOME/zenyo-deploy/scripts" && mv "$IN/seed" "$HOME/zenyo-deploy/seed"
+# Kljucevi za kartice: van foldera sajta, citljivi samo nasem nalogu.
+if [ -d "$IN/secrets/upc" ]; then
+  mkdir -p "$HOME/zenyo-deploy/secrets" && rm -rf "$UPC_KEYS_DIR" && mv "$IN/secrets/upc" "$UPC_KEYS_DIR"
+  chmod 700 "$HOME/zenyo-deploy/secrets" "$UPC_KEYS_DIR" && chmod 600 "$UPC_KEYS_DIR"/*
+fi
 rm -rf "$IN"
 
 # Zakljucavanje lozinkom. Otvorena ostaje samo adresa na koju banka javlja rezultat placanja.
@@ -96,7 +108,7 @@ cat > "$W/.htaccess" <<HT
 # Ovaj fajl pise tools/deploy-staging.sh; rucne izmene se gube pri sledecem postavljanju.
 
 # --- Probni sajt: ulaz samo sa lozinkom ---
-SetEnvIf Request_URI "/wc-api/raiaccept_notify" zy_open=1
+SetEnvIf Request_URI "/wc-api/zenyo_upc_notify" zy_open=1
 SetEnvIf Request_URI "/\.well-known/" zy_open=1
 AuthType Basic
 AuthName "ZENYO test"
@@ -134,7 +146,11 @@ echo "== 3/3 Provera spolja"
 code() { curl -s -o /dev/null -m 30 -w '%{http_code}' "$@"; }
 echo "  bez lozinke:  $(code "$STAGING_URL/")   (treba 401)"
 echo "  sa lozinkom:  $(code -u "$(val STAGING_HTTP_USER):$(val STAGING_HTTP_PASSWORD)" "$STAGING_URL/")   (treba 200)"
-echo "  adresa banke: $(code -X POST -H 'Content-Type: application/json' -d '{}' "$STAGING_URL/wc-api/raiaccept_notify/")   (ne sme 401)"
+echo "  adresa banke: $(code -X POST -d 'OrderID=0' "$STAGING_URL/wc-api/zenyo_upc_notify/")   (treba 200; ne sme 401)"
+echo
+echo "U Trgovackom portalu banke (kartica Terminal) treba da stoji:"
+echo "  SUCCESS_URL i FAILURE_URL: $STAGING_URL/wc-api/zenyo_upc_return/"
+echo "  NOTIFY_URL:                $STAGING_URL/wc-api/zenyo_upc_notify/"
 echo
 echo "Probni sajt: $STAGING_URL   (ulaz: STAGING_HTTP_USER / STAGING_HTTP_PASSWORD iz .env)"
 echo "Admin:       $STAGING_URL/wp-admin   (STAGING_WP_ADMIN_USER / STAGING_WP_ADMIN_PASSWORD iz .env)"

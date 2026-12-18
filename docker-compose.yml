@@ -41,6 +41,8 @@ services:
       - ./theme/zenyo:/var/www/html/wp-content/themes/zenyo
       # Samo za lokalni rad (npr. hvatanje mejlova). Ne ide na pravi sajt.
       - ./local/mu-plugins:/var/www/html/wp-content/mu-plugins
+      # Kljucevi za placanje karticama (van Git-a i van foldera sajta).
+      - ./secrets:/secrets:ro
 
   # Mailpit hvata sve mejlove koje sajt posalje i prikazuje ih na http://localhost:8091
   # Nista ne odlazi pravim kupcima.
@@ -65,6 +67,7 @@ services:
       - wp_data:/var/www/html
       - ./theme/zenyo:/var/www/html/wp-content/themes/zenyo
       - ./local/mu-plugins:/var/www/html/wp-content/mu-plugins
+      - ./secrets:/secrets:ro
       - ./scripts:/scripts:ro
       - ./seed:/seed:ro
 

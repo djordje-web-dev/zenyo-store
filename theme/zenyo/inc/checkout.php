@@ -294,39 +294,22 @@ function zenyo_order_payment_info( $order ) {
 	);
 }
 
-/* ---------- Placanje karticom (RaiAccept, Raiffeisen banka) ---------- */
-
-/**
- * Kupac je na stranici banke odustao od placanja. Dodatak banke tada otkaze porudzbinu,
- * vrati artikle u korpu i posalje kupca nazad na naplatu. Mi pre toga samo dodamo poruku,
- * da kupac zna sta se desilo i da nista nije naplaceno.
- */
-add_action(
-	'woocommerce_api_raiaccept_recreate_cart',
-	function () {
-		if ( function_exists( 'wc_load_cart' ) ) {
-			wc_load_cart();
-		}
-		$message = __( 'Payment was cancelled and nothing has been charged. Your cart has been kept, so you can try again or choose another payment method.', 'zenyo' );
-		if ( function_exists( 'wc_add_notice' ) && WC()->session && ! wc_has_notice( $message, 'notice' ) ) {
-			wc_add_notice( $message, 'notice' );
-		}
-	},
-	5
-);
+/* ---------- Placanje karticom (Raiffeisen banka; samo placanje je u inc/payment-upc.php) ---------- */
 
 /**
  * Podaci o placanju karticom koje banka trazi da kupac dobije posle placanja:
- * broj transakcije kod banke, vreme placanja i naplaceni iznos.
- * Vraca [ natpis => vrednost ]; prazno ako porudzbina nije placana karticom.
+ * broj transakcije kod banke, autorizacioni kod, vreme placanja i iznos.
+ * Vraca [ natpis => vrednost ]; prazno ako porudzbina nije placena karticom.
  * Prikazuju se na stranici "Hvala" i u mejlovima o porudzbini.
- * (Autorizacioni kod dodatak banke ne cuva, pa ga ovde nema.)
  */
 function zenyo_order_card_details( $order ) {
-	if ( 'raiaccept' !== $order->get_payment_method() || '' === (string) $order->get_transaction_id() ) {
+	if ( 'zenyo_upc' !== $order->get_payment_method() || '' === (string) $order->get_transaction_id() ) {
 		return array();
 	}
 	$rows = array( __( 'Transaction number', 'zenyo' ) => $order->get_transaction_id() );
+	if ( '' !== (string) $order->get_meta( '_zenyo_upc_approval' ) ) {
+		$rows[ __( 'Authorization code', 'zenyo' ) ] = (string) $order->get_meta( '_zenyo_upc_approval' );
+	}
 	if ( $order->get_date_paid() ) {
 		$rows[ __( 'Payment date', 'zenyo' ) ]   = wc_format_datetime( $order->get_date_paid(), 'j. n. Y, H:i' );
 		$rows[ __( 'Amount charged', 'zenyo' ) ] = html_entity_decode( wp_strip_all_tags( wc_price( $order->get_total(), array( 'currency' => $order->get_currency() ) ) ), ENT_QUOTES, 'UTF-8' );
