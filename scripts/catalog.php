@@ -76,7 +76,7 @@ function zenyo_exists( $sku ) {
  *
  * @param array $d  sku, name, cats, image, short, meta,
  *                  attrs      => [ taksonomija => [ vrednosti ] ],
- *                  variations => [ [ 'attrs' => [ taksonomija => vrednost ], 'price' => 1234 ], ... ]
+ *                  variations => [ [ 'attrs' => [ taksonomija => vrednost ], 'price' => 1234, 'sold_out' => true (po zelji) ], ... ]
  */
 function zenyo_variable( $d ) {
 	if ( zenyo_exists( $d['sku'] ) ) {
@@ -125,8 +125,14 @@ function zenyo_variable( $d ) {
 		$variation->set_attributes( $chosen );
 		$variation->set_sku( $d['sku'] . '-' . implode( '-', $suffix ) );
 		$variation->set_regular_price( (string) $v['price'] );
-		$variation->set_manage_stock( true );
-		$variation->set_stock_quantity( ZENYO_SEED_STOCK );
+		if ( ! empty( $v['sold_out'] ) ) {
+			// Postoji, ali je nema: na sajtu se vidi precrtana.
+			$variation->set_manage_stock( false );
+			$variation->set_stock_status( 'outofstock' );
+		} else {
+			$variation->set_manage_stock( true );
+			$variation->set_stock_quantity( ZENYO_SEED_STOCK );
+		}
 		$variation->set_status( 'publish' );
 		$variation->save();
 	}
@@ -207,7 +213,7 @@ zenyo_variable(
 		'name'       => 'IJF Competition Judo Gi',
 		'cats'       => array( $cat_ijf ),
 		'image'      => 'ijf.jpg',
-		'meta'       => array( '_zenyo_key_spec' => 'IJF APPROVED', '_zenyo_fabric_weight' => '750 g' ),
+		'meta'       => array( '_zenyo_key_spec' => 'IJF APPROVED', '_zenyo_ijf_label' => 'green', '_zenyo_fabric_weight' => '750 g' ),
 		'attrs'      => array( $a_colour => array( 'White', 'Blue' ), $a_size => array( 165, 170, 175, 180, 185 ) ),
 		'variations' => zenyo_grid(
 			array( 'White', 'Blue' ),
@@ -304,13 +310,14 @@ zenyo_variable(
 		'name'       => 'IJF Black Belt',
 		'cats'       => array( $cat_belts ),
 		'image'      => 'belt-ijf.jpg',
-		'meta'       => array( '_zenyo_key_spec' => 'IJF APPROVED' ),
-		'attrs'      => array( $a_length => array( 260, 300, 320 ) ),
+		'meta'       => array( '_zenyo_key_spec' => 'IJF APPROVED', '_zenyo_ijf_label' => 'red' ),
+		'attrs'      => array( $a_length => array( 260, 280, 300, 320 ) ),
+		// 280 postoji u ponudi, ali je trenutno nema.
 		'variations' => array_map(
 			function ( $length ) use ( $a_length ) {
-				return array( 'attrs' => array( $a_length => $length ), 'price' => 3890 );
+				return array( 'attrs' => array( $a_length => $length ), 'price' => 3890, 'sold_out' => 280 === $length );
 			},
-			array( 260, 300, 320 )
+			array( 260, 280, 300, 320 )
 		),
 	)
 );

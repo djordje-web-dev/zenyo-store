@@ -307,24 +307,43 @@ class Zenyo_UPC_Gateway extends WC_Payment_Gateway {
 			$extra = $this->field( $p, $extra );
 			return $this->field( $p, $main ) . ( '' !== $extra ? ',' . $extra : '' );
 		};
-		$data = implode(
-			';',
-			array(
-				$this->field( $p, 'MerchantID' ),
-				$this->field( $p, 'TerminalID' ),
-				$this->field( $p, 'PurchaseTime' ),
-				$with( 'OrderID', 'Delay' ),
-				$this->field( $p, 'XID' ),
-				$with( 'Currency', 'AltCurrency' ),
-				$with( 'TotalAmount', 'AltTotalAmount' ),
-				$this->field( $p, 'SD' ),
-				$this->field( $p, 'TranCode' ),
-				$this->field( $p, 'ApprovalCode' ),
-			)
-		) . ';';
-
+		// Kad se kupac vraca preko pregledaca, banka polje Delay ne salje, ali ga je potpisala
+		// (utvrdjeno na probnom sistemu). Tada probamo i sa vrednoscu koju mi saljemo.
+		$orders = array( $with( 'OrderID', 'Delay' ) );
+		$delay  = $this->delay();
+		if ( '' === $this->field( $p, 'Delay' ) && '' !== $delay ) {
+			$orders[] = $this->field( $p, 'OrderID' ) . ',' . $delay;
+		}
 		$cert = openssl_pkey_get_public( (string) file_get_contents( (string) $this->get_option( 'server_cert' ) ) ); // phpcs:ignore
-		return $cert && 1 === openssl_verify( $data, $signature, $cert );
+		$data = '';
+		foreach ( $orders as $order_part ) {
+			$data = implode(
+				';',
+				array(
+					$this->field( $p, 'MerchantID' ),
+					$this->field( $p, 'TerminalID' ),
+					$this->field( $p, 'PurchaseTime' ),
+					$order_part,
+					$this->field( $p, 'XID' ),
+					$with( 'Currency', 'AltCurrency' ),
+					$with( 'TotalAmount', 'AltTotalAmount' ),
+					$this->field( $p, 'SD' ),
+					$this->field( $p, 'TranCode' ),
+					$this->field( $p, 'ApprovalCode' ),
+				)
+			) . ';';
+
+			// Banka potpisuje sa SHA-512 (utvrdjeno na probnom sistemu); uputstvo algoritam ne navodi,
+			// a njen stari primer koristi SHA1, pa ostaju i ostali. Kljuc banke je u svakom slucaju isti.
+			foreach ( array( OPENSSL_ALGO_SHA512, OPENSSL_ALGO_SHA256, OPENSSL_ALGO_SHA1 ) as $algo ) {
+				if ( $cert && 1 === openssl_verify( $data, $signature, $cert, $algo ) ) {
+					return true;
+				}
+			}
+		}
+		// Za trazenje uzroka: tacno sta smo proveravali i koji potpis je stigao (potpis nije tajna).
+		$this->log( 'Potpis banke ne odgovara. Podaci: ' . $data . ' | potpis (' . strlen( $signature ) . ' bajtova): ' . base64_encode( $signature ) . ' | polja: ' . implode( ',', array_keys( $p ) ), 'error' ); // phpcs:ignore
+		return false;
 	}
 
 	/** Porudzbina iz broja koji smo poslali banci ("1234-2" -> porudzbina 1234). */
@@ -379,7 +398,8 @@ class Zenyo_UPC_Gateway extends WC_Payment_Gateway {
 			return 'amount mismatch';
 		}
 
-		$preauth = '1' === $this->field( $p, 'Delay' );
+		// Pri povratku preko pregledaca banka ne salje Delay, pa tada vazi ono sto smo mi trazili.
+		$preauth = '1' === ( isset( $p['Delay'] ) ? $this->field( $p, 'Delay' ) : $this->delay() );
 		$order->update_meta_data( '_zenyo_upc_paid_id', $bank_id );
 		$order->update_meta_data( '_zenyo_upc_xid', $this->field( $p, 'XID' ) );
 		$order->update_meta_data( '_zenyo_upc_rrn', $this->field( $p, 'Rrn' ) );
@@ -507,8 +527,12 @@ class Zenyo_UPC_Gateway extends WC_Payment_Gateway {
 		// Kupca vracamo na jezik na kom je kupovao.
 		$order    = wc_get_order( $order->get_id() );
 		$switched = zenyo_switch_lang( 'en' === $order->get_meta( '_zenyo_lang' ) ? 'en' : 'sr' );
-		if ( $order->is_paid() || $order->has_status( 'failed' ) ) {
-			$url = $order->get_checkout_order_received_url(); // "Hvala" ili "Placanje nije uspelo"
+		if ( $order->is_paid() ) {
+			$url = $order->get_checkout_order_received_url(); // "Hvala"
+		} elseif ( $order->has_status( 'failed' ) ) {
+			// Nazad na naplatu, gde je korpa netaknuta, pa kupac odmah moze da pokusa ponovo ili izabere pouzece.
+			// (Stranica "porudzbina primljena" bi ispraznila korpu.) Nov pokusaj ide na istu porudzbinu.
+			$url = add_query_arg( 'zy_card', 'failed', wc_get_checkout_url() );
 		} else {
 			// Odustao je (ili rezultat jos nije stigao): nazad na naplatu, korpa je netaknuta.
 			$url = add_query_arg( 'zy_card', in_array( (string) $order->get_meta( '_zenyo_upc_trancode' ), array( '501', '502' ), true ) || in_array( $code, array( '501', '502' ), true ) ? 'cancelled' : 'pending', wc_get_checkout_url() );
@@ -564,11 +588,18 @@ add_action(
 		if ( empty( $_GET['zy_card'] ) || ! function_exists( 'is_checkout' ) || ! is_checkout() ) { // phpcs:ignore
 			return;
 		}
-		$message = 'cancelled' === $_GET['zy_card'] // phpcs:ignore
-			? __( 'Payment was cancelled and nothing has been charged. Your cart has been kept, so you can try again or choose another payment method.', 'zenyo' )
-			: __( 'We have not received the payment result from the bank yet. If the payment went through, you will get a confirmation email shortly; otherwise you can try again.', 'zenyo' );
-		if ( ! wc_has_notice( $message, 'notice' ) ) {
-			wc_add_notice( $message, 'notice' );
+		$state = sanitize_key( wp_unslash( $_GET['zy_card'] ) ); // phpcs:ignore
+		$type  = 'notice';
+		if ( 'cancelled' === $state ) {
+			$message = __( 'Payment was cancelled and nothing has been charged. Your cart has been kept, so you can try again or choose another payment method.', 'zenyo' );
+		} elseif ( 'failed' === $state ) {
+			$message = __( 'The card payment did not go through and nothing has been charged. Your cart has been kept, so you can try again or choose another payment method.', 'zenyo' );
+			$type    = 'error';
+		} else {
+			$message = __( 'We have not received the payment result from the bank yet. If the payment went through, you will get a confirmation email shortly; otherwise you can try again.', 'zenyo' );
+		}
+		if ( ! wc_has_notice( $message, $type ) ) {
+			wc_add_notice( $message, $type );
 		}
 	}
 );

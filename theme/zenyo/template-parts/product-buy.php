@@ -22,6 +22,12 @@ $zenyo_show_d  = ! empty( $args['show_delivery'] );
 $zenyo_id       = $zenyo_product->get_id();
 $zenyo_choices  = zenyo_product_choices( $zenyo_product );
 $zenyo_spec     = (string) $zenyo_product->get_meta( '_zenyo_key_spec' );
+// Slika IJF markice pored oznake: zelena (kimona) ili crvena (pojasevi). Bira se u adminu, kutija "ZENYO".
+$zenyo_label    = (string) $zenyo_product->get_meta( '_zenyo_ijf_label' );
+$zenyo_labels   = array(
+	'green' => array( 'approved-green.jpg', 'IJF Sustainable Approved', 260 ),
+	'red'   => array( 'approved-red.jpg', 'IJF Approved Judogi', 244 ),
+);
 $zenyo_short    = (string) $zenyo_product->get_short_description();
 $zenyo_delivery = zenyo_opt( 'delivery_line' );
 $zenyo_ship_url = zenyo_page_url( 'shipping-returns' );
@@ -38,7 +44,12 @@ $zenyo_arrow = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stro
 	</div>
 
 	<?php if ( $zenyo_spec ) : ?>
-		<p class="zy-buy__spec"><?php echo esc_html( $zenyo_spec ); ?></p>
+		<p class="zy-buy__spec">
+			<span><?php echo esc_html( $zenyo_spec ); ?></span>
+			<?php if ( isset( $zenyo_labels[ $zenyo_label ] ) ) : ?>
+				<img class="zy-buy__label" src="<?php echo esc_url( ZENYO_URI . '/assets/img/ijf/' . $zenyo_labels[ $zenyo_label ][0] ); ?>" alt="<?php echo esc_attr( $zenyo_labels[ $zenyo_label ][1] ); ?>" width="200" height="<?php echo (int) $zenyo_labels[ $zenyo_label ][2]; ?>" loading="lazy">
+			<?php endif; ?>
+		</p>
 	<?php endif; ?>
 
 	<?php if ( $zenyo_short ) : ?>

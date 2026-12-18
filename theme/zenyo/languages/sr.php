@@ -169,6 +169,7 @@ return array(
 		'No order has been completed and your cart is unchanged.' => 'Porudžbina nije napravljena, a vaša korpa je ostala ista.',
 		'Your cart has been kept, so nothing is lost.' => 'Vaša korpa je sačuvana, ništa nije izgubljeno.',
 		'You can return to your cart and try again.'   => 'Možete se vratiti u korpu i pokušati ponovo.',
+		'The card payment did not go through and nothing has been charged. Your cart has been kept, so you can try again or choose another payment method.' => 'Plaćanje karticom nije uspelo i ništa nije naplaćeno. Vaša korpa je sačuvana, pa možete da pokušate ponovo ili da izaberete drugi način plaćanja.',
 		'Try payment again'    => 'Pokušaj plaćanje ponovo',
 		'Payment was cancelled and nothing has been charged. Your cart has been kept, so you can try again or choose another payment method.' => 'Plaćanje je otkazano i ništa nije naplaćeno. Vaša korpa je sačuvana, pa možete pokušati ponovo ili izabrati drugi način plaćanja.',
 		'We have not received the payment result from the bank yet. If the payment went through, you will get a confirmation email shortly; otherwise you can try again.' => 'Rezultat plaćanja još nije stigao od banke. Ako je plaćanje prošlo, uskoro ćete dobiti mejl sa potvrdom; u suprotnom možete pokušati ponovo.',

@@ -79,10 +79,12 @@
 .zy-buy__dash { width: 40px; height: 3px; background: var(--zy-red); }
 
 .zy-buy__spec {
-  margin: 0;
+  margin: 0; display: flex; align-items: center; gap: 14px;
   font-family: var(--zy-font-wide); font-weight: 500;
   font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase;
 }
+/* IJF markica pored oznake: namerno sitna */
+.zy-buy__label { width: auto; height: 40px; flex: none; }
 .zy-buy__desc { max-width: 460px; font-size: 15px; line-height: 1.6; color: var(--zy-ink-60); }
 .zy-buy__desc p { margin: 0; }
 

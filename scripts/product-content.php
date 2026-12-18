@@ -40,4 +40,42 @@ foreach ( array( 'White', 'Yellow', 'Orange', 'Green', 'Blue', 'Brown', 'Black' 
 	}
 }
 
+// IJF markica pored oznake: zelena na IJF kimonu, crvena na IJF pojasu. Samo ako u adminu jos nije birano.
+foreach ( array( 'ZY-GI-IJF' => 'green', 'ZY-BELT-IJF' => 'red' ) as $sku => $label ) {
+	$id = wc_get_product_id_by_sku( $sku );
+	if ( $id && ! metadata_exists( 'post', $id, '_zenyo_ijf_label' ) ) {
+		update_post_meta( $id, '_zenyo_ijf_label', $label );
+		WP_CLI::log( '  IJF markica (' . $label . '): ' . $sku );
+	}
+}
+
+// IJF crni pojas: duzina 280 postoji u ponudi, ali je nema (na sajtu precrtana). Dodaje se jednom, proizvodu koji je uneti bez nje.
+$zenyo_belt = wc_get_product( wc_get_product_id_by_sku( 'ZY-BELT-IJF' ) );
+$zenyo_280  = get_term_by( 'name', '280', 'pa_length' );
+if ( $zenyo_belt && $zenyo_belt->is_type( 'variable' ) && $zenyo_280 ) {
+	$attributes = $zenyo_belt->get_attributes();
+	if ( isset( $attributes['pa_length'] ) && ! in_array( $zenyo_280->term_id, $attributes['pa_length']->get_options(), true ) ) {
+		// Kopija, jer WooCommerce izmenu na istom objektu ne primeti i ne sacuva je.
+		$length = clone $attributes['pa_length'];
+		$length->set_options( array_merge( $length->get_options(), array( $zenyo_280->term_id ) ) );
+		$attributes['pa_length'] = $length;
+		$zenyo_belt->set_attributes( $attributes );
+		$zenyo_belt->save();
+	}
+	if ( isset( $attributes['pa_length'] ) && ! wc_get_product_id_by_sku( 'ZY-BELT-IJF-280' ) ) {
+		$prices    = $zenyo_belt->get_variation_regular_price( 'min' );
+		$variation = new WC_Product_Variation();
+		$variation->set_parent_id( $zenyo_belt->get_id() );
+		$variation->set_attributes( array( 'pa_length' => $zenyo_280->slug ) );
+		$variation->set_sku( 'ZY-BELT-IJF-280' );
+		$variation->set_regular_price( (string) $prices );
+		$variation->set_manage_stock( false );
+		$variation->set_stock_status( 'outofstock' );
+		$variation->set_status( 'publish' );
+		$variation->save();
+		WC_Product_Variable::sync( $zenyo_belt->get_id() );
+		WP_CLI::log( '  IJF crni pojas: dodata duzina 280 (nema je na stanju)' );
+	}
+}
+
 WP_CLI::success( 'Sadrzaj proizvoda upisan.' );

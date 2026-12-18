@@ -4,6 +4,7 @@
  *
  * Dodatna polja (Products -> izmena proizvoda -> kutija "ZENYO"):
  *   - oznaka ispod naziva, npr. "IJF APPROVED" ili "500 G"
+ *   - IJF markica (slicica) pored te oznake
  *   - tabela velicina (otvara se u bocnom panelu)
  *   - uputstvo za odrzavanje
  */
@@ -241,6 +242,7 @@ add_action(
 function zenyo_product_meta_box( $post ) {
 	wp_nonce_field( 'zenyo_product_save', 'zenyo_product_nonce' );
 	$spec  = get_post_meta( $post->ID, '_zenyo_key_spec', true );
+	$label = (string) get_post_meta( $post->ID, '_zenyo_ijf_label', true );
 	$guide = get_post_meta( $post->ID, '_zenyo_size_guide', true );
 	$care  = get_post_meta( $post->ID, '_zenyo_care', true );
 	$focus = get_post_meta( $post->ID, '_zenyo_focus', true );
@@ -252,6 +254,14 @@ function zenyo_product_meta_box( $post ) {
 	<p>
 		<label for="zenyo_key_spec"><strong>Oznaka ispod naziva</strong></label><br>
 		<input type="text" id="zenyo_key_spec" name="zenyo_key_spec" value="<?php echo esc_attr( $spec ); ?>" class="widefat" placeholder="npr. IJF APPROVED ili 500 G">
+	</p>
+	<p>
+		<label for="zenyo_ijf_label"><strong>IJF markica pored oznake</strong></label><br>
+		<select id="zenyo_ijf_label" name="zenyo_ijf_label">
+			<option value="" <?php selected( $label, '' ); ?>>bez markice</option>
+			<option value="green" <?php selected( $label, 'green' ); ?>>zelena (Sustainable Approved, kimona)</option>
+			<option value="red" <?php selected( $label, 'red' ); ?>>crvena (Approved Judogi, pojasevi)</option>
+		</select>
 	</p>
 	<p>
 		<label for="zenyo_size_guide"><strong>Tabela velicina</strong> (otvara se klikom na „Size guide"; moze HTML tabela)</label><br>
@@ -299,6 +309,10 @@ add_action(
 		}
 		if ( isset( $_POST['zenyo_key_spec'] ) ) {
 			update_post_meta( $post_id, '_zenyo_key_spec', sanitize_text_field( wp_unslash( $_POST['zenyo_key_spec'] ) ) );
+		}
+		if ( isset( $_POST['zenyo_ijf_label'] ) ) {
+			$label = sanitize_key( wp_unslash( $_POST['zenyo_ijf_label'] ) );
+			update_post_meta( $post_id, '_zenyo_ijf_label', in_array( $label, array( 'green', 'red' ), true ) ? $label : '' );
 		}
 		if ( isset( $_POST['zenyo_size_guide'] ) ) {
 			update_post_meta( $post_id, '_zenyo_size_guide', wp_kses_post( wp_unslash( $_POST['zenyo_size_guide'] ) ) );
