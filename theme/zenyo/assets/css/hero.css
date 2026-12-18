@@ -104,6 +104,17 @@ body.home { background: var(--zy-black); }
 .zy-hero__pause.is-paused .zy-hero__pause-icon--pause { display: none; }
 .zy-hero__pause.is-paused .zy-hero__pause-icon--play { display: block; }
 
+/* Telefon: dugme je manje, a tekst i dugme su podignuti ka sredini. */
+@media (max-width: 700px) {
+  .zy-hero__bottom { bottom: 201px; }
+  .zy-hero__shop {
+    height: 60px; min-width: 186px;
+    padding: 0 52px 0 calc(52px + 0.08em);
+    font-size: 21px;
+  }
+  .zy-hero__shop-dash { bottom: 10px; width: 16px; }
+}
+
 /* Nizak ekran: tekst i dugme se primicu dnu da ne udju u logo. */
 @media (max-height: 760px) {
   .zy-hero__bottom { bottom: 72px; gap: 20px; }

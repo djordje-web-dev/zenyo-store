@@ -30,6 +30,7 @@ require ZENYO_DIR . '/inc/cart.php';
 require ZENYO_DIR . '/inc/woocommerce.php';
 require ZENYO_DIR . '/inc/categories.php';
 require ZENYO_DIR . '/inc/product.php';
+require ZENYO_DIR . '/inc/menu.php';
 require ZENYO_DIR . '/inc/checkout.php';
 require ZENYO_DIR . '/inc/payment-upc.php';
 require ZENYO_DIR . '/inc/seo.php';

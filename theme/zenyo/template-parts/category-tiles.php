@@ -42,6 +42,8 @@ get_header( null, array( 'screen' => true ) );
 					<span class="zy-tile__label">
 						<span class="zy-tile__name"><?php echo esc_html( $tile->name ); ?></span>
 						<span class="zy-tile__dash" aria-hidden="true"></span>
+						<?php // Strelica se na "Uskoro" plocici vidi samo na telefonu (shop.css), kao u dizajnu. ?>
+						<svg class="zy-tile__arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><path d="M3 12h17"></path><path d="M14 6l6 6-6 6"></path></svg>
 					</span>
 					<span class="zy-tile__soon"><?php esc_html_e( 'Coming soon...', 'zenyo' ); ?></span>
 				</div>

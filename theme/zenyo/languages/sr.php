@@ -61,6 +61,12 @@ return array(
 		'Enlarge %s'           => 'Uvećaj: %s',
 		'Enlarged image'       => 'Uvećana slika',
 		'Close'                => 'Zatvori',
+		'Back'                 => 'Nazad',
+		'Back to %s'           => 'Nazad na: %s',
+		'Open menu'            => 'Otvori meni',
+		'Close menu'           => 'Zatvori meni',
+		'Shop menu'            => 'Meni prodavnice',
+		'Coming soon'          => 'Uskoro',
 		'Buy'                  => 'Kupovina',
 		'Price'                => 'Cena',
 

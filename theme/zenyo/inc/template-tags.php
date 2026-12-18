@@ -107,6 +107,33 @@ function zenyo_breadcrumb() {
 }
 
 /**
+ * Dugme "Nazad" na stranicama kategorija i proizvoda, samo na telefonu (base.css). Vodi korak unazad
+ * po putanji: sa pojasa na Pojaseve, sa vijace na Opremu, sa Umetnosti na ZENYO, a sa kimona i sa
+ * glavnih kategorija (Pojasevi, Oprema, ZENYO) na Prodavnicu.
+ */
+function zenyo_back_link() {
+	if ( ! function_exists( 'is_product' ) || ! ( is_product() || is_product_category() ) ) {
+		return;
+	}
+	$items = zenyo_breadcrumb_items();
+	array_pop( $items ); // trenutna stranica
+	$target = null;
+	foreach ( $items as $item ) {
+		if ( '' !== $item[1] ) {
+			$target = $item;
+		}
+	}
+	if ( ! $target ) {
+		return;
+	}
+	/* translators: %s: naziv stranice na koju se vraca, npr. "Pojasevi" */
+	$label = sprintf( __( 'Back to %s', 'zenyo' ), $target[0] );
+	echo '<a class="zy-back" href="' . esc_url( $target[1] ) . '" aria-label="' . esc_attr( $label ) . '">';
+	echo '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><path d="M21 12H4"></path><path d="M10 6l-6 6 6 6"></path></svg>';
+	echo '<span>' . esc_html__( 'Back', 'zenyo' ) . '</span></a>';
+}
+
+/**
  * Znakovi kartica i banke u futeru (banka ih trazi na svakoj stranici, u neizmenjenom obliku).
  * Fajlovi su u assets/img/cards/ i dosli su od banke ("Novi Logo komplet"). Prikazuje se samo ono sto u folderu postoji.
  *
@@ -130,6 +157,8 @@ function zenyo_card_marks() {
 			array( 'raiffeisen', 'Raiffeisen banka', 'https://www.raiffeisenbank.rs/' ),
 		),
 	);
+	// Obe grupe stoje u jednom redu, u plocicama iste velicine; izmedju grupa je malo veci razmak.
+	echo '<div class="zy-footer__marks">';
 	foreach ( $groups as $group => $marks ) {
 		$out = '';
 		foreach ( $marks as $mark ) {
@@ -152,4 +181,5 @@ function zenyo_card_marks() {
 			echo '<ul class="zy-footer__cards zy-footer__cards--' . esc_attr( $group ) . '" aria-label="' . esc_attr( $label ) . '">' . $out . '</ul>'; // phpcs:ignore
 		}
 	}
+	echo '</div>';
 }

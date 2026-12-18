@@ -37,6 +37,7 @@ if ( $zenyo_bare ) {
 
 <header class="zy-header zy-header--<?php echo esc_attr( $zenyo_left ); ?>">
 	<div class="zy-header__left">
+		<?php zenyo_menu_button(); // sendvic meni, samo na telefonu ?>
 		<?php if ( 'logo' === $zenyo_left ) : ?>
 			<a class="zy-header__logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php esc_attr_e( 'ZENYO — home', 'zenyo' ); ?>"><?php zenyo_logo( '#0a0a0a', 170 ); ?></a>
 		<?php else : ?>
@@ -70,9 +71,12 @@ if ( $zenyo_bare ) {
 		</a>
 	</div>
 </header>
+<?php zenyo_menu(); ?>
 
 <?php if ( 'logo' === $zenyo_left ) : ?>
 	<div class="zy-subhead"><?php zenyo_breadcrumb(); ?></div>
 <?php endif; ?>
+
+<?php zenyo_back_link(); // "Nazad" na stranicama kategorija i proizvoda, samo na telefonu ?>
 
 <main id="main" class="zy-main">

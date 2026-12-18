@@ -90,3 +90,46 @@
     try { window.localStorage.setItem('zyCookieNotice', '1'); } catch (e) {}
   });
 })();
+
+/**
+ * Sendvic meni na telefonu (inc/menu.php). Dugme sa tri crte otvara meni preko celog ekrana.
+ * Zatvara se na X ili Esc. Dok je meni otvoren, stranica ispod se ne pomera.
+ */
+(function () {
+  'use strict';
+
+  var menu = document.getElementById('zy-menu');
+  var burger = document.querySelector('[data-zy-menu-open]');
+  if (!menu || !burger) return;
+
+  function open() {
+    menu.hidden = false;
+    document.documentElement.classList.add('zy-menu-open');
+    burger.setAttribute('aria-expanded', 'true');
+    menu.querySelector('[data-zy-menu-close]').focus();
+  }
+
+  function close() {
+    menu.hidden = true;
+    document.documentElement.classList.remove('zy-menu-open');
+    burger.setAttribute('aria-expanded', 'false');
+    burger.focus();
+  }
+
+  burger.addEventListener('click', open);
+  menu.querySelector('[data-zy-menu-close]').addEventListener('click', close);
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && !menu.hidden) close();
+  });
+
+  // Okretanje telefona ili sirenje prozora preko granice za telefon: meni se zatvara, da stranica ne ostane zakljucana.
+  window.matchMedia('(max-width: 700px)').addEventListener('change', function (query) {
+    if (!query.matches && !menu.hidden) close();
+  });
+
+  // Povratak na stranicu dugmetom "nazad" u pregledacu: meni ne sme da ostane otvoren preko nje.
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted && !menu.hidden) close();
+  });
+})();
