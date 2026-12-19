@@ -104,18 +104,25 @@ body.home { background: var(--zy-black); }
 .zy-hero__pause.is-paused .zy-hero__pause-icon--pause { display: none; }
 .zy-hero__pause.is-paused .zy-hero__pause-icon--play { display: block; }
 
-/* Telefon: dugme je manje, a tekst i dugme su podignuti ka sredini. */
-@media (max-width: 700px) {
-  .zy-hero__bottom { bottom: 201px; }
-  .zy-hero__shop {
-    height: 60px; min-width: 186px;
-    padding: 0 52px 0 calc(52px + 0.08em);
-    font-size: 21px;
-  }
-  .zy-hero__shop-dash { bottom: 10px; width: 16px; }
-}
-
 /* Nizak ekran: tekst i dugme se primicu dnu da ne udju u logo. */
 @media (max-height: 760px) {
   .zy-hero__bottom { bottom: 72px; gap: 20px; }
+}
+
+/* Telefon: dugme je manje, a logo, tekst i dugme su podignuti.
+   Visina je "najmanji ekran" (svh): onoliko koliko se vidi dok je traka pregledaca prikazana,
+   pa stranica nema sta da skroluje (sa 100vh je bila visa od vidljivog dela). */
+@media (max-width: 700px) {
+  .zy-hero { height: 100svh; min-height: 460px; }
+  .zy-hero__logo { top: calc(50% - 24px); }
+  .zy-hero__bottom { bottom: 236px; }
+  .zy-hero__shop {
+    height: 54px; min-width: 170px;
+    padding: 0 44px 0 calc(44px + 0.08em);
+    font-size: 19px;
+  }
+  .zy-hero__shop-dash { bottom: 9px; width: 14px; }
+}
+@media (max-width: 700px) and (max-height: 760px) {
+  .zy-hero__bottom { bottom: 106px; }
 }

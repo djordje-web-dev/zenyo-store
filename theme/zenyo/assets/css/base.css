@@ -394,8 +394,8 @@ a.zy-lang__item:hover { color: var(--zy-ink); }
 }
 
 /* ---------- Sendvic meni (samo telefon) ----------
-   Dugme levo od logoa otvara meni preko celog ekrana; svaka stavka vodi na svoju stranicu.
-   Sadrzaj pravi inc/menu.php. */
+   Dugme levo od logoa otvara meni preko celog ekrana. Grupa (Pojasevi, Oprema, ZENYO) otvara
+   svoj ekran sa podstavkama; "Nazad" stoji ispod X. Sadrzaj pravi inc/menu.php. */
 .zy-burger { display: none; }
 .zy-menu { display: none; }
 @media (max-width: 700px) {
@@ -459,6 +459,13 @@ a.zy-lang__item:hover { color: var(--zy-ink); }
   }
   .zy-menu__meta--soon { color: var(--zy-red); }
   .zy-menu__chev { flex-shrink: 0; display: flex; margin-right: 6px; color: rgba(10, 10, 10, 0.7); }
+
+  .zy-menu__back {
+    min-height: 44px; width: max-content; display: flex; align-items: center; gap: 8px;
+    margin: -14px 0 4px auto; padding: 0; background: none; border: none; cursor: pointer;
+    font-family: var(--zy-font-ui); font-size: 12px; font-weight: 600;
+    letter-spacing: 0.14em; text-transform: uppercase; color: rgba(10, 10, 10, 0.7);
+  }
 
   .zy-menu__foot {
     flex-shrink: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px;

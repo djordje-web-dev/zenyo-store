@@ -3,8 +3,11 @@
  * Sendvic meni na telefonu: dugme levo od logoa otvara meni preko celog ekrana.
  *
  * Stavke se ne upisuju rucno. Meni cita iste kategorije, redosled i slike kao stranica Prodavnica
- * (Products -> Categories), pa se sa izmenom u adminu menja i on. Svaka stavka vodi na istu
- * stranicu na koju vodi i spisak na stranici Prodavnica; meni nema podmenije.
+ * (Products -> Categories), pa se sa izmenom u adminu menja i on:
+ *   - kategorija sa potkategorijama (ZENYO) otvara svoj ekran sa potkategorijama,
+ *   - kategorija sa vise proizvoda (Pojasevi, Oprema) otvara svoj ekran sa proizvodima,
+ *   - kategorija sa jednim proizvodom (kimona) vodi pravo na proizvod.
+ * Uz grupu pise koliko stavki ima ("1 stavka", "3 stavke", "5 stavki").
  *
  * Nema ga na pocetnoj (nema zaglavlje) ni na naplati (namerno, da kupac ne odluta).
  */
@@ -18,26 +21,77 @@ function zenyo_has_menu() {
 }
 
 /**
- * Stavke menija: glavne kategorije.
- * Vraca: [ [ 'name', 'url', 'img', 'focus', 'soon' ], ... ]; 'url' je prazan za kategoriju oznacenu kao "Uskoro".
+ * Stavke menija.
+ * Vraca: [ [ 'name', 'url', 'img', 'focus', 'soon', 'children' => [ [ 'name', 'url', 'img', 'focus', 'soon' ], ... ] ], ... ]
+ * Stavka sa 'children' otvara svoj ekran. 'url' je prazan za ono sto je oznaceno kao "Uskoro".
  */
 function zenyo_menu_items() {
 	$items = array();
 	foreach ( zenyo_top_categories() as $cat ) {
-		$soon    = zenyo_category_is_soon( $cat->term_id );
-		$items[] = array(
-			'name'  => $cat->name,
-			'url'   => $soon ? '' : zenyo_category_url( $cat ),
-			'img'   => zenyo_category_image_url( $cat->term_id, 'medium' ),
-			'focus' => zenyo_category_focus( $cat->term_id ),
-			'soon'  => $soon,
+		$soon = zenyo_category_is_soon( $cat->term_id );
+		$item = array(
+			'name'     => $cat->name,
+			'url'      => $soon ? '' : zenyo_category_url( $cat ),
+			'img'      => zenyo_category_image_url( $cat->term_id, 'medium' ),
+			'focus'    => zenyo_category_focus( $cat->term_id ),
+			'soon'     => $soon,
+			'children' => array(),
 		);
+
+		$subcats = $soon ? array() : zenyo_child_categories( $cat->term_id );
+		foreach ( $subcats as $sub ) {
+			$sub_soon           = zenyo_category_is_soon( $sub->term_id );
+			$item['children'][] = array(
+				'name'  => $sub->name,
+				'url'   => $sub_soon ? '' : zenyo_category_url( $sub ),
+				'img'   => zenyo_category_image_url( $sub->term_id, 'medium' ),
+				'focus' => zenyo_category_focus( $sub->term_id ),
+				'soon'  => $sub_soon,
+			);
+		}
+
+		if ( ! $soon && ! $subcats && ! zenyo_category_single_product( $cat->term_id ) ) {
+			$products = wc_get_products(
+				array(
+					'status'    => 'publish',
+					'limit'     => 12,
+					'orderby'   => 'menu_order',
+					'order'     => 'ASC',
+					'tax_query' => array(
+						array(
+							'taxonomy'         => 'product_cat',
+							'field'            => 'term_id',
+							'terms'            => array( $cat->term_id ),
+							'include_children' => false,
+						),
+					),
+				)
+			);
+			// Kod pojaseva proizvod se otvara na stranici kategorije (?item=...), kao kad se dodirne plocica.
+			$stack = ( 'stack' === zenyo_category_layout( $cat->term_id ) );
+			foreach ( $products as $product ) {
+				$image_id           = (int) $product->get_image_id();
+				$item['children'][] = array(
+					'name'  => $product->get_name(),
+					'url'   => $stack ? zenyo_stack_item_url( $cat, $product ) : get_permalink( $product->get_id() ),
+					'img'   => $image_id ? (string) wp_get_attachment_image_url( $image_id, 'medium' ) : '',
+					'focus' => '50% 50%',
+					'soon'  => false,
+				);
+			}
+			// Jedan proizvod ne zasluzuje poseban ekran.
+			if ( count( $item['children'] ) < 2 ) {
+				$item['children'] = array();
+			}
+		}
+
+		$items[] = $item;
 	}
 	return $items;
 }
 
-/** Jedan red menija: slicica, naziv i strelica. $tag je "a" (vodi nekud) ili "div" (uskoro). */
-function zenyo_menu_row( $item, $tag, $attrs = '' ) {
+/** Jedan red menija: slicica, naziv i strelica. $tag je "a" (vodi nekud), "button" (otvara ekran grupe) ili "div" (uskoro). */
+function zenyo_menu_row( $item, $tag, $attrs = '', $meta = '' ) {
 	$chevron = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>';
 	echo '<' . $tag . ' class="zy-menu__row' . ( 'div' === $tag ? ' zy-menu__row--soon' : '' ) . '"' . $attrs . '>'; // phpcs:ignore WordPress.Security.EscapeOutput
 	echo '<span class="zy-menu__thumb">';
@@ -48,6 +102,8 @@ function zenyo_menu_row( $item, $tag, $attrs = '' ) {
 	echo '<span class="zy-menu__name">' . esc_html( $item['name'] );
 	if ( $item['soon'] ) {
 		echo '<span class="zy-menu__meta zy-menu__meta--soon">' . esc_html__( 'Coming soon', 'zenyo' ) . '</span>';
+	} elseif ( '' !== $meta ) {
+		echo '<span class="zy-menu__meta">' . esc_html( $meta ) . '</span>';
 	}
 	echo '</span>';
 	if ( 'div' !== $tag ) {
@@ -84,14 +140,18 @@ function zenyo_menu() {
 			</button>
 		</div>
 
-		<div class="zy-menu__panel">
+		<div class="zy-menu__panel" data-zy-menu-panel="top">
 			<p class="zy-menu__title"><a href="<?php echo esc_url( zenyo_shop_url() ); ?>"><?php esc_html_e( 'Shop', 'zenyo' ); ?></a></p>
 			<div class="zy-menu__dash" aria-hidden="true"></div>
 			<ul class="zy-menu__list">
-				<?php foreach ( $items as $item ) : ?>
+				<?php foreach ( $items as $i => $item ) : ?>
 					<li>
 						<?php
-						if ( $item['soon'] || ! $item['url'] ) {
+						if ( $item['children'] ) {
+							$count = count( $item['children'] );
+							/* translators: %d: broj stavki u grupi menija */
+							zenyo_menu_row( $item, 'button', ' type="button" aria-haspopup="true" data-zy-menu-go="' . (int) $i . '"', sprintf( _n( '%d item', '%d items', $count, 'zenyo' ), $count ) );
+						} elseif ( $item['soon'] || ! $item['url'] ) {
 							zenyo_menu_row( $item, 'div' );
 						} else {
 							zenyo_menu_row( $item, 'a', ' href="' . esc_url( $item['url'] ) . '"' );
@@ -101,6 +161,35 @@ function zenyo_menu() {
 				<?php endforeach; ?>
 			</ul>
 		</div>
+
+		<?php foreach ( $items as $i => $item ) : ?>
+			<?php
+			if ( ! $item['children'] ) {
+				continue;
+			}
+			?>
+			<div class="zy-menu__panel" data-zy-menu-panel="<?php echo (int) $i; ?>" hidden>
+				<button type="button" class="zy-menu__back" data-zy-menu-back aria-label="<?php esc_attr_e( 'Back to Shop', 'zenyo' ); ?>">
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><path d="M21 12H4"></path><path d="M10 6l-6 6 6 6"></path></svg>
+					<span><?php esc_html_e( 'Back', 'zenyo' ); ?></span>
+				</button>
+				<p class="zy-menu__title"><?php echo esc_html( $item['name'] ); ?></p>
+				<div class="zy-menu__dash" aria-hidden="true"></div>
+				<ul class="zy-menu__list">
+					<?php foreach ( $item['children'] as $child ) : ?>
+						<li>
+							<?php
+							if ( $child['soon'] || ! $child['url'] ) {
+								zenyo_menu_row( $child, 'div' );
+							} else {
+								zenyo_menu_row( $child, 'a', ' href="' . esc_url( $child['url'] ) . '"' );
+							}
+							?>
+						</li>
+					<?php endforeach; ?>
+				</ul>
+			</div>
+		<?php endforeach; ?>
 
 		<div class="zy-menu__foot">
 			<a class="zy-menu__cart" href="<?php echo esc_url( wc_get_cart_url() ); ?>">

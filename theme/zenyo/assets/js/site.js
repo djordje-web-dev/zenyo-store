@@ -93,7 +93,8 @@
 
 /**
  * Sendvic meni na telefonu (inc/menu.php). Dugme sa tri crte otvara meni preko celog ekrana.
- * Zatvara se na X ili Esc. Dok je meni otvoren, stranica ispod se ne pomera.
+ * Grupa otvara svoj ekran; "Nazad" vraca na prvi. Zatvara se na X ili Esc (Esc sa ekrana grupe prvo vraca nazad).
+ * Dok je meni otvoren, stranica ispod se ne pomera.
  */
 (function () {
   'use strict';
@@ -102,7 +103,25 @@
   var burger = document.querySelector('[data-zy-menu-open]');
   if (!menu || !burger) return;
 
+  var panels = menu.querySelectorAll('[data-zy-menu-panel]');
+  var current = 'top';
+
+  // name: koji ekran se prikazuje. from: sa kog ekrana se dolazi (da fokus sa tastature ostane na pravom mestu).
+  function show(name, from) {
+    current = name;
+    Array.prototype.forEach.call(panels, function (panel) {
+      panel.hidden = panel.getAttribute('data-zy-menu-panel') !== name;
+    });
+    var panel = menu.querySelector('[data-zy-menu-panel="' + name + '"]');
+    if (!panel) return;
+    panel.scrollTop = 0;
+    if (from === undefined) return;
+    var target = name === 'top' ? panel.querySelector('[data-zy-menu-go="' + from + '"]') : panel.querySelector('[data-zy-menu-back]');
+    if (target) target.focus();
+  }
+
   function open() {
+    show('top');
     menu.hidden = false;
     document.documentElement.classList.add('zy-menu-open');
     burger.setAttribute('aria-expanded', 'true');
@@ -117,10 +136,17 @@
   }
 
   burger.addEventListener('click', open);
-  menu.querySelector('[data-zy-menu-close]').addEventListener('click', close);
+
+  menu.addEventListener('click', function (event) {
+    var go = event.target.closest('[data-zy-menu-go]');
+    if (go) { show(go.getAttribute('data-zy-menu-go'), 'top'); return; }
+    if (event.target.closest('[data-zy-menu-back]')) { show('top', current); return; }
+    if (event.target.closest('[data-zy-menu-close]')) close();
+  });
 
   document.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape' && !menu.hidden) close();
+    if (event.key !== 'Escape' || menu.hidden) return;
+    if (current !== 'top') { show('top', current); } else { close(); }
   });
 
   // Okretanje telefona ili sirenje prozora preko granice za telefon: meni se zatvara, da stranica ne ostane zakljucana.

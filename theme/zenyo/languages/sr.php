@@ -63,6 +63,7 @@ return array(
 		'Close'                => 'Zatvori',
 		'Back'                 => 'Nazad',
 		'Back to %s'           => 'Nazad na: %s',
+		'Back to Shop'         => 'Nazad na Prodavnicu',
 		'Open menu'            => 'Otvori meni',
 		'Close menu'           => 'Zatvori meni',
 		'Shop menu'            => 'Meni prodavnice',
@@ -193,6 +194,7 @@ return array(
 	),
 
 	'plurals' => array(
+		'%d item'                 => array( '%d stavka', '%d stavke', '%d stavki' ),
 		'Subtotal (%d item)'      => array( 'Međuzbir (%d artikal)', 'Međuzbir (%d artikla)', 'Međuzbir (%d artikala)' ),
 		'Order summary (%d item)' => array( 'Pregled porudžbine (%d artikal)', 'Pregled porudžbine (%d artikla)', 'Pregled porudžbine (%d artikala)' ),
 		'Your order (%d item)'    => array( 'Vaša porudžbina (%d artikal)', 'Vaša porudžbina (%d artikla)', 'Vaša porudžbina (%d artikala)' ),
