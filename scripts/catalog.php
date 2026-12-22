@@ -4,7 +4,7 @@
  * Pokrece se kroz setup.sh (wp eval-file). Proizvod koji vec postoji (po sifri, SKU) se preskace,
  * pa ponovno pokretanje nista ne duplira i ne gazi izmene iz admina.
  *
- * Privremeno: zaliha je 10 komada po varijaciji, nazivi i opisi su na engleskom kao u dizajnu.
+ * Privremeno: zaliha je 10 komada po varijaciji, nazivi i opisi su ovde na engleskom kao u dizajnu (srpski, koji se vidi na sajtu, upisuje translations.php).
  */
 
 require_once ( getenv( 'ZENYO_SCRIPTS' ) ?: '/scripts' ) . '/lib-image.php';

@@ -1,47 +1,27 @@
 <?php
 /**
- * Dva jezika: srpski (latinica) i engleski.
+ * Jezik sajta: samo srpski (latinica).
  *
  * Kako radi, ukratko:
- *   - Jezik se cita iz adrese. Srpski je osnovni i nema dodatak:  zenyostore.com/cart/
- *     Engleski ima /en/ na pocetku:                                zenyostore.com/en/cart/
- *   - Proizvod postoji JEDNOM. Zato su zaliha, cena i porudzbine iste na oba jezika.
- *   - U adminu se glavna polja (naziv, opis...) pisu na engleskom, a srpski tekst u polja
- *     "Srpski prevod" na istom ekranu. Ako srpsko polje ostane prazno, prikazuje se engleski tekst.
- *   - Stranice (FAQ, Terms...) imaju srpsku verziju kao posebnu stranicu, vezanu za englesku
- *     u kutiji "ZENYO jezik" (vidi inc/lang-admin.php).
- *   - Stalni tekstovi teme (dugmad, natpisi) na engleskom su u sablonima, a srpski u languages/sr.php.
+ *   - Sajt je uvek na srpskom. Engleske verzije (/en/) vise nema; stare /en/ adrese vode na srpsku stranicu.
+ *   - U bazi glavna polja proizvoda, kategorija i stranica nose prvobitne (engleske) nazive iz dizajna.
+ *     Kupac ih ne vidi: na sajtu se prikazuje tekst iz polja "Srpski tekst" na istom ekranu u adminu.
+ *     Samo ako je srpsko polje prazno, prikazuje se ono sto pise u glavnom polju.
+ *   - Stranice (FAQ, Uslovi...) imaju srpski tekst u posebnoj stranici, vezanoj za osnovnu
+ *     u kutiji "ZENYO - srpski tekst" (vidi inc/lang-admin.php).
+ *   - Stalni tekstovi teme (dugmad, natpisi) su u languages/sr.php.
  *   - Tekstove samog WooCommerce-a (poruke o greskama, mejlovi) prevodi njegov srpski paket.
  *     Taj paket je na cirilici, pa ga ovde prebacujemo u latinicu.
  *
- * U adminu i u skriptama se nista ne prevodi: tamo se vidi tacno ono sto je upisano.
+ * U adminu i u skriptama se nista ne zamenjuje: tamo se vidi tacno ono sto je upisano.
  */
-
-/** Jezici sajta. Prvi u nizu je osnovni (bez dodatka u adresi). */
-function zenyo_langs() {
-	return array(
-		'sr' => array( 'locale' => 'sr_RS', 'html' => 'sr-Latn-RS', 'label' => 'SR', 'name' => 'Srpski' ),
-		'en' => array( 'locale' => 'en_US', 'html' => 'en', 'label' => 'EN', 'name' => 'English' ),
-	);
-}
 
 /** Putanja sajta ako nije u korenu domena (npr. "/prodavnica"); obicno prazno. */
 function zenyo_home_path() {
 	return rtrim( (string) wp_parse_url( get_option( 'home' ), PHP_URL_PATH ), '/' );
 }
 
-/** Deo adrese posle domena i posle oznake jezika, npr. "/cart/?x=1". */
-function zenyo_request_rest() {
-	$uri  = isset( $_SERVER['REQUEST_URI'] ) ? (string) $_SERVER['REQUEST_URI'] : '/'; // phpcs:ignore
-	$home = zenyo_home_path();
-	if ( '' !== $home && 0 === strpos( $uri, $home ) ) {
-		$uri = substr( $uri, strlen( $home ) );
-	}
-	$uri = preg_replace( '#^/en(?=[/?\#]|$)#', '', $uri );
-	return '' === $uri || '/' !== $uri[0] ? '/' . $uri : $uri;
-}
-
-/** Jezik iz adrese. Prazno = admin, WP-CLI i slicno, gde se nista ne prevodi. */
+/** Jezik zahteva: "sr" na sajtu, prazno u adminu, WP-CLI i slicno (tamo se nista ne zamenjuje). */
 function zenyo_detect_lang() {
 	if ( is_admin() || ( defined( 'WP_CLI' ) && WP_CLI ) || wp_doing_cron() || ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) ) {
 		return '';
@@ -50,17 +30,13 @@ function zenyo_detect_lang() {
 	if ( false !== strpos( $uri, '/wp-json/' ) || false !== strpos( $uri, 'rest_route=' ) || false !== strpos( $uri, 'wp-login.php' ) ) {
 		return '';
 	}
-	$home = zenyo_home_path();
-	if ( '' !== $home && 0 === strpos( $uri, $home ) ) {
-		$uri = substr( $uri, strlen( $home ) );
-	}
-	return preg_match( '#^/en(?=[/?\#]|$)#', $uri ) ? 'en' : 'sr';
+	return 'sr';
 }
 
 $GLOBALS['zenyo_lang']       = zenyo_detect_lang();
 $GLOBALS['zenyo_lang_stack'] = array();
 
-/** Trenutni jezik: "sr", "en" ili "" (admin). */
+/** "sr" na sajtu, "" u adminu. */
 function zenyo_lang() {
 	return $GLOBALS['zenyo_lang'];
 }
@@ -69,49 +45,38 @@ function zenyo_is_sr() {
 	return 'sr' === $GLOBALS['zenyo_lang'];
 }
 
-/* ---------- Adrese ---------- */
-
-// Na engleskom svaka adresa sajta dobija /en. WordPress sam ume da procita takvu adresu,
-// jer deo "pocetne adrese" skida pre nego sto trazi stranicu.
-add_filter(
-	'home_url',
-	function ( $url, $path, $scheme ) {
-		if ( 'en' !== zenyo_lang() ) {
-			return $url;
+// Stare engleske adrese (/en/cart/...) vode na istu stranicu bez /en.
+add_action(
+	'template_redirect',
+	function () {
+		if ( ! is_404() ) {
+			return;
 		}
-		if ( is_string( $path ) && preg_match( '#^/?(wp-content|wp-includes|wp-admin|wp-json)(/|$)#', $path ) ) {
-			return $url;
+		$uri  = isset( $_SERVER['REQUEST_URI'] ) ? (string) $_SERVER['REQUEST_URI'] : '/'; // phpcs:ignore
+		$home = zenyo_home_path();
+		if ( '' !== $home && 0 === strpos( $uri, $home ) ) {
+			$uri = substr( $uri, strlen( $home ) );
 		}
-		$home = preg_quote( zenyo_home_path(), '#' );
-		if ( 'relative' === $scheme ) {
-			return preg_replace( '#^' . $home . '(?=[/?\#]|$)#', zenyo_home_path() . '/en', $url, 1 );
+		if ( preg_match( '#^/en(?=[/?\#]|$)#', $uri ) ) {
+			$rest = (string) substr( $uri, 3 );
+			$rest = ( '' === $rest || '/' !== $rest[0] ) ? '/' . $rest : '/' . ltrim( $rest, '/' );
+			wp_safe_redirect( untrailingslashit( set_url_scheme( get_option( 'home' ) ) ) . $rest, 301 );
+			exit;
 		}
-		return preg_replace( '#^((?:[a-z]+:)?//[^/?\#]+' . $home . ')(?=[/?\#]|$)#i', '$1/en', $url, 1 );
 	},
-	10,
-	3
+	0
 );
 
-/** Adresa ove iste stranice na drugom jeziku (za izbor jezika i za pretrazivace). */
-function zenyo_lang_url( $lang ) {
-	$base = untrailingslashit( set_url_scheme( get_option( 'home' ) ) );
-	return $base . ( 'en' === $lang ? '/en' : '' ) . zenyo_request_rest();
-}
-
-/* ---------- Prebacivanje jezika (pocetak zahteva i slanje mejlova) ---------- */
+/* ---------- Prebacivanje na srpski (slanje mejlova iz admina) ---------- */
 
 /**
- * Privremeno prebacuje jezik, npr. dok se salje mejl kupcu koji je kupovao na engleskom.
+ * Privremeno ukljucuje srpski tamo gde inace nije ukljucen, npr. dok se iz admina salje mejl kupcu.
  * Posle obavezno pozvati zenyo_restore_lang().
  */
-function zenyo_switch_lang( $lang ) {
-	$langs = zenyo_langs();
-	if ( ! isset( $langs[ $lang ] ) ) {
-		return false;
-	}
+function zenyo_switch_lang() {
 	$GLOBALS['zenyo_lang_stack'][] = $GLOBALS['zenyo_lang'];
-	$GLOBALS['zenyo_lang']         = $lang;
-	switch_to_locale( $langs[ $lang ]['locale'] );
+	$GLOBALS['zenyo_lang']         = 'sr';
+	switch_to_locale( 'sr_RS' );
 	return true;
 }
 
@@ -220,54 +185,17 @@ function zenyo_t( $text ) {
 }
 
 // Jezik za ovaj zahtev. Mora posle filtera iznad, da i nazivi meseci budu na latinici.
-if ( '' !== $GLOBALS['zenyo_lang'] ) {
-	$zenyo_locale = zenyo_langs()[ $GLOBALS['zenyo_lang'] ]['locale'];
-	if ( determine_locale() !== $zenyo_locale ) {
-		switch_to_locale( $zenyo_locale );
-	}
-	unset( $zenyo_locale );
+if ( 'sr' === $GLOBALS['zenyo_lang'] && 'sr_RS' !== determine_locale() ) {
+	switch_to_locale( 'sr_RS' );
 }
 
 // <html lang="sr-Latn-RS"> umesto "sr-RS" (koje znaci cirilicu).
 add_filter(
 	'language_attributes',
 	function ( $output ) {
-		$langs = zenyo_langs();
-		$lang  = zenyo_lang();
-		return isset( $langs[ $lang ] ) ? 'lang="' . esc_attr( $langs[ $lang ]['html'] ) . '"' : $output;
+		return zenyo_is_sr() ? 'lang="sr-Latn-RS"' : $output;
 	}
 );
-
-// Pretrazivacima kazemo da ista stranica postoji na oba jezika.
-add_action(
-	'wp_head',
-	function () {
-		if ( '' === zenyo_lang() || is_404() ) {
-			return;
-		}
-		foreach ( zenyo_langs() as $code => $lang ) {
-			printf( '<link rel="alternate" hreflang="%s" href="%s">' . "\n", esc_attr( 'sr' === $code ? 'sr' : $code ), esc_url( zenyo_lang_url( $code ) ) );
-		}
-		printf( '<link rel="alternate" hreflang="x-default" href="%s">' . "\n", esc_url( zenyo_lang_url( 'sr' ) ) );
-	},
-	1
-);
-
-/** Izbor jezika: "SR | EN". */
-function zenyo_lang_switcher() {
-	if ( '' === zenyo_lang() ) {
-		return;
-	}
-	echo '<nav class="zy-lang" aria-label="' . esc_attr__( 'Language', 'zenyo' ) . '">';
-	foreach ( zenyo_langs() as $code => $lang ) {
-		if ( zenyo_lang() === $code ) {
-			printf( '<span class="zy-lang__item is-current" aria-current="true" lang="%s" title="%s">%s</span>', esc_attr( $lang['html'] ), esc_attr( $lang['name'] ), esc_html( $lang['label'] ) );
-		} else {
-			printf( '<a class="zy-lang__item" href="%s" hreflang="%s" lang="%s" title="%s">%s</a>', esc_url( zenyo_lang_url( $code ) ), esc_attr( $code ), esc_attr( $lang['html'] ), esc_attr( $lang['name'] ), esc_html( $lang['label'] ) );
-		}
-	}
-	echo '</nav>';
-}
 
 /* ---------- Sadrzaj: proizvodi ---------- */
 
@@ -330,7 +258,7 @@ unset( $zenyo_prop, $zenyo_field, $zenyo_key );
 
 /* ---------- Sadrzaj: stranice ---------- */
 
-/** Srpska verzija stranice (posebna stranica vezana za englesku), ili null. */
+/** Stranica sa srpskim tekstom (posebna stranica vezana za osnovnu), ili null. */
 function zenyo_page_sr( $page_id ) {
 	static $cache = array();
 	$page_id = (int) $page_id;
@@ -395,7 +323,7 @@ add_filter(
 	10,
 	2
 );
-// Tekst stranice: na srpskom se uzima iz srpske verzije; na engleskom linkovi u tekstu dobijaju /en.
+// Tekst stranice i proizvoda uzima se iz srpskog polja.
 add_filter(
 	'the_content',
 	function ( $content ) {
@@ -412,16 +340,12 @@ add_filter(
 				return $sr;
 			}
 		}
-		if ( 'en' === zenyo_lang() ) {
-			$home    = zenyo_home_path();
-			$content = preg_replace( '#href="' . preg_quote( $home, '#' ) . '/(?!en/|wp-|/)#', 'href="' . $home . '/en/', $content );
-		}
 		return $content;
 	},
 	1
 );
 
-// Srpska verzija nema svoju adresu: ko je otvori, ide na pravu stranicu.
+// Stranica sa srpskim tekstom nema svoju adresu: ko je otvori, ide na pravu stranicu.
 add_action(
 	'template_redirect',
 	function () {
@@ -507,31 +431,11 @@ add_filter(
 
 /* ---------- Porudzbine i mejlovi ---------- */
 
-// Uz porudzbinu pamtimo na kom jeziku je kupac kupovao.
-add_action(
-	'woocommerce_checkout_create_order',
-	function ( $order ) {
-		if ( '' !== zenyo_lang() ) {
-			$order->update_meta_data( '_zenyo_lang', zenyo_lang() );
-		}
-	}
-);
-
-/** Jezik mejla: kupcu na jeziku porudzbine, prodavcu uvek na srpskom. */
-function zenyo_email_lang( $email, $object ) {
-	if ( ! $email->is_customer_email() ) {
-		return 'sr';
-	}
-	$lang = ( $object instanceof WC_Order ) ? (string) $object->get_meta( '_zenyo_lang' ) : '';
-	if ( '' === $lang ) {
-		$lang = '' !== zenyo_lang() ? zenyo_lang() : 'sr';
-	}
-	return $lang;
-}
+// Svi mejlovi su na srpskom, i kad se salju iz admina (gde srpski inace nije ukljucen).
 
 /**
- * Pouzece cuva svoj naziv i uputstvo cim se ucita. Posle promene jezika ih citamo ponovo,
- * da uputstvo u mejlu bude na jeziku mejla.
+ * Pouzece cuva svoj naziv i uputstvo cim se ucita. Posle ukljucivanja srpskog ih citamo ponovo,
+ * da uputstvo u mejlu bude na srpskom.
  */
 function zenyo_refresh_gateway_texts() {
 	if ( ! function_exists( 'WC' ) || ! did_action( 'woocommerce_init' ) ) {
@@ -547,7 +451,7 @@ function zenyo_refresh_gateway_texts() {
 	}
 }
 
-/** Vraca jezik koji je vazio pre slanja mejla. */
+/** Vraca stanje koje je vazilo pre slanja mejla. */
 function zenyo_email_lang_done() {
 	if ( ! empty( $GLOBALS['zenyo_email_switched'] ) ) {
 		$GLOBALS['zenyo_email_switched'] = false;
@@ -556,7 +460,7 @@ function zenyo_email_lang_done() {
 	}
 }
 
-// WooCommerce pita "kome saljem?" neposredno pre nego sto sastavi mejl. Tu prebacujemo jezik.
+// WooCommerce pita "kome saljem?" neposredno pre nego sto sastavi mejl. Tu ukljucujemo srpski.
 add_action(
 	'woocommerce_email',
 	function ( $mailer ) {
@@ -565,12 +469,11 @@ add_action(
 				'woocommerce_email_recipient_' . $email->id,
 				function ( $recipient, $object, $wc_email ) {
 					zenyo_email_lang_done();
-					$lang = zenyo_email_lang( $wc_email, $object );
-					if ( $lang !== zenyo_lang() && zenyo_switch_lang( $lang ) ) {
+					if ( ! zenyo_is_sr() && zenyo_switch_lang() ) {
 						$GLOBALS['zenyo_email_switched'] = true;
 						zenyo_refresh_gateway_texts();
 					}
-					// WooCommerce zapamti naslov mejla od prethodnog slanja; citamo ga ponovo za ovaj jezik.
+					// WooCommerce zapamti naslov mejla od prethodnog slanja; citamo ga ponovo na srpskom.
 					$wc_email->init_settings();
 					return $recipient;
 				},
@@ -581,7 +484,7 @@ add_action(
 	}
 );
 add_action( 'woocommerce_email_sent', 'zenyo_email_lang_done' );
-// Osiguranje: ako mejl na kraju nije poslat, jezik se vraca kad se zavrsi obrada dogadjaja.
+// Osiguranje: ako mejl na kraju nije poslat, stanje se vraca kad se zavrsi obrada dogadjaja.
 add_action(
 	'init',
 	function () {

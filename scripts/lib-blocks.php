@@ -1,7 +1,7 @@
 <?php
 /**
  * Pomocne funkcije za pisanje teksta stranica u obliku koji editor u adminu ume da uredjuje (blokovi).
- * Koriste ih pages.php (engleski) i pages-sr.php (srpski).
+ * Koriste ih pages.php (osnovne stranice) i pages-sr.php (srpski tekst koji se vidi na sajtu).
  */
 
 function zp_h2( $text ) {

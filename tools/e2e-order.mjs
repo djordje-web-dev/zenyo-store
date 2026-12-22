@@ -1,6 +1,5 @@
 // Proba cele kupovine u pravom pregledacu (Chrome), od dodavanja u korpu do stranice "Hvala" i mejlova.
-// Pokretanje:  node tools/e2e-order.mjs [folder-za-snimke]            (srpski sajt)
-//              ZENYO_LANG=en node tools/e2e-order.mjs [folder]         (engleski sajt, adrese sa /en/)
+// Pokretanje:  node tools/e2e-order.mjs [folder-za-snimke]
 //              ZENYO_WIDTH=390 node tools/e2e-order.mjs [folder]       (u sirini telefona)
 // Pravi PRAVU probnu porudzbinu (pouzecem) na lokalnom sajtu. Treba Node 22+ i pokrenut Docker.
 
@@ -11,13 +10,8 @@ import { join } from 'node:path';
 
 const BASE = process.env.ZENYO_URL || 'http://localhost:8090';
 const MAIL = process.env.ZENYO_MAIL || 'http://localhost:8091';
-const LANG = process.env.ZENYO_LANG === 'en' ? 'en' : 'sr';
-const PREFIX = LANG === 'en' ? '/en' : '';
-// Tekstovi koje proba ocekuje na stranici, po jeziku.
-const T = {
-  sr: { htmlLang: 'sr-Latn-RS', cart: 'Vaša korpa', cod: /pouzećem/i, items: /4 artikla/, thanks: 'Hvala', confirmed: /potvrđena/, delivery: /Standardna dostava/, payStatus: /Plaćanje pouzećem/, orderWord: /porudžbin/i, newOrder: /novu porudžbinu|new order/i, mailBody: /porudžbin/i },
-  en: { htmlLang: 'en', cart: 'Your cart', cod: /cash on delivery/i, items: /4 items/, thanks: 'Thank you', confirmed: /confirmed/, delivery: /Standard delivery/, payStatus: /Payment on delivery/, orderWord: /order/i, newOrder: /novu porudžbinu|new order/i, mailBody: /order/i },
-}[LANG];
+// Tekstovi koje proba ocekuje na stranici.
+const T = { htmlLang: 'sr-Latn-RS', cart: 'Vaša korpa', cod: /pouzećem/i, items: /4 artikla/, thanks: 'Hvala', confirmed: /potvrđena/, delivery: /Standardna dostava/, payStatus: /Plaćanje pouzećem/, orderWord: /porudžbin/i, newOrder: /novu porudžbinu|new order/i, mailBody: /porudžbin/i };
 // ZENYO_WIDTH=390 proba istu kupovinu u sirini telefona.
 const WIDTH = parseInt(process.env.ZENYO_WIDTH || '1440', 10);
 const HEIGHT = WIDTH < 1000 ? 844 : 900;
@@ -75,7 +69,7 @@ try {
   await send('Page.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: WIDTH, height: HEIGHT, deviceScaleFactor: 1, mobile: WIDTH < 1000 });
 
-  const goto = async (path) => { const l = waitLoad(); await send('Page.navigate', { url: BASE + PREFIX + path }); await l; await sleep(900); };
+  const goto = async (path) => { const l = waitLoad(); await send('Page.navigate', { url: BASE + path }); await l; await sleep(900); };
   const run = async (js) => {
     const res = await send('Runtime.evaluate', { expression: `(async()=>{${js}})()`, awaitPromise: true, returnByValue: true });
     if (res.exceptionDetails) throw new Error(res.exceptionDetails.exception?.description || res.exceptionDetails.text);
@@ -101,7 +95,7 @@ try {
   await goto('/cart/');
   const cart1 = await run(`${H} return { title: txt(q('.zy-flow__head h1')), lines: qa('.zy-cartx__row').map(r=>[txt(q('.zy-cartx__name',r)), txt(q('.zy-cartx__variant',r)), q('input.qty',r).value, txt(q('.zy-cartx__total',r))].join(' / ')), sub: txt(q('.zy-summary__rows div:first-child')), ship: txt(q('.zy-summary__rows div:nth-child(2) dd')), total: txt(q('.zy-summary__amount')), recs: qa('.zy-rec h3').map(txt) };`);
   const htmlLang = await run(`return document.documentElement.lang;`);
-  check(`jezik stranice je ${LANG}`, htmlLang === T.htmlLang, htmlLang);
+  check('jezik stranice je srpski (latinica)', htmlLang === T.htmlLang, htmlLang);
   check('korpa: naslov', cart1.title === T.cart, cart1.title);
   check('korpa: tri stavke', cart1.lines.length === 3, cart1.lines.join(' || '));
   check('korpa: ukupno 8.490 + 2x1.100 + 1.290 + 390 = 12.370', /12\.370/.test(cart1.total), `${cart1.sub} | dostava ${cart1.ship} | ${cart1.total}`);
@@ -142,7 +136,7 @@ try {
   await run(`${H} q('#payment_method_cod').checked=true; q('#place_order').click();`);
   await l; await sleep(2500);
   const ty = await run(`${H} return { url: location.pathname, title: txt(q('.zy-flow__head h1')), headline: txt(q('.zy-thanks__headline')), number: txt(q('.zy-thanks__number')), sections: qa('.zy-thanks__section').map(s=>txt(s)), lines: qa('.zy-summary__line').map(txt), total: txt(q('.zy-summary__amount')), cart: txt(q('.zy-cart__count')), dupTable: !!q('.woocommerce-order-details') };`);
-  check('porudzbina: stize se na stranicu "Thank you"', /order-received/.test(ty.url) && ty.title === T.thanks, `${ty.url} | ${ty.title}`);
+  check('porudzbina: stize se na stranicu "Hvala"', /order-received/.test(ty.url) && ty.title === T.thanks, `${ty.url} | ${ty.title}`);
   check('porudzbina: broj i potvrda', /^#\d+$/.test(ty.number) && T.confirmed.test(ty.headline), `${ty.number} | ${ty.headline}`);
   check('porudzbina: dostava, adresa i napomena', T.delivery.test(ty.sections[0]) && /Probna ulica 1/.test(ty.sections[0]) && /interfon 5/.test(ty.sections[0]), ty.sections[0]);
   check('porudzbina: placanje pouzecem', T.cod.test(ty.sections[1]) && T.payStatus.test(ty.sections[1]), ty.sections[1]);
@@ -163,7 +157,7 @@ try {
       const body = await (await fetch(`${MAIL}/api/v1/message/${toCustomer.ID}`)).json();
       const text = (body.Text || '') + ' ' + toCustomer.Subject;
       const cyrillic = /[Ѐ-ӿ]/.test(text);
-      check(`mejlovi: mejl kupcu je na jeziku kupovine (${LANG}), bez cirilice`, T.mailBody.test(text) && !cyrillic && (LANG === 'en' ? !/porudžbin/i.test(text) : true), toCustomer.Subject);
+      check('mejlovi: mejl kupcu je na srpskom, bez cirilice', T.mailBody.test(text) && !cyrillic, toCustomer.Subject);
     }
   } catch (e) { mails = ['Mailpit nedostupan: ' + e.message]; }
   check('mejlovi: stigao mejl kupcu', mails.some((m) => m.startsWith('kupac@example.com')), mails.join(' || '));

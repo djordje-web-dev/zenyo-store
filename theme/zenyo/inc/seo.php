@@ -141,7 +141,7 @@ add_action(
 
 		$og = array(
 			'og:site_name'   => 'ZENYO',
-			'og:locale'      => zenyo_is_sr() ? 'sr_RS' : 'en_US',
+			'og:locale'      => 'sr_RS',
 			'og:type'        => ( function_exists( 'is_product' ) && is_product() ) ? 'product' : 'website',
 			'og:title'       => $title,
 			'og:description' => $description,

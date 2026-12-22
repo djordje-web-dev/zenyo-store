@@ -1,22 +1,23 @@
 <?php
 /**
- * Polja za srpski prevod u adminu.
+ * Polja za srpski tekst u adminu. Sajt je samo na srpskom i prikazuje ono sto pise u ovim poljima.
  *
- *   Proizvod   - kutija "ZENYO - srpski prevod" ispod opisa proizvoda
+ *   Proizvod   - kutija "ZENYO - srpski tekst" ispod opisa proizvoda
  *   Kategorija i vrednost osobine (npr. boja) - polja "Srpski" na ekranu za izmenu
- *   Stranica   - kutija "ZENYO jezik": srpska verzija je posebna stranica vezana za englesku
+ *   Stranica   - kutija "ZENYO - srpski tekst": tekst je u posebnoj stranici vezanoj za osnovnu
  *
- * Pravilo svuda: prazno srpsko polje znaci da se na srpskom sajtu prikazuje engleski tekst.
+ * Glavna polja (naziv, opis...) nose prvobitne engleske nazive iz dizajna i kupac ih ne vidi,
+ * osim ako je srpsko polje prazno: tada se na sajtu prikazuje ono sto pise u glavnom polju.
  */
 
 /* ---------- Proizvod ---------- */
 
-/** Polja proizvoda sa srpskom verzijom: [ kljuc u bazi, natpis, vrsta polja ]. */
+/** Polja proizvoda sa srpskim tekstom: [ kljuc u bazi, natpis, vrsta polja ]. */
 function zenyo_product_sr_fields() {
 	return array(
 		array( '_zenyo_title_sr', 'Naziv', 'text' ),
 		array( '_zenyo_excerpt_sr', 'Kratak opis (ispod naziva)', 'textarea' ),
-		array( '_zenyo_content_sr', 'Opis („Product details"; moze HTML)', 'html' ),
+		array( '_zenyo_content_sr', 'Opis („Detalji proizvoda"; moze HTML)', 'html' ),
 		array( '_zenyo_key_spec_sr', 'Oznaka ispod naziva', 'text' ),
 		array( '_zenyo_size_guide_sr', 'Tabela velicina (moze HTML tabela)', 'html' ),
 		array( '_zenyo_care_sr', 'Uputstvo za odrzavanje', 'html' ),
@@ -27,13 +28,13 @@ function zenyo_product_sr_fields() {
 add_action(
 	'add_meta_boxes',
 	function () {
-		add_meta_box( 'zenyo_product_sr', 'ZENYO - srpski prevod', 'zenyo_product_sr_meta_box', 'product', 'normal', 'default' );
+		add_meta_box( 'zenyo_product_sr', 'ZENYO - srpski tekst', 'zenyo_product_sr_meta_box', 'product', 'normal', 'default' );
 	}
 );
 
 function zenyo_product_sr_meta_box( $post ) {
 	wp_nonce_field( 'zenyo_product_sr_save', 'zenyo_product_sr_nonce' );
-	echo '<p class="description">Glavna polja proizvoda (naziv, opisi, kutija „ZENYO") pisu se na engleskom. Ovde ide srpski tekst za ista polja. Prazno polje = na srpskom sajtu se prikazuje engleski tekst.</p>';
+	echo '<p class="description">Sajt je samo na srpskom i prikazuje tekst iz ovih polja. Glavna polja proizvoda (naziv, opisi, kutija „ZENYO") kupac ne vidi, osim ako je polje ovde prazno: tada se prikazuje ono sto pise u glavnom polju.</p>';
 	foreach ( zenyo_product_sr_fields() as $field ) {
 		list( $key, $label, $type ) = $field;
 		$id    = ltrim( $key, '_' );
@@ -93,7 +94,7 @@ function zenyo_term_sr_row( $term, $key, $label, $type = 'text', $note = '' ) {
 	echo '</td></tr>';
 }
 
-/** Polja sa srpskom verzijom po vrsti: kategorija ima vise, vrednost osobine samo naziv. */
+/** Polja sa srpskim tekstom po vrsti: kategorija ima vise, vrednost osobine samo naziv. */
 function zenyo_term_sr_fields( $taxonomy ) {
 	$fields = array( array( 'zenyo_name_sr', 'Srpski: naziv', 'text', 'Prazno = prikazuje se naziv iznad.' ) );
 	if ( 'product_cat' === $taxonomy ) {
@@ -151,7 +152,7 @@ add_action(
 add_action(
 	'add_meta_boxes',
 	function () {
-		add_meta_box( 'zenyo_page_lang', 'ZENYO jezik', 'zenyo_page_lang_meta_box', 'page', 'side', 'default' );
+		add_meta_box( 'zenyo_page_lang', 'ZENYO - srpski tekst', 'zenyo_page_lang_meta_box', 'page', 'side', 'default' );
 	}
 );
 
@@ -161,22 +162,22 @@ function zenyo_page_lang_meta_box( $post ) {
 	$sr   = zenyo_page_sr( $post->ID );
 
 	if ( ! $base && $sr ) {
-		echo '<p>Ovo je engleska stranica. Srpska verzija: <a href="' . esc_url( get_edit_post_link( $sr->ID ) ) . '">' . esc_html( $sr->post_title ) . '</a></p>';
+		echo '<p>Na sajtu se prikazuju naslov i tekst iz stranice: <a href="' . esc_url( get_edit_post_link( $sr->ID ) ) . '">' . esc_html( $sr->post_title ) . '</a></p>';
 		return;
 	}
 
 	$pages = get_pages( array( 'exclude' => array( $post->ID ), 'sort_column' => 'post_title' ) );
-	echo '<p><label for="zenyo_translation_of">Ova stranica je <strong>srpska verzija</strong> stranice:</label></p>';
-	echo '<select id="zenyo_translation_of" name="zenyo_translation_of" class="widefat"><option value="0">— nije prevod (engleska stranica) —</option>';
+	echo '<p><label for="zenyo_translation_of">Ova stranica nosi <strong>srpski tekst</strong> za stranicu:</label></p>';
+	echo '<select id="zenyo_translation_of" name="zenyo_translation_of" class="widefat"><option value="0">— nijednu (obicna stranica) —</option>';
 	foreach ( $pages as $page ) {
-		// Stranica koja je i sama prevod ne moze biti original.
+		// Stranica koja i sama nosi tekst za drugu ne moze biti osnovna.
 		if ( get_post_meta( $page->ID, '_zenyo_translation_of', true ) ) {
 			continue;
 		}
 		echo '<option value="' . (int) $page->ID . '" ' . selected( $base, $page->ID, false ) . '>' . esc_html( $page->post_title ) . '</option>';
 	}
 	echo '</select>';
-	echo '<p class="description">Srpska verzija nema svoju adresu. Njen naslov, tekst i uvod (Excerpt) prikazuju se na adresi engleske stranice kad je sajt na srpskom.</p>';
+	echo '<p class="description">Ova stranica tada nema svoju adresu: njen naslov, tekst i uvod (Excerpt) prikazuju se na adresi izabrane stranice.</p>';
 }
 
 add_action(
@@ -197,14 +198,14 @@ add_action(
 	}
 );
 
-// U spisku stranica uz srpsku verziju pise cija je.
+// U spisku stranica uz stranicu sa srpskim tekstom pise cija je.
 add_filter(
 	'display_post_states',
 	function ( $states, $post ) {
 		if ( 'page' === $post->post_type ) {
 			$base = (int) get_post_meta( $post->ID, '_zenyo_translation_of', true );
 			if ( $base ) {
-				$states['zenyo_sr'] = 'srpski: ' . get_post_field( 'post_title', $base );
+				$states['zenyo_sr'] = 'srpski tekst za: ' . get_post_field( 'post_title', $base );
 			}
 		}
 		return $states;

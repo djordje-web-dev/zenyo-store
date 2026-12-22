@@ -3,8 +3,8 @@
  * ZENYO tema.
  *
  * Ovaj fajl samo ucitava delove iz foldera inc/. Svaki deo radi jednu stvar:
- *   lang.php          - dva jezika: srpski i engleski (/en/)
- *   lang-admin.php    - polja za srpski prevod u adminu
+ *   lang.php          - jezik sajta: samo srpski (latinica)
+ *   lang-admin.php    - polja za srpski tekst u adminu
  *   setup.php         - sta tema podrzava, koje CSS/JS fajlove ucitava
  *   settings.php      - kontakt i podaci firme koji se menjaju iz admina
  *   template-tags.php - male funkcije za ispis (logo, putanja "Shop / ...")

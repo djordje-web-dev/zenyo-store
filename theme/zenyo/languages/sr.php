@@ -2,13 +2,14 @@
 /**
  * Srpski tekstovi teme.
  *
- * Levo je engleski tekst TACNO kako pise u sablonu, desno srpski. Menja se samo desna strana.
+ * Sajt je samo na srpskom. Levo je kljuc (engleski tekst TACNO kako pise u sablonu; kupac ga ne vidi),
+ * desno srpski tekst koji se prikazuje. Menja se samo desna strana.
  * Znak %s ili %d je mesto gde sajt upise naziv ili broj; mora da ostane u prevodu.
  *
  *   strings - stalni tekstovi teme (dugmad, natpisi, poruke)
  *   plurals - tekstovi sa brojem; tri oblika: 1 artikal, 2 artikla, 5 artikala
  *   dynamic - tekstovi upisani u podesavanjima prodavnice (dostava, placanje, nazivi osobina).
- *             Ako u adminu promenis engleski tekst, ovde treba promeniti levu stranu da bude ista.
+ *             Ako u adminu promenis taj tekst, ovde treba promeniti levu stranu da bude ista.
  */
 
 return array(
@@ -21,7 +22,6 @@ return array(
 		'Call us'              => 'Pozovite nas',
 		'Call'                 => 'Pozovi',
 		'Cart'                 => 'Korpa',
-		'Language'             => 'Jezik',
 		'Breadcrumb'           => 'Putanja',
 		'About ZENYO'          => 'O ZENYO',
 		'Help'                 => 'Pomoć',

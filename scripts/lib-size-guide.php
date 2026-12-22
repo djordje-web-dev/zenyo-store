@@ -1,7 +1,7 @@
 <?php
 /**
  * Zvanicne adidas mere kimona i uputstvo za odrzavanje, prepisano sa ZENYO tabela velicina
- * (seed/images/gi-*-size-guide.jpg). Koriste ih product-content.php (engleski) i translations.php (srpski).
+ * (seed/images/gi-*-size-guide.jpg). Koriste ih product-content.php (glavna polja) i translations.php (srpski tekst koji se vidi na sajtu).
  *
  * Mere su u cm: A raspon rukava, B sirina gornjeg dela, C duzina gornjeg dela, D duzina pantalona.
  */

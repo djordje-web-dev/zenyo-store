@@ -50,7 +50,7 @@ $zp_new = array_merge(
 	is_array( $zp_old ) ? $zp_old : array(),
 	array(
 		'enabled'     => $zp_on ? 'yes' : 'no',
-		// Nazivi su engleski; srpski prevod je u theme/zenyo/languages/sr.php (odeljak dynamic).
+		// Nazivi su ovde engleski (kljuc); tekst koji kupac vidi je u theme/zenyo/languages/sr.php (odeljak dynamic).
 		'title'       => 'Card payment',
 		'description' => 'Visa, Mastercard, DinaCard. You enter your card details on the secure page of Raiffeisen Bank.',
 		'merchant_id' => $zp_merchant,

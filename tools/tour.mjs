@@ -1,12 +1,11 @@
 // Slika sve vazne stranice u zadatoj sirini ekrana (telefon, tablet, racunar) i javlja ako neka
 // stranica "bezi" u stranu (vodoravno klizanje). Ne pravi porudzbinu; korpu puni samo u svom pregledacu.
 //
-//   node tools/tour.mjs <folder> [--width 390] [--height 844] [--lang sr|en] [--only cart,checkout]
+//   node tools/tour.mjs <folder> [--width 390] [--height 844] [--only cart,checkout]
 //
 // Primeri:
 //   node tools/tour.mjs snimci/telefon --width 390
 //   node tools/tour.mjs snimci/tablet --width 820 --height 1180
-//   node tools/tour.mjs snimci/en --width 390 --lang en
 //
 // Probni sajt na internetu (zakljucan lozinkom):
 //   ZENYO_URL=https://test.zenyostore.com ZENYO_AUTH="korisnik:lozinka" node tools/tour.mjs snimci/test
@@ -21,9 +20,8 @@ const opt = (name, fallback) => { const i = args.indexOf('--' + name); return i 
 const outDir = args[0] && !args[0].startsWith('--') ? args[0] : join(tmpdir(), 'zenyo-tour');
 const width = parseInt(opt('width', '390'), 10);
 const height = parseInt(opt('height', '844'), 10);
-const lang = opt('lang', 'sr');
 const only = opt('only', '').split(',').filter(Boolean);
-const BASE = (process.env.ZENYO_URL || 'http://localhost:8090') + (lang === 'en' ? '/en' : '');
+const BASE = process.env.ZENYO_URL || 'http://localhost:8090';
 mkdirSync(outDir, { recursive: true });
 
 // naziv snimka, adresa, sta uraditi pre snimanja (opciono)
@@ -157,6 +155,6 @@ try {
   chrome.kill();
   await sleep(300);
   try { rmSync(profile, { recursive: true, force: true }); } catch {}
-  console.log(`\nSnimci: ${outDir}   sirina ${width}px, jezik ${lang}` + (problems ? `   (${problems} za proveru)` : ''));
+  console.log(`\nSnimci: ${outDir}   sirina ${width}px` + (problems ? `   (${problems} za proveru)` : ''));
   process.exit(0);
 }

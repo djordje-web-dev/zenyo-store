@@ -32,13 +32,13 @@ Potreban je pokrenut Docker Desktop.
 | `scripts/product-images.php` | prave fotografije proizvoda: glavna slika, galerija i slika po boji. Svaki proizvod obradi jednom i ne dira slike menjane u adminu |
 | `scripts/lib-size-guide.php` | zvanicne adidas mere kimona (tabela velicina) i uputstvo za odrzavanje |
 | `scripts/pages.php` | tekstovi informativnih i pravnih stranica (nacrti; pravne treba da pregleda pravnik) |
-| `scripts/pages-sr.php` | srpske verzije tih stranica |
-| `scripts/translations.php` | srpski nazivi i opisi proizvoda, kategorija i boja |
+| `scripts/pages-sr.php` | srpski tekstovi tih stranica (to je ono sto se vidi na sajtu) |
+| `scripts/translations.php` | srpski nazivi i opisi proizvoda, kategorija i boja (to je ono sto se vidi na sajtu) |
 | `scripts/restock.php` | vraca probnu zalihu na 10 (probe kupovine je trose): `docker compose run --rm cli eval-file /scripts/restock.php` |
 | `theme/zenyo/languages/sr.php` | srpski tekstovi teme (dugmad, natpisi, poruke) |
 | `tools/tour.mjs` | slika sve stranice u zadatoj sirini i javlja ako nesto viri van ekrana: `node tools/tour.mjs snimci --width 390` |
 | `seed/images/` | slike za pocetni unos: prave fotografije kimona, pojaseva i opreme (smanjene na najvise 1800 px), slike za Art (`art-mock-*` je platno u prostoru, `art*-preview` je cela slika sa vodenim zigom), plus privremene slike iz dizajna za Jewellery i Accessories |
-| `tools/e2e-order.mjs` | proba cele kupovine u pregledacu, od korpe do mejlova: `node tools/e2e-order.mjs`. Pravi probnu porudzbinu. Engleski: `ZENYO_LANG=en`, telefon: `ZENYO_WIDTH=390` ispred komande. |
+| `tools/e2e-order.mjs` | proba cele kupovine u pregledacu, od korpe do mejlova: `node tools/e2e-order.mjs`. Pravi probnu porudzbinu. Telefon: `ZENYO_WIDTH=390` ispred komande. |
 | `local/mu-plugins/` | samo za lokalni rad (slanje mejlova u Mailpit); ne ide na pravi sajt |
 | `tools/deploy-staging.sh` | postavlja ili osvezava probni sajt na Hostingeru |
 | `staging/mu-plugins/` | samo za probni sajt: preusmeravanje mejlova na jednu adresu |
@@ -60,21 +60,23 @@ Adresa: **https://test.zenyostore.com** (Hostinger, folder `public_html/test` un
 - Glavni sajt zenyostore.com (stranica „uskoro") i ostali sajtovi na nalogu se ne diraju.
 - Provera svih stranica: `ZENYO_URL=https://test.zenyostore.com ZENYO_AUTH="korisnik:lozinka" node tools/tour.mjs snimci/test --width 390`
 
-## Dva jezika
+## Jezik: samo srpski
 
-Srpski je osnovni (`/cart/`), engleski ima `/en/` na pocetku adrese (`/en/cart/`). Proizvod postoji jednom, pa su zaliha i cena iste na oba jezika.
+Sajt je samo na srpskom (latinica). Engleske verzije i izbora jezika vise nema; stare adrese sa `/en/` vode na istu stranicu bez `/en/`.
 
-| Sta se prevodi | Gde |
+U bazi glavna polja proizvoda, kategorija i stranica i dalje nose prvobitne engleske nazive iz dizajna. Kupac ih ne vidi: sajt prikazuje srpski tekst, koji se menja ovde:
+
+| Sta | Gde se menja tekst koji se vidi na sajtu |
 |---|---|
-| Proizvod | admin, na proizvodu: glavna polja su engleska, kutija „ZENYO - srpski prevod" je srpska |
+| Proizvod | admin, na proizvodu: kutija „ZENYO - srpski tekst" |
 | Kategorija, boja | admin, na kategoriji ili vrednosti osobine: polja „Srpski" |
-| Stranica (FAQ, Terms...) | srpska verzija je posebna stranica; u kutiji „ZENYO jezik" se bira cija je |
-| Rok isporuke, tekst na pocetnoj | Appearance -> Customize -> „ZENYO - kontakt i firma", polja sa „(srpski)" |
-| Dugmad i natpisi teme | `theme/zenyo/languages/sr.php` |
+| Stranica (Cesta pitanja, Uslovi...) | tekst je u posebnoj stranici; u kutiji „ZENYO - srpski tekst" se bira cija je |
+| Rok isporuke, tekst na pocetnoj | Appearance -> Customize -> „ZENYO - kontakt i firma" |
+| Dugmad i natpisi teme | `theme/zenyo/languages/sr.php` (levo je kljuc, desno tekst koji se vidi) |
 | Nazivi dostave, placanja i osobina | isti fajl, odeljak `dynamic` |
 | WooCommerce poruke i mejlovi | njegov srpski paket (cirilica), tema ga prebacuje u latinicu |
 
-Prazno srpsko polje znaci da se na srpskom sajtu vidi engleski tekst. Kod je u `theme/zenyo/inc/lang.php` i `lang-admin.php`.
+**Pazi:** ako srpsko polje ostane prazno (npr. kod novog proizvoda), na sajtu se vidi ono sto pise u glavnom polju. Zato kod novog proizvoda ili upisi srpski i u glavna polja, ili popuni kutiju „ZENYO - srpski tekst". Kod je u `theme/zenyo/inc/lang.php` i `lang-admin.php`.
 
 ## Umetnost (Art) i „Uskoro"
 
@@ -127,7 +129,7 @@ Banka je u uputstvu trazila model predautorizacije (`UPC_DELAY=1`): placanjem se
 - **Sta kupac dobija:** na stranici „Hvala" i u mejlu vidi broj transakcije, autorizacioni kod, datum i iznos (banka to trazi).
 - **Dnevnik:** svaka poruka banke upisuje se u WooCommerce -> Status -> Logs, pod `zenyo-upc`. Tu se vidi i kod greske (npr. 405 = banka ne priznaje nas potpis, tj. sertifikat nije ucitan kod UPC-a).
 - **Znakovi u futeru** (Visa, Mastercard, DinaCard; Visa Secure, Mastercard ID Check, Raiffeisen) su iz kompleta banke, u `theme/zenyo/assets/img/cards/`, sa linkovima i velicinama koje banka propisuje.
-- Nazivi „Card payment" i opis prevode se u `theme/zenyo/languages/sr.php`, odeljak `dynamic`.
+- Naziv „Card payment" i opis dobijaju srpski tekst u `theme/zenyo/languages/sr.php`, odeljak `dynamic`.
 - **Pravi rad:** posle testiranja banka salje prave podatke (MerchantID, TerminalID, adresu i svoj sertifikat). Menjaju se vrednosti u `.env`, sertifikat banke ide u `secrets/upc/`, pravi se nov par kljuceva i ponovo pusta `payments.php`.
 - Raniji dodatak banke (RaiAccept) vise se ne koristi; `setup.sh` ga gasi.
 
@@ -156,7 +158,7 @@ Banka je u uputstvu trazila model predautorizacije (`UPC_DELAY=1`): placanjem se
 - Cap, Keychain i oprema u kategoriji Gear (torba, daska za ravnotezu, konopac, lopte za hvat, vijaca) imaju privremenu cenu od 1 RSD (`ZENYO_PLACEHOLDER_PRICE` u `scripts/catalog.php`). Stranica Oprema cene ne prikazuje, ali se vide na stranici proizvoda. Prave cene se unose u adminu; oprema nema ni opis;
 - Nakit i Dodaci i dalje imaju slike iz dizajna (oznaceni su kao „uskoro"). IJF, Training, Kids, Belts i Gear imaju prave slike (`seed/images/cat-*.jpg`), isecene u razmeri okvira na Shop Index-u;
 - srpske nazive i tekstove sam preveo ja; treba ih procitati i ispraviti po ukusu;
-- adrese su iste na oba jezika (`/shop/`, `/product/...`), nisu prevedene;
+- adrese stranica su ostale engleske (`/shop/`, `/cart/`, `/product/training-judo-gi/`), nisu prevedene;
 - pravni tekstovi (Terms, Privacy, Cookies, Shipping & Returns) su nacrti i cekaju pregled pravnika;
 - mejlovi imaju WooCommerce raspored sa ZENYO bojama; poseban dizajn mejla ne postoji;
 - naslov i opis sajta za Google napisao sam ja; treba ih procitati;

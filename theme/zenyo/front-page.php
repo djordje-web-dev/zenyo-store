@@ -53,7 +53,6 @@ $zenyo_phone_poster = zenyo_hero_phone_poster_url();
 	</button>
 
 	<header class="zy-hero__header">
-		<?php zenyo_lang_switcher(); ?>
 		<a class="zy-hero__cart" href="<?php echo esc_url( $zenyo_cart_url ); ?>" aria-label="<?php esc_attr_e( 'Cart', 'zenyo' ); ?>">
 			<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M4.5 8.5h15l-1 12h-13z"></path><path d="M8.5 8.5V7a3.5 3.5 0 0 1 7 0v1.5"></path></svg>
 		</a>

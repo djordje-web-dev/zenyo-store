@@ -12,24 +12,28 @@ function zenyo_settings_fields() {
 		'company_name'  => array( 'Naziv firme', 'ZEUGMA' ),
 		'company_pib'   => array( 'PIB', '112796305' ),
 		'company_mb'    => array( 'Maticni broj', '66360822' ),
-		'address'       => array( 'Adresa', 'Karagačka 134A, 11000 Vrčin, Serbia' ),
 		'email'         => array( 'Mejl', 'zenyofightstore@gmail.com' ),
 		'office_phone'  => array( 'Telefon u futeru', '+381 62 620 900' ),
 		'instagram_url' => array( 'Instagram link', 'https://www.instagram.com/zenyostore/' ),
-		'delivery_line'   => array( 'Proizvod: rok isporuke', 'Delivery 1–3 business days' ),
-		'returns_summary' => array( 'Proizvod: kratko o povracaju i zameni', '' ),
-		'hero_text'     => array( 'Pocetna: recenica iznad dugmeta Shop', 'adidas Combat Sports gear for judo.' ),
+		// Ovih sest polja se u bazi cuva pod imenom sa "_sr" na kraju (ostalo iz vremena kad je sajt imao i engleski).
+		// U kodu se traze bez toga: zenyo_opt( 'address' ).
+		'address_sr'         => array( 'Adresa', 'Karagačka 134A, 11000 Vrčin, Srbija' ),
+		'delivery_line_sr'   => array( 'Proizvod: rok isporuke', 'Isporuka za 1–3 radna dana' ),
+		'returns_summary_sr' => array( 'Proizvod: kratko o povracaju i zameni', '' ),
+		'hero_text_sr'       => array( 'Pocetna: recenica iznad dugmeta Prodavnica', 'adidas Combat Sports oprema za džudo.' ),
 		// Za Google: naslov kartice na pocetnoj i kratak opis sajta (do 155 znakova) koji se vidi u rezultatima pretrage.
-		'seo_title'       => array( 'Google: naslov pocetne', 'ZENYO | Judo gear and Japanese-inspired objects' ),
-		'seo_description' => array( 'Google: opis sajta (do 155 znakova)', 'ZENYO online store: judo gis and belts, plus art, jewellery and accessories inspired by judo and Japanese culture. Delivery across Serbia.' ),
-		// Srpske verzije tekstova iznad. Prazno polje = prikazuje se engleski tekst.
-		'address_sr'         => array( 'Adresa (srpski)', 'Karagačka 134A, 11000 Vrčin, Srbija' ),
-		'delivery_line_sr'   => array( 'Proizvod: rok isporuke (srpski)', 'Isporuka za 1–3 radna dana' ),
-		'returns_summary_sr' => array( 'Proizvod: kratko o povracaju i zameni (srpski)', '' ),
-		'seo_title_sr'       => array( 'Google: naslov pocetne (srpski)', 'ZENYO | Oprema za džudo i predmeti japanske inspiracije' ),
-		'seo_description_sr' => array( 'Google: opis sajta (srpski)', 'ZENYO internet prodavnica: kimona i pojasevi za džudo, umetnost, nakit i dodaci inspirisani džudoom i japanskom kulturom. Dostava u Srbiji.' ),
-		'hero_text_sr'       => array( 'Pocetna: recenica iznad dugmeta Shop (srpski)', 'adidas Combat Sports oprema za džudo.' ),
+		'seo_title_sr'       => array( 'Google: naslov pocetne', 'ZENYO | Oprema za džudo i predmeti japanske inspiracije' ),
+		'seo_description_sr' => array( 'Google: opis sajta (do 155 znakova)', 'ZENYO internet prodavnica: kimona i pojasevi za džudo, umetnost, nakit i dodaci inspirisani džudoom i japanskom kulturom. Dostava u Srbiji.' ),
 	);
+}
+
+/** Ime pod kojim se podesavanje cuva: "address" -> "address_sr" za polja koja se tako cuvaju; prazno ako ne postoji. */
+function zenyo_settings_key( $key ) {
+	$fields = zenyo_settings_fields();
+	if ( isset( $fields[ $key . '_sr' ] ) ) {
+		return $key . '_sr';
+	}
+	return isset( $fields[ $key ] ) ? $key : '';
 }
 
 /** Video na pocetnoj: onaj izabran u adminu, ili fajl iz teme ako nista nije izabrano. */
@@ -63,15 +67,11 @@ function zenyo_hero_phone_poster_url() {
 /** Vrednost podesavanja, ili primer iz dizajna ako nista nije uneto. */
 function zenyo_opt( $key ) {
 	$fields = zenyo_settings_fields();
-	// Na srpskom prvo gledamo srpsku verziju polja (ako postoji i nije prazna).
-	if ( zenyo_is_sr() && isset( $fields[ $key . '_sr' ] ) ) {
-		$sr = (string) get_theme_mod( 'zenyo_' . $key . '_sr', $fields[ $key . '_sr' ][1] );
-		if ( '' !== $sr ) {
-			return $sr;
-		}
+	$stored = zenyo_settings_key( $key );
+	if ( '' === $stored ) {
+		return (string) get_theme_mod( 'zenyo_' . $key, '' );
 	}
-	$default = isset( $fields[ $key ] ) ? $fields[ $key ][1] : '';
-	return (string) get_theme_mod( 'zenyo_' . $key, $default );
+	return (string) get_theme_mod( 'zenyo_' . $stored, $fields[ $stored ][1] );
 }
 
 /** Instagram nalog iz linka: "https://www.instagram.com/zenyostore/" -> "@zenyostore" */
@@ -102,7 +102,7 @@ add_shortcode(
 		if ( 'instagram_link' === $key ) {
 			return '<a href="' . esc_url( zenyo_opt( 'instagram_url' ) ) . '" rel="noopener">' . esc_html( zenyo_instagram_handle() ) . '</a>';
 		}
-		return array_key_exists( $key, zenyo_settings_fields() ) ? esc_html( zenyo_opt( $key ) ) : '';
+		return '' !== zenyo_settings_key( $key ) ? esc_html( zenyo_opt( $key ) ) : '';
 	}
 );
 

@@ -233,7 +233,7 @@ class Zenyo_UPC_Gateway extends WC_Payment_Gateway {
 			'TerminalID'   => $this->get_option( 'terminal_id' ),
 			'TotalAmount'  => $amount,
 			'Currency'     => self::CURRENCY_RSD,
-			'locale'       => 'en' === $order->get_meta( '_zenyo_lang' ) ? 'EN' : 'RS',
+			'locale'       => 'RS',
 			'PurchaseTime' => $time,
 			'OrderID'      => $bank_id,
 			'SD'           => $sd,
@@ -250,7 +250,7 @@ class Zenyo_UPC_Gateway extends WC_Payment_Gateway {
 		$text = __( 'Taking you to the secure payment page of Raiffeisen Bank…', 'zenyo' );
 		?>
 <!DOCTYPE html>
-<html lang="<?php echo 'en' === zenyo_lang() ? 'en' : 'sr-Latn-RS'; ?>">
+<html lang="sr-Latn-RS">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -524,9 +524,8 @@ class Zenyo_UPC_Gateway extends WC_Payment_Gateway {
 			}
 		}
 
-		// Kupca vracamo na jezik na kom je kupovao.
 		$order    = wc_get_order( $order->get_id() );
-		$switched = zenyo_switch_lang( 'en' === $order->get_meta( '_zenyo_lang' ) ? 'en' : 'sr' );
+		$switched = ! zenyo_is_sr() && zenyo_switch_lang();
 		if ( $order->is_paid() ) {
 			$url = $order->get_checkout_order_received_url(); // "Hvala"
 		} elseif ( $order->has_status( 'failed' ) ) {

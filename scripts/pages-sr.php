@@ -1,7 +1,7 @@
 <?php
 /**
- * Srpske verzije stranica. Svaka je posebna stranica vezana za englesku (polje "ZENYO jezik" u adminu);
- * nema svoju adresu, nego se njen naslov i tekst prikazuju na adresi engleske stranice kad je sajt na srpskom.
+ * Srpski tekstovi stranica (ono sto se vidi na sajtu). Svaki je posebna stranica vezana za osnovnu
+ * (kutija "ZENYO - srpski tekst" u adminu); nema svoju adresu, nego se njen naslov i tekst prikazuju na adresi osnovne stranice.
  * Pokrece se kroz setup.sh posle pages.php. Pravi samo ono sto ne postoji, pa ne gazi izmene iz admina.
  *
  * VAZNO: ovo su NACRTI. Pravne tekstove treba da pregleda pravnik pre pustanja sajta.
@@ -241,7 +241,7 @@ $company .= zp_p( 'ZENYO je naziv internet prodavnice koju vodi gore navedeni pr
 
 /* ---------- upis ---------- */
 
-// adresa engleske stranice => [ srpski naslov, tekst, uvod ]
+// adresa osnovne stranice => [ srpski naslov, tekst, uvod ]
 // Shop, Cart i Checkout imaju samo srpski naslov; njihov sadrzaj crta tema.
 $zs_pages = array(
 	'about'               => array( 'O ZENYO', $about, '' ),
@@ -260,7 +260,7 @@ $zs_pages = array(
 foreach ( $zs_pages as $slug => $page ) {
 	$base = get_page_by_path( $slug, OBJECT, 'page' );
 	if ( ! $base ) {
-		WP_CLI::warning( 'Nema engleske stranice: ' . $slug );
+		WP_CLI::warning( 'Nema osnovne stranice: ' . $slug );
 		continue;
 	}
 	$existing = get_posts(

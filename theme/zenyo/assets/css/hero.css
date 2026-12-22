@@ -43,9 +43,6 @@ body.home { background: var(--zy-black); }
   color: var(--zy-white); opacity: 0.85;
 }
 .zy-hero__cart:hover { opacity: 1; }
-.zy-hero .zy-lang { margin-right: 10px; }
-.zy-hero .zy-lang__item { color: rgba(255, 255, 255, 0.6); }
-.zy-hero .zy-lang__item.is-current, .zy-hero a.zy-lang__item:hover { color: var(--zy-white); }
 
 .zy-hero__logo {
   position: absolute; left: 20px; right: 20px; top: 50%;
