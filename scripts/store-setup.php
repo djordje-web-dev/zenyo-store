@@ -110,7 +110,7 @@ update_option(
 );
 WP_CLI::log( 'Pouzece ukljuceno.' );
 
-// Zona dostave "Srbija" sa fiksnom cenom. 390 RSD je privremena vrednost iz dizajna.
+// Zona dostave "Srbija" sa fiksnom cenom. Standardna dostava je 396 RSD (iznos koji firma vec koristi u kasi).
 $exists = false;
 foreach ( WC_Shipping_Zones::get_zones() as $z ) {
 	if ( 'Srbija' === $z['zone_name'] ) {
@@ -129,14 +129,15 @@ if ( ! $exists ) {
 		array(
 			'title'      => 'Standard delivery',
 			'tax_status' => 'none',
-			'cost'       => '390',
+			'cost'       => '396',
 		)
 	);
-	WP_CLI::log( 'Zona dostave napravljena (390 RSD, privremeno).' );
+	WP_CLI::log( 'Zona dostave napravljena (396 RSD).' );
 }
 
 // Drugi nacin dostave iz dizajna. Tekst posle crte je napomena koja se ispisuje ispod naziva.
-// Cene i rokovi su privremeni, iz dizajna.
+// Cena i rok ekspres dostave su privremeni, iz dizajna.
+// Standardna dostava je ranije bila 390 RSD (iz dizajna): ako jos stoji taj iznos, postaje 396. Iznos menjan u adminu se ne dira.
 foreach ( WC_Shipping_Zones::get_zones() as $z ) {
 	if ( 'Srbija' !== $z['zone_name'] ) {
 		continue;
@@ -145,6 +146,14 @@ foreach ( WC_Shipping_Zones::get_zones() as $z ) {
 	$titles = array();
 	foreach ( $zone->get_shipping_methods() as $method ) {
 		$titles[] = $method->get_title();
+		$zenyo_rate_key = 'woocommerce_flat_rate_' . $method->get_instance_id() . '_settings';
+		$zenyo_rate     = get_option( $zenyo_rate_key, array() );
+		if ( 0 === strpos( $method->get_title(), 'Standard delivery' ) && '390' === (string) ( $zenyo_rate['cost'] ?? '' ) ) {
+			$zenyo_rate['cost'] = '396';
+			update_option( $zenyo_rate_key, $zenyo_rate );
+			WC_Cache_Helper::get_transient_version( 'shipping', true ); // da korpe koje su vec otvorene dobiju novu cenu
+			WP_CLI::log( 'Standardna dostava: 390 -> 396 RSD.' );
+		}
 		if ( 'Standard delivery' === $method->get_title() ) {
 			$settings          = get_option( 'woocommerce_flat_rate_' . $method->get_instance_id() . '_settings', array() );
 			$settings['title'] = 'Standard delivery — Delivery across Serbia';

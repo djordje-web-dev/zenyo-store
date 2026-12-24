@@ -75,6 +75,7 @@ function zenyo_product_script_data( $product ) {
 			}
 			$variations[] = array(
 				'id'         => (int) $v['variation_id'],
+				'sku'        => (string) $v['sku'],
 				'attributes' => $attributes,
 				'price'      => (float) $v['display_price'],
 				'priceText'  => zenyo_price_text( $v['display_price'] ),
@@ -93,6 +94,7 @@ function zenyo_product_script_data( $product ) {
 
 	return array(
 		'productId'  => $product->get_id(),
+		'sku'        => (string) $product->get_sku(),
 		'isVariable' => $product->is_type( 'variable' ),
 		'canBuy'     => $product->is_type( 'variable' ) ? true : ( $product->is_purchasable() && $product->is_in_stock() ),
 		'priceText'  => $product->is_type( 'variable' ) ? '' : zenyo_price_text( wc_get_price_to_display( $product ) ),
@@ -114,6 +116,16 @@ function zenyo_product_script_data( $product ) {
 			'next'    => __( 'Next image', 'zenyo' ),
 		),
 	);
+}
+
+/**
+ * Sifra artikla kao tekst za kupca: "Šifra artikla: ZY-GI-IJF-BLUE-180". Bez sifre vraca prazno.
+ * Sifra se upisuje u adminu (polje SKU na proizvodu i na svakoj varijaciji); po njoj kupac moze da naruci telefonom.
+ */
+function zenyo_sku_text( $sku ) {
+	$sku = trim( (string) $sku );
+	/* translators: %s: sifra artikla */
+	return '' === $sku ? '' : sprintf( __( 'Product code: %s', 'zenyo' ), $sku );
 }
 
 /** Naziv sa dodatkom, ako ga ima: "IKIGAI (生き甲斐)". */
@@ -157,6 +169,7 @@ function zenyo_gallery_script_data( $products ) {
 					}
 					$by_value[ $value ] = array(
 						'id'      => (int) $v['variation_id'],
+						'sku'     => (string) $v['sku'],
 						'value'   => $value,
 						'name'    => isset( $names[ $value ] ) ? $names[ $value ] : $value,
 						'price'   => (float) $v['display_price'],
@@ -188,6 +201,7 @@ function zenyo_gallery_script_data( $products ) {
 
 		$out[] = array(
 			'id'         => $product->get_id(),
+			'sku'        => (string) $product->get_sku(),
 			'name'       => zenyo_product_label( $product ),
 			'text'       => trim( wp_strip_all_tags( $product->get_short_description() ) ),
 			'material'   => (string) $product->get_meta( '_zenyo_material' ),
@@ -225,6 +239,8 @@ function zenyo_gallery_script_data( $products ) {
 			'added'   => __( 'Added to cart — %s.', 'zenyo' ),
 			/* translators: %d: kolicina */
 			'qty'     => __( 'qty %d', 'zenyo' ),
+			/* translators: %s: sifra artikla */
+			'sku'     => __( 'Product code: %s', 'zenyo' ),
 			'error'   => __( 'Could not add to cart. Please try again.', 'zenyo' ),
 		),
 	);

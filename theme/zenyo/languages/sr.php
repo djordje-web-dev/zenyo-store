@@ -72,6 +72,8 @@ return array(
 		'Price'                => 'Cena',
 
 		// Stranica proizvoda.
+		'Product code'         => 'Šifra artikla',
+		'Product code: %s'     => 'Šifra artikla: %s',
 		'Add to cart'          => 'Dodaj u korpu',
 		'Adding…'              => 'Dodajem…',
 		'Added to cart — %s.'  => 'Dodato u korpu — %s.',

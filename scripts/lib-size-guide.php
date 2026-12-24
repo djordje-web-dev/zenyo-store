@@ -6,7 +6,7 @@
  * Mere su u cm: A raspon rukava, B sirina gornjeg dela, C duzina gornjeg dela, D duzina pantalona.
  */
 
-/** sifra => [ velicina => [ A, B, C, D ] ]. Cele tabele; na sajtu se prikazuju samo velicine koje se prodaju. */
+/** oznaka proizvoda (lib-products.php) => [ velicina => [ A, B, C, D ] ]. Cele tabele; na sajtu se prikazuju samo velicine koje se prodaju. */
 function zenyo_size_charts() {
 	return array(
 		'ZY-GI-IJF'  => array( // IJF Regular

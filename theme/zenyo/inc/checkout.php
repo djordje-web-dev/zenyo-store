@@ -165,16 +165,20 @@ function zenyo_subtotal_label( $count ) {
 }
 
 /**
- * Jedan red u pregledu porudzbine (naplata i stranica "Hvala"): naziv, opcije, kolicina, ukupno.
+ * Jedan red u pregledu porudzbine (naplata i stranica "Hvala"): naziv, opcije, sifra artikla, kolicina, ukupno.
  * Kad je kolicina veca od 1, ispod iznosa pise i racun: "(1.100 RSD × 2)".
  */
-function zenyo_summary_line( $name, $variant, $qty, $line_total, $unit_price ) {
+function zenyo_summary_line( $name, $variant, $qty, $line_total, $unit_price, $sku = '' ) {
+	$sku = zenyo_sku_text( $sku );
 	?>
 	<li class="zy-summary__line">
 		<span class="zy-summary__product">
 			<span class="zy-summary__name"><?php echo esc_html( $name ); ?></span>
 			<?php if ( $variant ) : ?>
 				<span class="zy-summary__variant"><?php echo esc_html( $variant ); ?></span>
+			<?php endif; ?>
+			<?php if ( $sku ) : ?>
+				<span class="zy-summary__sku"><?php echo esc_html( $sku ); ?></span>
 			<?php endif; ?>
 		</span>
 		<span class="zy-summary__qty"><?php echo (int) $qty; ?></span>
@@ -316,6 +320,15 @@ function zenyo_order_card_details( $order ) {
 	}
 	return $rows;
 }
+
+// Sifra artikla uz svaku stavku u mejlovima o porudzbini, i kupcu (WooCommerce je inace ispisuje samo prodavcu).
+add_filter(
+	'woocommerce_email_order_items_args',
+	function ( $args ) {
+		$args['show_sku'] = true;
+		return $args;
+	}
+);
 
 // Isti podaci u mejlovima o porudzbini (kupcu i prodavcu), ispod tabele sa stavkama.
 add_filter(

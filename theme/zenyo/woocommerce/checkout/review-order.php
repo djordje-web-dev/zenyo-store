@@ -31,7 +31,8 @@ $zenyo_count = $zenyo_cart->get_cart_contents_count();
 				zenyo_cart_item_variant( $cart_item ),
 				$cart_item['quantity'],
 				$cart_item['line_total'] + $cart_item['line_tax'],
-				wc_get_price_to_display( $_product )
+				wc_get_price_to_display( $_product ),
+				$_product->get_sku()
 			);
 		}
 		?>

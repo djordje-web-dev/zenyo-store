@@ -29,6 +29,7 @@ Potreban je pokrenut Docker Desktop.
 | `scripts/payments.php` | placanje karticama: podesava ga iz fajla `.env` (samo placanje je u `theme/zenyo/inc/payment-upc.php`) |
 | `secrets/upc/` | kljucevi za placanje karticama; **ne ide u Git** (vidi „Placanje karticama") |
 | `scripts/catalog.php` | kategorije, atributi i proizvodi sa cenama |
+| `scripts/lib-products.php` | kako skripte prepoznaju proizvod: po stalnoj oznaci (`ZY-...`), ne po sifri artikla. Sifre se zato slobodno menjaju u adminu (roba dobavljaca nosi njegove sifre; `ZY-` sifre ostaju ZENYO artiklima) |
 | `scripts/product-images.php` | prave fotografije proizvoda: glavna slika, galerija i slika po boji. Svaki proizvod obradi jednom i ne dira slike menjane u adminu |
 | `scripts/lib-size-guide.php` | zvanicne adidas mere kimona (tabela velicina) i uputstvo za odrzavanje |
 | `scripts/pages.php` | tekstovi informativnih i pravnih stranica (nacrti; pravne treba da pregleda pravnik) |
@@ -154,7 +155,7 @@ Banka je u uputstvu trazila model predautorizacije (`UPC_DELAY=1`): placanjem se
 ## Privremeno, treba zameniti
 
 - zaliha je 10 komada po varijaciji;
-- dostava je 390 RSD (standardna) i 590 RSD (ekspres), iz dizajna;
+- ekspres dostava je 590 RSD, iz dizajna (standardna je 396 RSD, to je pravi iznos);
 - Cap, Keychain i oprema u kategoriji Gear (torba, daska za ravnotezu, konopac, lopte za hvat, vijaca) imaju privremenu cenu od 1 RSD (`ZENYO_PLACEHOLDER_PRICE` u `scripts/catalog.php`). Stranica Oprema cene ne prikazuje, ali se vide na stranici proizvoda. Prave cene se unose u adminu; oprema nema ni opis;
 - Nakit i Dodaci i dalje imaju slike iz dizajna (oznaceni su kao „uskoro"). IJF, Training, Kids, Belts i Gear imaju prave slike (`seed/images/cat-*.jpg`), isecene u razmeri okvira na Shop Index-u;
 - srpske nazive i tekstove sam preveo ja; treba ih procitati i ispraviti po ukusu;

@@ -3,21 +3,21 @@
  * Kontakt i podaci firme.
  *
  * Menjaju se u adminu: Appearance -> Customize -> "ZENYO - kontakt i firma".
- * Vrednosti ispod su podaci firme dobijeni 14. 11. 2026. Ako se nesto promeni, menja se u adminu, ne ovde.
+ * Vrednosti ispod su podaci firme dobijeni 14. 11. 2026; telefon, skraceno poslovno ime i postanski broj ispravljeni 23. 12. 2026. Ako se nesto promeni, menja se u adminu, ne ovde.
  */
 
 function zenyo_settings_fields() {
 	return array(
-		'call_phone'    => array( 'Telefon u zaglavlju (slusalica)', '+381 62 620 900' ),
-		'company_name'  => array( 'Naziv firme', 'ZEUGMA' ),
+		'call_phone'    => array( 'Telefon u zaglavlju (slusalica)', '+381 65 32 66 900' ),
+		'company_name'  => array( 'Naziv firme', 'MILIVOJ ĆUK PR ZEUGMA' ),
 		'company_pib'   => array( 'PIB', '112796305' ),
 		'company_mb'    => array( 'Maticni broj', '66360822' ),
 		'email'         => array( 'Mejl', 'zenyofightstore@gmail.com' ),
-		'office_phone'  => array( 'Telefon u futeru', '+381 62 620 900' ),
+		'office_phone'  => array( 'Telefon u futeru', '+381 65 32 66 900' ),
 		'instagram_url' => array( 'Instagram link', 'https://www.instagram.com/zenyostore/' ),
 		// Ovih sest polja se u bazi cuva pod imenom sa "_sr" na kraju (ostalo iz vremena kad je sajt imao i engleski).
 		// U kodu se traze bez toga: zenyo_opt( 'address' ).
-		'address_sr'         => array( 'Adresa', 'Karagačka 134A, 11000 Vrčin, Srbija' ),
+		'address_sr'         => array( 'Adresa', 'Karagačka 134A, 11224 Vrčin, Srbija' ),
 		'delivery_line_sr'   => array( 'Proizvod: rok isporuke', 'Isporuka za 1–3 radna dana' ),
 		'returns_summary_sr' => array( 'Proizvod: kratko o povracaju i zameni', '' ),
 		'hero_text_sr'       => array( 'Pocetna: recenica iznad dugmeta Prodavnica', 'adidas Combat Sports oprema za džudo.' ),

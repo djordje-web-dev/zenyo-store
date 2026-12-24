@@ -38,6 +38,7 @@ do_action( 'woocommerce_before_cart' );
 				$zenyo_name    = $zenyo_parent ? $zenyo_parent->get_name() : $_product->get_name();
 				$zenyo_link    = $_product->is_visible() ? $_product->get_permalink( $cart_item ) : '';
 				$zenyo_variant = zenyo_cart_item_variant( $cart_item );
+				$zenyo_sku     = zenyo_sku_text( $_product->get_sku() );
 				$zenyo_image   = $_product->get_image_id() ? wp_get_attachment_image( $_product->get_image_id(), 'woocommerce_thumbnail', false, array( 'alt' => '' ) ) : '';
 				$zenyo_max     = $_product->get_max_purchase_quantity();
 				?>
@@ -52,6 +53,9 @@ do_action( 'woocommerce_before_cart' );
 							<?php endif; ?>
 							<?php if ( $zenyo_variant ) : ?>
 								<span class="zy-cartx__variant"><?php echo esc_html( $zenyo_variant ); ?></span>
+							<?php endif; ?>
+							<?php if ( $zenyo_sku ) : ?>
+								<span class="zy-cartx__sku"><?php echo esc_html( $zenyo_sku ); ?></span>
 							<?php endif; ?>
 							<span class="product-remove">
 								<a class="remove zy-cartx__remove" href="<?php echo esc_url( wc_get_cart_remove_url( $cart_item_key ) ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: naziv proizvoda */ __( 'Remove %s', 'zenyo' ), $zenyo_name ) ); ?>" data-product_id="<?php echo esc_attr( $cart_item['product_id'] ); ?>"><?php esc_html_e( 'Remove', 'zenyo' ); ?></a>

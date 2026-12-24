@@ -125,6 +125,7 @@
 .zy-gal__info { display: flex; flex-direction: column; gap: 8px; }
 .zy-gal__info h2 { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.35; letter-spacing: 0.06em; text-transform: uppercase; }
 .zy-gal__info p { margin: 0; font-size: 14px; line-height: 1.5; color: rgba(10, 10, 10, 0.7); }
+.zy-gal__sku { font-size: 12px; letter-spacing: 0.04em; color: rgba(10, 10, 10, 0.62); }
 .zy-gal__info-rule { width: 32px; height: 1px; margin: 6px 0 2px; background: rgba(10, 10, 10, 0.3); }
 .zy-gal__info dl { margin: 0; display: flex; flex-wrap: wrap; column-gap: 24px; row-gap: 6px; }
 .zy-gal__info dl div { display: flex; align-items: baseline; gap: 8px; }

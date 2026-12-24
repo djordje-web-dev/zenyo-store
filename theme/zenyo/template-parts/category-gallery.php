@@ -141,6 +141,7 @@ get_header( null, array( 'screen' => $zenyo_fits ) );
 
 			<div class="zy-gal__info">
 				<h2 data-zy-info-title></h2>
+				<span class="zy-gal__sku" data-zy-info-sku hidden></span>
 				<p data-zy-info-text></p>
 				<span class="zy-field__label zy-field__label--soft" data-zy-info-material hidden></span>
 				<div class="zy-gal__info-rule" data-zy-info-rule aria-hidden="true" hidden></div>

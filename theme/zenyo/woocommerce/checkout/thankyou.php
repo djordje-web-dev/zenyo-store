@@ -149,7 +149,8 @@ if ( $zenyo_failed ) {
 					zenyo_order_item_variant( $item ),
 					$zenyo_qty,
 					$zenyo_line,
-					$zenyo_qty ? $zenyo_line / $zenyo_qty : $zenyo_line
+					$zenyo_qty ? $zenyo_line / $zenyo_qty : $zenyo_line,
+					$item->get_product() ? $item->get_product()->get_sku() : ''
 				);
 			}
 			?>

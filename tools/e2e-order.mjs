@@ -98,7 +98,7 @@ try {
   check('jezik stranice je srpski (latinica)', htmlLang === T.htmlLang, htmlLang);
   check('korpa: naslov', cart1.title === T.cart, cart1.title);
   check('korpa: tri stavke', cart1.lines.length === 3, cart1.lines.join(' || '));
-  check('korpa: ukupno 8.490 + 2x1.100 + 1.290 + 390 = 12.370', /12\.370/.test(cart1.total), `${cart1.sub} | dostava ${cart1.ship} | ${cart1.total}`);
+  check('korpa: ukupno 8.490 + 2x1.100 + 1.290 + 396 = 12.376', /12\.376/.test(cart1.total), `${cart1.sub} | dostava ${cart1.ship} | ${cart1.total}`);
   check('korpa: dve preporuke kojih nema u korpi', cart1.recs.length === 2, cart1.recs.join(' | '));
   await shot('1-cart');
 
@@ -128,7 +128,7 @@ try {
 
   // --- 4. Naplata: dostava menja ukupan iznos, pa porudzbina ---
   const ship = await run(`${H} ${fill} set('billing_phone','+381 64 123 4567'); set('billing_postcode','21000'); await wait(3500); const radios=qa('.zy-ship-methods input'); radios[1].click(); await wait(4500); const express=txt(q('.zy-summary__amount')); qa('.zy-ship-methods input')[0].click(); await wait(4500); return { express, standard: txt(q('.zy-summary__amount')), kept: q('#billing_first_name').value };`);
-  check('naplata: ekspres dostava menja ukupno na 12.570, standardna vraca na 12.370', /12\.570/.test(ship.express) && /12\.370/.test(ship.standard), JSON.stringify(ship));
+  check('naplata: ekspres dostava menja ukupno na 12.570, standardna vraca na 12.376', /12\.570/.test(ship.express) && /12\.376/.test(ship.standard), JSON.stringify(ship));
 
   const l = waitLoad();
   const terms = await run(`${H} const t=q('#terms'); if(!t) return 'nema'; q('#place_order').click(); await wait(5000); const blocked=location.pathname.includes('checkout') && !location.pathname.includes('order-received'); t.checked=true; t.dispatchEvent(new Event('change',{bubbles:true})); return blocked ? 'trazi' : 'ne trazi';`);

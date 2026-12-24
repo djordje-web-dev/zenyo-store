@@ -3,8 +3,8 @@
  *
  * Klik na sliku bira proizvod u padajucoj listi. Dugme u uglu slike otvara uvecani prikaz. Lista velicina, opis i cena prate izabrani proizvod,
  * a cena se mnozi kolicinom. Podaci stizu sa servera u <script id="zy-gallery-data">:
- *   products: [{ id, name, text, material, details: [[naziv, vrednost]], price, priceText,
- *                sizeLabel, variations: [{ id, value, name, price, inStock }] }]
+ *   products: [{ id, sku, name, text, material, details: [[naziv, vrednost]], price, priceText,
+ *                sizeLabel, variations: [{ id, sku, value, name, price, inStock }] }]
  */
 (function () {
   'use strict';
@@ -27,6 +27,7 @@
   var incBtn = root.querySelector('[data-zy-inc]');
   var priceEl = root.querySelector('[data-zy-price]');
   var titleEl = root.querySelector('[data-zy-info-title]');
+  var skuEl = root.querySelector('[data-zy-info-sku]');
   var textEl = root.querySelector('[data-zy-info-text]');
   var materialEl = root.querySelector('[data-zy-info-material]');
   var detailsEl = root.querySelector('[data-zy-info-details]');
@@ -87,6 +88,13 @@
 
     if (unit === null || unit === undefined) priceEl.textContent = '';
     else priceEl.textContent = money(unit * qty);
+
+    // Sifra artikla prati izabranu velicinu.
+    if (skuEl) {
+      var sku = (variation && variation.sku) || p.sku || '';
+      skuEl.textContent = sku ? t.sku.replace('%s', sku) : '';
+      skuEl.hidden = !sku;
+    }
 
     addBtn.disabled = !canBuy;
     addBtn.textContent = canBuy ? t.add : t.soldOut;

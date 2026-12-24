@@ -5,9 +5,11 @@
  * pa ne gazi izmene iz admina (kutija "ZENYO - srpski prevod" na proizvodu, polja "Srpski" na kategoriji).
  */
 
-/** Upisuje srpsko polje proizvoda ako je prazno. */
+require_once ( getenv( 'ZENYO_SCRIPTS' ) ?: '/scripts' ) . '/lib-products.php';
+
+/** Upisuje srpsko polje proizvoda ako je prazno. $sku je oznaka proizvoda (lib-products.php). */
 function zt_product( $sku, $fields ) {
-	$id = wc_get_product_id_by_sku( $sku );
+	$id = zenyo_product_id( $sku );
 	if ( ! $id ) {
 		WP_CLI::warning( 'Nema proizvoda: ' . $sku );
 		return;
@@ -34,7 +36,7 @@ function zt_term( $name, $taxonomy, $fields ) {
 
 /** Zamenjuje raniji tekst iz ove skripte novim. Tekst menjan u adminu (razlicit od starog) se ne dira. */
 function zt_product_replace( $sku, $key, $old, $new ) {
-	$id = wc_get_product_id_by_sku( $sku );
+	$id = zenyo_product_id( $sku );
 	if ( $id && $old === (string) get_post_meta( $id, $key, true ) ) {
 		update_post_meta( $id, $key, wp_slash( $new ) );
 	}
@@ -66,7 +68,7 @@ foreach ( $zt_gis as $sku => $gi ) {
 		)
 	);
 	// Tabela velicina: zvanicne mere zamenjuju i staru praznu tabelu, ako u adminu nije menjana.
-	$zt_id = wc_get_product_id_by_sku( $sku );
+	$zt_id = zenyo_product_id( $sku );
 	if ( $zt_id && zenyo_size_guide_is_placeholder( get_post_meta( $zt_id, '_zenyo_size_guide_sr', true ) ) ) {
 		update_post_meta( $zt_id, '_zenyo_size_guide_sr', wp_slash( zenyo_size_guide_html( $sku, $gi[3], 'sr' ) ) );
 	}

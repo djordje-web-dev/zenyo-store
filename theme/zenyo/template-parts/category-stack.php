@@ -120,6 +120,22 @@ get_header();
 		</div>
 	<?php endif; ?>
 
+	<?php
+	// "Detalji proizvoda" (opis iz admina; tu stoji i deklaracija), isto kao na stranici proizvoda.
+	$GLOBALS['post'] = get_post( $zenyo_item->get_id() ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride
+	setup_postdata( $GLOBALS['post'] );
+	$zenyo_details = (string) apply_filters( 'the_content', get_the_content() ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals
+	wp_reset_postdata();
+	if ( trim( wp_strip_all_tags( $zenyo_details ) ) ) :
+		?>
+		<section class="zy-acc zy-acc--stack" aria-label="<?php esc_attr_e( 'Product information sections', 'zenyo' ); ?>">
+			<details class="zy-acc__item">
+				<summary><h2><?php esc_html_e( 'Product details', 'zenyo' ); ?></h2></summary>
+				<div class="zy-acc__body"><?php echo wp_kses_post( $zenyo_details ); ?></div>
+			</details>
+		</section>
+	<?php endif; ?>
+
 	<?php // Uvecana slika. ?>
 	<dialog class="zy-dialog zy-dialog--zoom" id="zy-zoom" aria-label="<?php esc_attr_e( 'Enlarged image', 'zenyo' ); ?>">
 		<img data-zy-zoom-img src="" alt="">

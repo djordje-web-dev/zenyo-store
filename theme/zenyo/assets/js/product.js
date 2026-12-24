@@ -5,7 +5,7 @@
  * (jedan takav element) i stranice gde se kupuje vise proizvoda odjednom, npr. Belts (vise njih).
  *
  * Podaci za svaki proizvod stizu sa servera u <script data-zy-product-data> unutar tog elementa:
- *   variations: [{ id, attributes: { pa_colour: 'blue', pa_size: '180' }, price, priceText, inStock, image }]
+ *   variations: [{ id, sku, attributes: { pa_colour: 'blue', pa_size: '180' }, price, priceText, inStock, image }]
  * Varijacija = jedna konkretna kombinacija koja se moze kupiti.
  */
 (function () {
@@ -49,6 +49,7 @@
     var selected = {}; // npr. { pa_colour: 'blue', pa_size: '180' }
 
     var priceEl = root.querySelector('[data-zy-price]');
+    var skuEl = root.querySelector('[data-zy-sku]');
     var statusEl = root.querySelector('[data-zy-status]');
     var addBtn = root.querySelector('[data-zy-add]');
     var mainImg = root.querySelector('[data-zy-main]');
@@ -157,8 +158,15 @@
         if (valueEl) valueEl.textContent = chosen ? chosen.getAttribute('data-name') : '';
       });
 
-      if (!priceEl || !data.isVariable) return;
+      if (!data.isVariable) return;
       var exact = exactVariation();
+      // Sifra artikla: sifra izabrane kombinacije, a dok izbor nije potpun sifra proizvoda.
+      if (skuEl) {
+        var sku = (exact && exact.sku) || data.sku || '';
+        skuEl.textContent = sku;
+        skuEl.parentNode.hidden = !sku;
+      }
+      if (!priceEl) return;
       if (exact) {
         priceEl.textContent = exact.priceText;
         return;

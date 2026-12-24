@@ -12,6 +12,7 @@
  */
 
 require_once ( getenv( 'ZENYO_SCRIPTS' ) ?: '/scripts' ) . '/lib-image.php';
+require_once ( getenv( 'ZENYO_SCRIPTS' ) ?: '/scripts' ) . '/lib-products.php';
 
 const ZENYO_PHOTOS_VERSION = '2026-12';
 
@@ -24,7 +25,7 @@ function zenyo_photo_series( $prefix, $count ) {
 	return $out;
 }
 
-// sifra => [ 'images' => prva je glavna, ostale su galerija,
+// oznaka proizvoda (lib-products.php) => [ 'images' => prva je glavna, ostale su galerija,
 //            'focus'  => koji deo glavne slike ostaje u kadru kad se slika opseca,
 //            'colours'=> boja => slika koja se prikaze kad kupac izabere tu boju,
 //            'was_order' => raniji redosled slika iz ove skripte: sajt koji jos ima bas taj redosled dobija novi,
@@ -84,7 +85,7 @@ function zenyo_image_imported( $file ) {
 }
 
 foreach ( $zenyo_photos as $sku => $set ) {
-	$product = wc_get_product( wc_get_product_id_by_sku( $sku ) );
+	$product = wc_get_product( zenyo_product_id( $sku ) );
 	if ( ! $product ) {
 		WP_CLI::warning( 'Nema proizvoda: ' . $sku );
 		continue;

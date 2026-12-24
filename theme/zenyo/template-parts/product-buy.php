@@ -20,6 +20,7 @@ $zenyo_row     = isset( $args['colour_style'] ) && 'row' === $args['colour_style
 $zenyo_show_d  = ! empty( $args['show_delivery'] );
 
 $zenyo_id       = $zenyo_product->get_id();
+$zenyo_sku      = (string) $zenyo_product->get_sku();
 $zenyo_choices  = zenyo_product_choices( $zenyo_product );
 $zenyo_spec     = (string) $zenyo_product->get_meta( '_zenyo_key_spec' );
 // Slika IJF markice pored oznake: zelena (kimona) ili crvena (pojasevi). Bira se u adminu, kutija "ZENYO".
@@ -41,6 +42,8 @@ $zenyo_arrow = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stro
 	<div class="zy-buy__head">
 		<<?php echo $zenyo_heading; // phpcs:ignore ?> class="zy-buy__title" id="zy-buy-title-<?php echo (int) $zenyo_id; ?>"><?php echo esc_html( $zenyo_product->get_name() ); ?></<?php echo $zenyo_heading; // phpcs:ignore ?>>
 		<div class="zy-buy__dash" aria-hidden="true"></div>
+		<?php // Sifra artikla: dok kupac ne izabere sve opcije vidi se sifra proizvoda, posle sifra bas te kombinacije (product.js). ?>
+		<p class="zy-buy__sku"<?php echo '' === $zenyo_sku ? ' hidden' : ''; ?>><?php esc_html_e( 'Product code', 'zenyo' ); ?>: <span data-zy-sku><?php echo esc_html( $zenyo_sku ); ?></span></p>
 	</div>
 
 	<?php if ( $zenyo_spec ) : ?>

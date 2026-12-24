@@ -1,13 +1,15 @@
 <?php
 /**
  * Unos ZENYO kataloga: kategorije, atributi i proizvodi sa cenama iz dizajna.
- * Pokrece se kroz setup.sh (wp eval-file). Proizvod koji vec postoji (po sifri, SKU) se preskace,
- * pa ponovno pokretanje nista ne duplira i ne gazi izmene iz admina.
+ * Pokrece se kroz setup.sh (wp eval-file). Proizvod koji vec postoji se preskace, pa ponovno pokretanje nista
+ * ne duplira i ne gazi izmene iz admina. Proizvod se prepoznaje po stalnoj oznaci (lib-products.php), a ne po
+ * sifri artikla: 'sku' ispod je i oznaka i pocetna sifra, a sifra se posle slobodno menja u adminu.
  *
  * Privremeno: zaliha je 10 komada po varijaciji, nazivi i opisi su ovde na engleskom kao u dizajnu (srpski, koji se vidi na sajtu, upisuje translations.php).
  */
 
 require_once ( getenv( 'ZENYO_SCRIPTS' ) ?: '/scripts' ) . '/lib-image.php';
+require_once ( getenv( 'ZENYO_SCRIPTS' ) ?: '/scripts' ) . '/lib-products.php';
 
 const ZENYO_SEED_STOCK = 10;
 // Privremena cena (RSD) za proizvode kojima prava cena jos nije poznata, da bi se videli u prodavnici.
@@ -64,7 +66,7 @@ function zenyo_attr_term( $taxonomy, $name ) {
 }
 
 function zenyo_exists( $sku ) {
-	if ( wc_get_product_id_by_sku( $sku ) ) {
+	if ( zenyo_product_id( $sku ) ) {
 		WP_CLI::log( '  preskacem (postoji): ' . $sku );
 		return true;
 	}
@@ -85,6 +87,7 @@ function zenyo_variable( $d ) {
 	$product = new WC_Product_Variable();
 	$product->set_name( $d['name'] );
 	$product->set_sku( $d['sku'] );
+	$product->update_meta_data( '_zenyo_key', $d['sku'] );
 	$product->set_status( 'publish' );
 	$product->set_category_ids( $d['cats'] );
 	$product->set_short_description( $d['short'] ?? '' );
@@ -148,6 +151,7 @@ function zenyo_simple( $d ) {
 	$product = new WC_Product_Simple();
 	$product->set_name( $d['name'] );
 	$product->set_sku( $d['sku'] );
+	$product->update_meta_data( '_zenyo_key', $d['sku'] );
 	$product->set_category_ids( $d['cats'] );
 	$product->set_short_description( $d['short'] ?? '' );
 	$product->set_image_id( zenyo_image( $d['image'] ?? '' ) );
@@ -437,8 +441,9 @@ foreach ( $equipment as $e ) {
 // Ovde dobijaju privremenu cenu i objavljuju se, a oprema ulazi u Gear. Proizvod koji vec ima cenu se ne dira.
 $zenyo_no_price = array( 'ZY-ACC-02' => 0, 'ZY-ACC-03' => 0 ) + array_fill_keys( array_column( $equipment, 0 ), $cat_gear );
 foreach ( $zenyo_no_price as $sku => $cat ) {
-	$product = wc_get_product( wc_get_product_id_by_sku( $sku ) );
-	if ( ! $product || '' !== (string) $product->get_regular_price() ) {
+	$product = wc_get_product( zenyo_product_id( $sku ) );
+	// Samo prost proizvod: proizvod sa varijacijama nema svoju cenu, cene su mu na varijacijama.
+	if ( ! $product || ! $product->is_type( 'simple' ) || '' !== (string) $product->get_regular_price() ) {
 		continue;
 	}
 	$product->set_regular_price( (string) ZENYO_PLACEHOLDER_PRICE );
@@ -453,7 +458,7 @@ foreach ( $zenyo_no_price as $sku => $cat ) {
 
 // Nazivi opreme iz dizajna zamenjuju ranije privremene nazive, ako u adminu nisu menjani.
 foreach ( array( 'ZY-EQ-BAG' => array( 'Sports Bag', 'Training Bag' ), 'ZY-EQ-JUMP' => array( 'Jump Rope', 'Speed Rope' ) ) as $sku => $names ) {
-	$id = wc_get_product_id_by_sku( $sku );
+	$id = zenyo_product_id( $sku );
 	if ( $id && $names[0] === get_post_field( 'post_title', $id, 'raw' ) ) {
 		wp_update_post( array( 'ID' => $id, 'post_title' => $names[1] ) );
 		WP_CLI::log( '  ~ ' . $names[0] . ' -> ' . $names[1] );

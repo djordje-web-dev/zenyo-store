@@ -125,10 +125,11 @@ foreach ( array( 'Jewellery', 'Accessories' ) as $name ) {
 	}
 }
 
-// Redosled proizvoda kao u dizajnu (po sifri). Menja se i u adminu prevlacenjem (Products -> Sorting).
+// Redosled proizvoda kao u dizajnu (po oznaci proizvoda, lib-products.php). Menja se i u adminu prevlacenjem (Products -> Sorting).
+require_once ( getenv( 'ZENYO_SCRIPTS' ) ?: '/scripts' ) . '/lib-products.php';
 $zenyo_order = array( 'ZY-GI-IJF', 'ZY-GI-TRN', 'ZY-GI-KIDS', 'ZY-BELT-COL', 'ZY-BELT-IJF', 'ZY-ART-01', 'ZY-ART-02', 'ZY-ART-03', 'ZY-ART-04', 'ZY-ART-05', 'ZY-ART-06', 'ZY-ART-SET', 'ZY-JW-01', 'ZY-JW-02', 'ZY-JW-03', 'ZY-JW-04', 'ZY-ACC-01', 'ZY-ACC-02', 'ZY-ACC-03', 'ZY-EQ-BAG', 'ZY-EQ-GRIP', 'ZY-EQ-ROPE', 'ZY-EQ-JUMP', 'ZY-EQ-BOARD' );
 foreach ( $zenyo_order as $i => $sku ) {
-	$id = wc_get_product_id_by_sku( $sku );
+	$id = zenyo_product_id( $sku );
 	if ( $id && 0 === (int) get_post_field( 'menu_order', $id ) ) {
 		wp_update_post( array( 'ID' => $id, 'menu_order' => ( $i + 1 ) * 10 ) );
 	}
@@ -136,7 +137,7 @@ foreach ( $zenyo_order as $i => $sku ) {
 
 // Oprema je ranije imala drugi redosled. Proizvod koji jos ima staro mesto iz ove skripte dobija novo.
 foreach ( array( 'ZY-EQ-BOARD' => array( 210, 240 ), 'ZY-EQ-GRIP' => array( 230, 210 ), 'ZY-EQ-JUMP' => array( 240, 230 ) ) as $sku => $move ) {
-	$id = wc_get_product_id_by_sku( $sku );
+	$id = zenyo_product_id( $sku );
 	if ( $id && $move[0] === (int) get_post_field( 'menu_order', $id ) ) {
 		wp_update_post( array( 'ID' => $id, 'menu_order' => $move[1] ) );
 	}
