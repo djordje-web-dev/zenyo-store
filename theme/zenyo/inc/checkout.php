@@ -198,6 +198,7 @@ function zenyo_summary_line( $name, $variant, $qty, $line_total, $unit_price, $s
  * Do dva proizvoda za odeljak "Things you may also be interested in".
  * Prvo se uzimaju proizvodi koje si u adminu vezao za artikle iz korpe (Linked products -> Cross-sells).
  * Ako ih nema dovoljno, dopunjava se proizvodima iz kategorija kojih u korpi nema.
+ * Proizvodi iz kategorija oznacenih kao "uskoro" (jos nisu u prodaji) se ne predlazu.
  */
 function zenyo_cart_recommendations( $limit = 2 ) {
 	$in_cart      = array();
@@ -207,10 +208,11 @@ function zenyo_cart_recommendations( $limit = 2 ) {
 		$cart_cat_ids = array_merge( $cart_cat_ids, wc_get_product_cat_ids( $item['product_id'] ) );
 	}
 
+	$soon   = zenyo_soon_category_ids();
 	$picked = array();
 	foreach ( WC()->cart->get_cross_sells() as $id ) {
 		$product = wc_get_product( $id );
-		if ( $product && $product->is_visible() && ! in_array( (int) $id, $in_cart, true ) ) {
+		if ( $product && $product->is_visible() && ! in_array( (int) $id, $in_cart, true ) && ! array_intersect( $product->get_category_ids(), $soon ) ) {
 			$picked[ $id ] = $product;
 		}
 	}
@@ -228,7 +230,7 @@ function zenyo_cart_recommendations( $limit = 2 ) {
 		$fresh      = array(); // iz kategorija kojih nema u korpi
 		$rest       = array();
 		foreach ( $candidates as $product ) {
-			if ( 'yes' === $product->get_meta( '_zenyo_is_set' ) || '' === $product->get_price() || ! $product->is_in_stock() ) {
+			if ( 'yes' === $product->get_meta( '_zenyo_is_set' ) || '' === $product->get_price() || ! $product->is_in_stock() || array_intersect( $product->get_category_ids(), $soon ) ) {
 				continue;
 			}
 			if ( array_intersect( $product->get_category_ids(), $cart_cat_ids ) ) {
