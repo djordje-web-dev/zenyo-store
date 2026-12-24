@@ -21,6 +21,17 @@ $zenyo_show_d  = ! empty( $args['show_delivery'] );
 
 $zenyo_id       = $zenyo_product->get_id();
 $zenyo_sku      = (string) $zenyo_product->get_sku();
+// Proizvod bez svoje sifre, ali sa sifrom na varijacijama: red za sifru postoji od pocetka (prazan, nevidljiv),
+// da se stranica ne produzi kad kupac izabere opcije. Kad se visina stranice promeni, pozadina se preracuna i "skoci".
+$zenyo_sku_keep = false;
+if ( '' === $zenyo_sku && $zenyo_product->is_type( 'variable' ) ) {
+	foreach ( $zenyo_product->get_children() as $zenyo_child_id ) {
+		if ( '' !== (string) get_post_meta( $zenyo_child_id, '_sku', true ) ) {
+			$zenyo_sku_keep = true;
+			break;
+		}
+	}
+}
 $zenyo_choices  = zenyo_product_choices( $zenyo_product );
 $zenyo_spec     = (string) $zenyo_product->get_meta( '_zenyo_key_spec' );
 // Slika IJF markice pored oznake: zelena (kimona) ili crvena (pojasevi). Bira se u adminu, kutija "ZENYO".
@@ -43,7 +54,7 @@ $zenyo_arrow = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stro
 		<<?php echo $zenyo_heading; // phpcs:ignore ?> class="zy-buy__title" id="zy-buy-title-<?php echo (int) $zenyo_id; ?>"><?php echo esc_html( $zenyo_product->get_name() ); ?></<?php echo $zenyo_heading; // phpcs:ignore ?>>
 		<div class="zy-buy__dash" aria-hidden="true"></div>
 		<?php // Sifra artikla: dok kupac ne izabere sve opcije vidi se sifra proizvoda, posle sifra bas te kombinacije (product.js). ?>
-		<p class="zy-buy__sku"<?php echo '' === $zenyo_sku ? ' hidden' : ''; ?>><?php esc_html_e( 'Product code', 'zenyo' ); ?>: <span data-zy-sku><?php echo esc_html( $zenyo_sku ); ?></span></p>
+		<p class="zy-buy__sku"<?php echo $zenyo_sku_keep ? ' data-zy-sku-keep style="visibility: hidden;"' : ( '' === $zenyo_sku ? ' hidden' : '' ); ?>><?php esc_html_e( 'Product code', 'zenyo' ); ?>: <span data-zy-sku><?php echo esc_html( $zenyo_sku ); ?></span></p>
 	</div>
 
 	<?php if ( $zenyo_spec ) : ?>

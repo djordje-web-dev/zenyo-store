@@ -164,7 +164,9 @@
       if (skuEl) {
         var sku = (exact && exact.sku) || data.sku || '';
         skuEl.textContent = sku;
-        skuEl.parentNode.hidden = !sku;
+        // Red koji cuva mesto (data-zy-sku-keep) se samo sakriva od oka, da se visina stranice ne menja.
+        if (skuEl.parentNode.hasAttribute('data-zy-sku-keep')) skuEl.parentNode.style.visibility = sku ? '' : 'hidden';
+        else skuEl.parentNode.hidden = !sku;
       }
       if (!priceEl) return;
       if (exact) {
