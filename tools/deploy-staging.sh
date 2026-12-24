@@ -61,6 +61,7 @@ echo "== 2/3 WordPress i podesavanje"
   echo "HTTP_USER=$(q "$(val STAGING_HTTP_USER)"); HTTP_PASSWORD=$(q "$(val STAGING_HTTP_PASSWORD)")"
   echo "UPC_MERCHANT_ID=$(q "$(val UPC_MERCHANT_ID)"); UPC_TERMINAL_ID=$(q "$(val UPC_TERMINAL_ID)"); UPC_GATEWAY_URL=$(q "$(val UPC_GATEWAY_URL)")"
   echo "UPC_SERVER_CERT=$(q "$(val UPC_SERVER_CERT)"); UPC_DELAY=$(q "$(val UPC_DELAY)")"
+  echo "SMTP_HOST=$(q "$(val SMTP_HOST)"); SMTP_PORT=$(q "$(val SMTP_PORT)"); SMTP_USER=$(q "$(val SMTP_USER)"); SMTP_PASSWORD=$(q "$(val SMTP_PASSWORD)")"
   cat <<'REMOTE'
 set -e
 export WP_ADMIN_USER WP_ADMIN_PASSWORD WP_ADMIN_EMAIL ZENYO_URL
@@ -86,6 +87,15 @@ wp config set WP_ENVIRONMENT_TYPE staging
 wp config set DISALLOW_FILE_EDIT true --raw
 wp config set WP_DEBUG false --raw
 wp config set ZENYO_STAGING_MAIL_TO "$MAIL_TO"
+# Slanje mejlova preko sanduceta na nasem domenu (theme/zenyo/inc/mail.php). Bez podataka u .env ostaje staro slanje.
+if [ -n "$SMTP_USER" ] && [ -n "$SMTP_PASSWORD" ]; then
+  wp config set ZENYO_SMTP_HOST "${SMTP_HOST:-smtp.hostinger.com}"
+  wp config set ZENYO_SMTP_PORT "${SMTP_PORT:-465}" --raw
+  wp config set ZENYO_SMTP_USER "$SMTP_USER"
+  wp config set ZENYO_SMTP_PASSWORD "$SMTP_PASSWORD" >/dev/null && echo "  mejlovi idu preko $SMTP_USER"
+else
+  echo "  (u .env nema SMTP_USER / SMTP_PASSWORD; mejlove salje sam server i lako zavrse u nezeljenoj posti)"
+fi
 chmod 600 "$W/wp-config.php"
 
 # Tema, skripte i slike: stare zamenjujemo novim.

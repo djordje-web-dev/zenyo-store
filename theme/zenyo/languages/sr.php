@@ -10,6 +10,7 @@
  *   plurals - tekstovi sa brojem; tri oblika: 1 artikal, 2 artikla, 5 artikala
  *   dynamic - tekstovi upisani u podesavanjima prodavnice (dostava, placanje, nazivi osobina).
  *             Ako u adminu promenis taj tekst, ovde treba promeniti levu stranu da bude ista.
+ *   woocommerce - zavrsna recenica WooCommerce mejlova, koja bi inace ostala na engleskom
  */
 
 return array(
@@ -212,14 +213,20 @@ return array(
 
 		// Dostava (WooCommerce -> Settings -> Shipping).
 		'Standard delivery — Delivery across Serbia' => 'Standardna dostava — Dostava na teritoriji Srbije',
-		'Express delivery — 1–2 business days'       => 'Ekspres dostava — 1–2 radna dana',
 		'Standard delivery'                          => 'Standardna dostava',
-		'Express delivery'                           => 'Ekspres dostava',
 
 		// Placanje (WooCommerce -> Settings -> Payments).
 		'Cash on delivery'                            => 'Plaćanje pouzećem',
 		'Pay with cash when your order is delivered.' => 'Plaćate gotovinom kuriru kada vam porudžbina stigne.',
 		'Card payment'                                => 'Plaćanje karticom',
 		'Visa, Mastercard, DinaCard. You enter your card details on the secure page of Raiffeisen Bank.' => 'Visa, Mastercard, DinaCard. Podatke o kartici unosite na sigurnoj stranici Raiffeisen banke.',
+	),
+
+	'woocommerce' => array(
+		// Poslednja recenica u mejlu kupcu; {store_email} sajt zameni mejlom prodavnice.
+		'Thanks again! If you need any help with your order, please contact us at {store_email}.' => 'Hvala još jednom! Ako vam treba pomoć oko porudžbine, pišite nam na {store_email}.',
+		'If you need any help with your order, please contact us at {store_email}.' => 'Ako vam treba pomoć oko porudžbine, pišite nam na {store_email}.',
+		'Congratulations on the sale!' => 'Čestitamo na prodaji!',
+		'We hope to see you again soon.' => 'Nadamo se da ćemo vas uskoro ponovo videti.',
 	),
 );

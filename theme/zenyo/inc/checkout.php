@@ -321,11 +321,41 @@ function zenyo_order_card_details( $order ) {
 	return $rows;
 }
 
+// Tabela porudzbine u mejlovima ima linije oko svakog polja (kao tabela u Excel-u), a adresa je u okviru.
+// Boje, slova i raspored ostaju WooCommerce-ovi.
+add_filter(
+	'woocommerce_email_styles',
+	function ( $css ) {
+		$line = '1px solid #cfcfcf';
+		return $css . "
+			table.email-order-details { border-collapse: collapse !important; border: {$line} !important; }
+			table.email-order-details th.td,
+			table.email-order-details td.td { border: {$line} !important; padding: 10px 12px !important; }
+			table.email-order-details thead th.td { background-color: #f6f6f6; }
+			address.address { border: {$line} !important; padding: 12px !important; }
+		";
+	},
+	20
+);
+
+// Mejl prodavcu: bez WooCommerce-ove reklame za mobilnu aplikaciju ("Obradite svoje porudzbine dok ste u pokretu").
+add_action(
+	'woocommerce_email',
+	function ( $mailer ) {
+		$emails = $mailer->get_emails();
+		if ( isset( $emails['WC_Email_New_Order'] ) ) {
+			remove_action( 'woocommerce_email_footer', array( $emails['WC_Email_New_Order'], 'mobile_messaging' ), 9 );
+		}
+	}
+);
+
 // Sifra artikla uz svaku stavku u mejlovima o porudzbini, i kupcu (WooCommerce je inace ispisuje samo prodavcu).
+// Bez slicice proizvoda: kad program za postu ne ucita sliku, na njenom mestu ostane tekst koji stisne naziv proizvoda.
 add_filter(
 	'woocommerce_email_order_items_args',
 	function ( $args ) {
-		$args['show_sku'] = true;
+		$args['show_sku']   = true;
+		$args['show_image'] = false;
 		return $args;
 	}
 );

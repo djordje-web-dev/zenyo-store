@@ -18,6 +18,8 @@ $options = array(
 	'woocommerce_price_num_decimals'                       => 0,
 	'woocommerce_weight_unit'                              => 'kg',
 	'woocommerce_dimension_unit'                           => 'cm',
+	// Datum u mejlovima i adminu: 24.12.2026.
+	'date_format'                                          => 'd.m.Y.',
 
 	// Prodaja i dostava samo u Srbiji (za pocetak).
 	'woocommerce_allowed_countries'                        => 'specific',
@@ -135,8 +137,7 @@ if ( ! $exists ) {
 	WP_CLI::log( 'Zona dostave napravljena (396 RSD).' );
 }
 
-// Drugi nacin dostave iz dizajna. Tekst posle crte je napomena koja se ispisuje ispod naziva.
-// Cena i rok ekspres dostave su privremeni, iz dizajna.
+// Naziv standardne dostave. Tekst posle crte je napomena koja se ispisuje ispod naziva.
 // Standardna dostava je ranije bila 390 RSD (iz dizajna): ako jos stoji taj iznos, postaje 396. Iznos menjan u adminu se ne dira.
 foreach ( WC_Shipping_Zones::get_zones() as $z ) {
 	if ( 'Srbija' !== $z['zone_name'] ) {
@@ -160,17 +161,13 @@ foreach ( WC_Shipping_Zones::get_zones() as $z ) {
 			update_option( 'woocommerce_flat_rate_' . $method->get_instance_id() . '_settings', $settings );
 		}
 	}
-	if ( ! preg_grep( '/^Express delivery/', $titles ) ) {
-		$instance_id = $zone->add_shipping_method( 'flat_rate' );
-		update_option(
-			'woocommerce_flat_rate_' . $instance_id . '_settings',
-			array(
-				'title'      => 'Express delivery — 1–2 business days',
-				'tax_status' => 'none',
-				'cost'       => '590',
-			)
-		);
-		WP_CLI::log( 'Dodata ekspres dostava (590 RSD, privremeno).' );
+	// Ekspres dostava (590 RSD, iz dizajna) se ne nudi: uklanja se ako je ostala od ranijeg podesavanja.
+	foreach ( $zone->get_shipping_methods() as $method ) {
+		if ( 0 === strpos( $method->get_title(), 'Express delivery' ) ) {
+			$zone->delete_shipping_method( $method->get_instance_id() );
+			WC_Cache_Helper::get_transient_version( 'shipping', true );
+			WP_CLI::log( 'Ekspres dostava uklonjena.' );
+		}
 	}
 }
 

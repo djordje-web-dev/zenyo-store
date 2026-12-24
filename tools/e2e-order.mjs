@@ -113,7 +113,7 @@ try {
   const co1 = await run(`${H} return { title: txt(q('.zy-flow__head h1')), steps: qa('.zy-step__title').map(txt), fields: qa('.zy-step__fields .form-row').filter(r=>getComputedStyle(r).display!=='none').map(r=>txt(q('label',r))), ship: qa('.zy-ship-methods .zy-option').map(txt), pay: qa('#payment .zy-option').map(txt), summary: txt(q('.zy-summary__title')), total: txt(q('.zy-summary__amount')) };`);
   check('naplata: cetiri odeljka', co1.steps.length === 4, co1.steps.join(' | '));
   check('naplata: polja iz dizajna', co1.fields.length === 8, co1.fields.join(' | '));
-  check('naplata: dva nacina dostave', co1.ship.length === 2, co1.ship.join(' | '));
+  check('naplata: jedan nacin dostave (standardna)', co1.ship.length === 1, co1.ship.join(' | '));
   check('naplata: pouzece ponudjeno', co1.pay.some((p) => T.cod.test(p)), co1.pay.join(' | '));
   check('naplata: pregled i ukupno', T.items.test(co1.summary) && /12\.370/.test(co1.total), `${co1.summary} | ${co1.total}`);
   await shot('2-checkout');
@@ -126,9 +126,9 @@ try {
   const err2 = await run(`${H} ${fill} set('billing_first_name','Test'); set('billing_last_name','Kupac'); set('billing_email','kupac@example.com'); set('billing_phone','12345'); set('billing_address_1','Probna ulica 1'); set('billing_city','Novi Sad'); set('billing_postcode','21'); set('order_comments','Probna porudzbina - interfon 5'); await wait(600); q('#place_order').click(); await wait(5000); return qa('.zy-field-error').map(e=>e.closest('.form-row').id.replace('_field','')+': '+txt(e));`);
   check('naplata: los telefon i postanski broj se odbijaju', err2.length === 2 && err2.some((e) => /phone/i.test(e)) && err2.some((e) => /postcode/i.test(e)), err2.join(' | '));
 
-  // --- 4. Naplata: dostava menja ukupan iznos, pa porudzbina ---
-  const ship = await run(`${H} ${fill} set('billing_phone','+381 64 123 4567'); set('billing_postcode','21000'); await wait(3500); const radios=qa('.zy-ship-methods input'); radios[1].click(); await wait(4500); const express=txt(q('.zy-summary__amount')); qa('.zy-ship-methods input')[0].click(); await wait(4500); return { express, standard: txt(q('.zy-summary__amount')), kept: q('#billing_first_name').value };`);
-  check('naplata: ekspres dostava menja ukupno na 12.570, standardna vraca na 12.376', /12\.570/.test(ship.express) && /12\.376/.test(ship.standard), JSON.stringify(ship));
+  // --- 4. Naplata: ispravljeni podaci, ukupno sa dostavom, pa porudzbina ---
+  const ship = await run(`${H} ${fill} set('billing_phone','+381 64 123 4567'); set('billing_postcode','21000'); await wait(4500); return { standard: txt(q('.zy-summary__amount')), kept: q('#billing_first_name').value };`);
+  check('naplata: ukupno sa standardnom dostavom je 12.376', /12\.376/.test(ship.standard), JSON.stringify(ship));
 
   const l = waitLoad();
   const terms = await run(`${H} const t=q('#terms'); if(!t) return 'nema'; q('#place_order').click(); await wait(5000); const blocked=location.pathname.includes('checkout') && !location.pathname.includes('order-received'); t.checked=true; t.dispatchEvent(new Event('change',{bubbles:true})); return blocked ? 'trazi' : 'ne trazi';`);

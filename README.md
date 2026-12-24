@@ -56,6 +56,7 @@ Adresa: **https://test.zenyostore.com** (Hostinger, folder `public_html/test` un
 - **Admin:** https://test.zenyostore.com/wp-admin, `STAGING_WP_ADMIN_USER` i `STAGING_WP_ADMIN_PASSWORD` iz `.env`.
 - **Osvezavanje posle izmena u kodu:** `sh tools/deploy-staging.sh` (u Git Bash-u, treba PuTTY). Prebaci temu i skripte i ponovo pusti podesavanje. Ne brise porudzbine ni izmene iz admina.
 - **Kartice** su u probnom rezimu (probni podaci banke), nista se stvarno ne naplacuje.
+- **Slanje mejlova:** da ne zavrsavaju u nezeljenoj posti, sajt salje preko sanduceta na nasem domenu (`theme/zenyo/inc/mail.php`). U Hostingeru (Emails) se napravi sanduce na zenyostore.com i ukljuce SPF i DKIM zapisi koje ponudi, pa se u `.env` upisu `SMTP_USER` i `SMTP_PASSWORD` i ponovo pusti `deploy-staging.sh`. Neuspela slanja: WooCommerce -> Status -> Logs, `zenyo-mail`.
 - **Mejlovi:** svi, i oni za kupca, idu na zenyofightstore@gmail.com, sa oznakom „[TEST za: ...]" u naslovu (`staging/mu-plugins/zenyo-staging.php`).
 - **Google ga ne vidi** (iskljuceno indeksiranje i zakljucan lozinkom). Otvorena je samo adresa na koju banka javlja rezultat placanja.
 - Glavni sajt zenyostore.com (stranica „uskoro") i ostali sajtovi na nalogu se ne diraju.
@@ -155,7 +156,6 @@ Banka je u uputstvu trazila model predautorizacije (`UPC_DELAY=1`): placanjem se
 ## Privremeno, treba zameniti
 
 - zaliha je 10 komada po varijaciji;
-- ekspres dostava je 590 RSD, iz dizajna (standardna je 396 RSD, to je pravi iznos);
 - Cap, Keychain i oprema u kategoriji Gear (torba, daska za ravnotezu, konopac, lopte za hvat, vijaca) imaju privremenu cenu od 1 RSD (`ZENYO_PLACEHOLDER_PRICE` u `scripts/catalog.php`). Stranica Oprema cene ne prikazuje, ali se vide na stranici proizvoda. Prave cene se unose u adminu; oprema nema ni opis;
 - Nakit i Dodaci i dalje imaju slike iz dizajna (oznaceni su kao „uskoro"). IJF, Training, Kids, Belts i Gear imaju prave slike (`seed/images/cat-*.jpg`), isecene u razmeri okvira na Shop Index-u;
 - srpske nazive i tekstove sam preveo ja; treba ih procitati i ispraviti po ukusu;

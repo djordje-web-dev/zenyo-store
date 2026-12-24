@@ -35,3 +35,4 @@ require ZENYO_DIR . '/inc/checkout.php';
 require ZENYO_DIR . '/inc/payment-upc.php';
 require ZENYO_DIR . '/inc/seo.php';
 require ZENYO_DIR . '/inc/cookies.php';
+require ZENYO_DIR . '/inc/mail.php';

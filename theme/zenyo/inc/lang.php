@@ -475,6 +475,13 @@ add_action(
 					}
 					// WooCommerce zapamti naslov mejla od prethodnog slanja; citamo ga ponovo na srpskom.
 					$wc_email->init_settings();
+					// Zavrsna recenica mejla ostaje na engleskom (WooCommerce je odredi pre nego sto ukljucimo srpski):
+					// prevod je u languages/sr.php, odeljak "woocommerce". Tekst promenjen u adminu se ne dira.
+					$extra = (string) $wc_email->get_option( 'additional_content' );
+					$s     = zenyo_sr_strings();
+					if ( zenyo_is_sr() && isset( $s['woocommerce'][ $extra ] ) ) {
+						$wc_email->settings['additional_content'] = $s['woocommerce'][ $extra ];
+					}
 					return $recipient;
 				},
 				1,
