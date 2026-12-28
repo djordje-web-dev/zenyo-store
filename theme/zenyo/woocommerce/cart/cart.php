@@ -118,7 +118,6 @@ do_action( 'woocommerce_before_cart' );
 			<?php
 			foreach ( $zenyo_recs as $zenyo_rec ) :
 				$zenyo_direct = $zenyo_rec->is_type( 'simple' ) && $zenyo_rec->is_purchasable() && $zenyo_rec->is_in_stock();
-				$zenyo_desc   = trim( wp_strip_all_tags( $zenyo_rec->get_short_description() ) );
 				?>
 				<div class="zy-rec">
 					<a class="zy-rec__media" href="<?php echo esc_url( $zenyo_rec->get_permalink() ); ?>" tabindex="-1" aria-hidden="true">
@@ -126,9 +125,6 @@ do_action( 'woocommerce_before_cart' );
 					</a>
 					<div class="zy-rec__body">
 						<h3><a href="<?php echo esc_url( $zenyo_rec->get_permalink() ); ?>"><?php echo esc_html( $zenyo_rec->get_name() ); ?></a></h3>
-						<?php if ( $zenyo_desc ) : ?>
-							<p class="zy-rec__desc"><?php echo esc_html( $zenyo_desc ); ?></p>
-						<?php endif; ?>
 						<p class="zy-rec__price"><?php echo wp_kses_post( zenyo_price_label( $zenyo_rec ) ); ?></p>
 						<?php if ( $zenyo_direct ) : ?>
 							<button type="button" class="zy-rec__btn" data-zy-rec-add="<?php echo (int) $zenyo_rec->get_id(); ?>" data-zy-url="<?php echo esc_url( WC_AJAX::get_endpoint( 'add_to_cart' ) ); ?>"><?php esc_html_e( 'Add to cart', 'zenyo' ); ?></button>

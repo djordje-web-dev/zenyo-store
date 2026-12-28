@@ -10,6 +10,14 @@
 require_once ( getenv( 'ZENYO_SCRIPTS' ) ?: '/scripts' ) . '/lib-blocks.php';
 
 $zs_updated = zp_p( 'Poslednja izmena: 14. novembar 2026.', 'zy-note' );
+// Politika privatnosti i Politika kolacica dopunjene su 28. 12. 2026. zbog Meta Pixela. Pixel dodaje dodatak "zenyo-pixel"
+// na pravom sajtu (nije u ovom repou); tekst opisuje kako taj dodatak radi.
+// Na vec napravljenim stranicama stari delovi se menjaju novim: parovi [ staro, novo ] su u $zs_pixel_swaps, a zamena je u "upis" dole.
+$zs_updated_pixel = zp_p( 'Poslednja izmena: 28. decembar 2026.', 'zy-note' );
+$zs_pixel_swaps   = array(
+	'privacy-policy' => array( array( $zs_updated, $zs_updated_pixel ) ),
+	'cookie-policy'  => array( array( $zs_updated, $zs_updated_pixel ) ),
+);
 
 /* ---------- O ZENYO ---------- */
 
@@ -168,32 +176,60 @@ $privacy  = zp_p( 'Ovaj dokument objašnjava koje podatke o ličnosti prikupljam
 $privacy .= zp_h2( 'Ko je odgovoran za vaše podatke' );
 $privacy .= zp_p( 'Rukovalac vašim podacima o ličnosti je [zenyo key="company_name"], [zenyo key="address"]. Za svako pitanje o vašim podacima pišite na [zenyo key="email_link"].' );
 $privacy .= zp_h2( 'Koje podatke prikupljamo' );
+$privacy_tech  = '<strong>Tehnički podaci:</strong> podaci potrebni da sajt radi, na primer sadržaj vaše korpe. Pogledajte dokument <a href="/cookie-policy/">Politika kolačića</a>.';
+$privacy_usage = '<strong>Podaci o korišćenju sajta (samo uz vaš pristanak):</strong> koje stranice i proizvode ste pogledali, da li ste dodali proizvod u korpu, započeli poručivanje ili poručili, zajedno sa IP adresom, podacima o pregledaču i oznakom iz kolačića. Prikuplja ih Meta Pixel; pogledajte odeljak „Oglašavanje i Meta Pixel“ ispod.';
 $privacy .= zp_ul(
 	array(
 		'<strong>Podaci iz porudžbine:</strong> ime i prezime, mejl adresa, broj telefona, adresa za dostavu i napomena koju dodate uz porudžbinu.',
 		'<strong>Podaci o kupovini:</strong> proizvodi koje ste poručili, iznosi, način dostave i način plaćanja.',
-		'<strong>Tehnički podaci:</strong> podaci potrebni da sajt radi, na primer sadržaj vaše korpe. Pogledajte dokument <a href="/cookie-policy/">Politika kolačića</a>.',
+		$privacy_tech,
+		$privacy_usage,
 	)
 );
+$zs_pixel_swaps['privacy-policy'][] = array( zp_li( $privacy_tech ), zp_li( $privacy_tech ) . zp_li( $privacy_usage ) );
 $privacy .= zp_p( 'Ne prikupljamo i ne čuvamo podatke o platnim karticama.' );
 $privacy .= zp_h2( 'Zašto ih koristimo' );
+$privacy_records    = 'Da vodimo evidencije koje traže računovodstveni i poreski propisi. Osnov je zakonska obaveza.';
+$privacy_ads        = 'Da izmerimo uspešnost naših oglasa na Facebooku i Instagramu i da ih prikažemo ljudima koji su posetili sajt (Meta Pixel). Osnov je vaš pristanak, koji možete povući u svakom trenutku.';
+$privacy_no_ads     = zp_p( 'Podatke iz porudžbine (ime, adresu, mejl i broj telefona) ne koristimo za reklamiranje i ne šaljemo vam obaveštenja ako ih niste tražili.' );
+$privacy_accountant = 'Naš knjigovođa i nadležni organi, kada to zakon zahteva.';
+$privacy_meta       = 'Meta Platforms Ireland Limited dobija podatke o korišćenju sajta opisane u odeljku „Oglašavanje i Meta Pixel“, i to samo ako ste dali pristanak.';
+$privacy_abroad     = zp_p( 'Vaše podatke ne prodajemo. Neki od naših pružalaca usluga, kao i Meta, mogu čuvati i obrađivati podatke na serverima van Srbije (na primer u Evropskoj uniji i SAD); u tom slučaju vodimo računa da budu zaštićeni u skladu sa zakonom.' );
 $privacy .= zp_ul(
 	array(
 		'Da obradimo i isporučimo porudžbinu, izdamo račun i kontaktiramo vas u vezi s njom. Osnov je ugovor o prodaji.',
 		'Da rešimo odustanak, zamenu i reklamacije. Osnov su ugovor i naše zakonske obaveze.',
-		'Da vodimo evidencije koje traže računovodstveni i poreski propisi. Osnov je zakonska obaveza.',
+		$privacy_records,
+		$privacy_ads,
 	)
 );
-$privacy .= zp_p( 'Vaše podatke ne koristimo za reklamiranje i ne šaljemo vam obaveštenja ako ih niste tražili.' );
-$privacy .= zp_h2( 'Ko dobija vaše podatke' );
-$privacy .= zp_ul(
+$privacy .= $privacy_no_ads;
+
+// Odeljak o Meta Pixelu. Pixel se ucitava tek posle pristanka i ne dobija ime, mejl, telefon ni adresu kupca;
+// ako se to u dodatku "zenyo-pixel" promeni, mora da se promeni i ovaj tekst.
+$privacy_pixel  = zp_h2( 'Oglašavanje i Meta Pixel' );
+$privacy_pixel .= zp_p( 'Ako u obaveštenju o kolačićima izaberete „Prihvatam“, sajt učitava Meta Pixel, alat kompanije Meta Platforms Ireland Limited (Facebook i Instagram). Pixel postavlja kolačiće u vaš pregledač i šalje Meti podatke o tome šta radite na sajtu: koje stranice i proizvode ste pogledali, da li ste dodali proizvod u korpu, započeli poručivanje ili poručili (sa iznosom porudžbine), kao i vašu IP adresu i podatke o pregledaču.' );
+$privacy_pixel .= zp_p( 'Te podatke koristimo da izmerimo koliko su naši oglasi na Facebooku i Instagramu uspešni i da oglase prikažemo ljudima koji su posetili sajt. Meti ne šaljemo vaše ime, adresu, mejl ni broj telefona iz porudžbine. Meta ove podatke može povezati sa vašim Facebook ili Instagram nalogom i koristiti ih i u svoje svrhe, u skladu sa svojom <a href="https://www.facebook.com/privacy/policy/" rel="noopener">politikom privatnosti</a>.' );
+$privacy_pixel .= zp_p( 'Osnov za ovu obradu je vaš pristanak. Dok ga ne date, Pixel se ne učitava. Pristanak možete povući u svakom trenutku dugmetom „Podešavanja kolačića“ na dnu stranice <a href="/cookie-policy/">Politika kolačića</a>; to ne utiče na kupovinu.' );
+$privacy .= $privacy_pixel;
+
+$privacy_who = zp_h2( 'Ko dobija vaše podatke' );
+$privacy    .= $privacy_who;
+$privacy    .= zp_ul(
 	array(
 		'Kurirska služba koja dostavlja porudžbinu dobija vaše ime, adresu i broj telefona.',
 		'Firme kod kojih je sajt smešten i koje isporučuju njegove mejlove obrađuju podatke tehnički, u naše ime.',
-		'Naš knjigovođa i nadležni organi, kada to zakon zahteva.',
+		$privacy_accountant,
+		$privacy_meta,
 	)
 );
-$privacy .= zp_p( 'Vaše podatke ne prodajemo i ne ustupamo nikom drugom. Neki od naših pružalaca usluga mogu čuvati podatke na serverima van Srbije; u tom slučaju vodimo računa da budu zaštićeni u skladu sa zakonom.' );
+$privacy .= $privacy_abroad;
+
+$zs_pixel_swaps['privacy-policy'][] = array( zp_li( $privacy_records ), zp_li( $privacy_records ) . zp_li( $privacy_ads ) );
+$zs_pixel_swaps['privacy-policy'][] = array( zp_p( 'Vaše podatke ne koristimo za reklamiranje i ne šaljemo vam obaveštenja ako ih niste tražili.' ), $privacy_no_ads );
+$zs_pixel_swaps['privacy-policy'][] = array( $privacy_who, $privacy_pixel . $privacy_who );
+$zs_pixel_swaps['privacy-policy'][] = array( zp_li( $privacy_accountant ), zp_li( $privacy_accountant ) . zp_li( $privacy_meta ) );
+$zs_pixel_swaps['privacy-policy'][] = array( zp_p( 'Vaše podatke ne prodajemo i ne ustupamo nikom drugom. Neki od naših pružalaca usluga mogu čuvati podatke na serverima van Srbije; u tom slučaju vodimo računa da budu zaštićeni u skladu sa zakonom.' ), $privacy_abroad );
 $privacy .= zp_h2( 'Koliko dugo ih čuvamo' );
 $privacy .= zp_p( 'Podatke iz porudžbine čuvamo onoliko koliko je potrebno da se porudžbina izvrši i onoliko koliko zahtevaju računovodstveni i poreski propisi i propisi o zaštiti potrošača. Posle toga se brišu.' );
 $privacy .= zp_h2( 'Vaša prava' );
@@ -201,7 +237,7 @@ $privacy .= zp_p( 'Imate pravo da od nas zatražite pristup svojim podacima, nji
 $privacy .= zp_p( 'Ako smatrate da se vaši podaci obrađuju nezakonito, možete podneti pritužbu Povereniku za informacije od javnog značaja i zaštitu podataka o ličnosti Republike Srbije.' );
 $privacy .= zp_h2( 'Izmene' );
 $privacy .= zp_p( 'Ako promenimo način na koji postupamo sa podacima o ličnosti, ažuriraćemo ovu stranicu.' );
-$privacy .= $zs_updated;
+$privacy .= $zs_updated_pixel;
 
 /* ---------- Politika kolačića ---------- */
 
@@ -215,12 +251,23 @@ $cookies .= zp_ul(
 	)
 );
 $cookies .= zp_h2( 'Kolačići za analitiku i oglašavanje' );
-$cookies .= zp_p( 'Ovaj sajt trenutno ne koristi kolačiće za analitiku ni za oglašavanje. Ako se to promeni, prvo ćemo tražiti vašu saglasnost i ažurirati ovu stranicu.' );
+$cookies_ads  = zp_p( 'Ove kolačiće koristimo samo ako u obaveštenju o kolačićima izaberete „Prihvatam“. Ako izaberete „Odbijam“, ne postavljaju se, a sajt radi isto. Vaš izbor pamtimo u memoriji vašeg pregledača, da vas ne bismo pitali pri svakoj poseti.' );
+$cookies_ads .= zp_ul(
+	array(
+		'<strong>Meta Pixel</strong> (Meta Platforms Ireland Limited; Facebook i Instagram) — kolačići <code>_fbp</code> i <code>_fbc</code>. Služe da izmerimo uspešnost naših oglasa i da oglase prikažemo ljudima koji su posetili sajt. Čuvaju se do 90 dana.',
+	)
+);
+$cookies_ads .= zp_p( 'Svoj izbor možete promeniti u svakom trenutku dugmetom „Podešavanja kolačića“ na dnu ove stranice. Koje podatke Meta dobija piše u dokumentu <a href="/privacy-policy/">Politika privatnosti</a>. Druge kolačiće za analitiku ili oglašavanje sajt ne koristi.' );
+$cookies .= $cookies_ads;
 $cookies .= zp_h2( 'Sadržaj sa drugih servisa' );
-$cookies .= zp_p( 'Ovaj sajt ne učitava fontove, skripte ni drugi sadržaj sa drugih servisa; sve se isporučuje sa našeg servera. Jedini izuzetak je plaćanje karticom: ako izaberete plaćanje karticom, prelazite na stranicu za plaćanje Raiffeisen banke, na kojoj važe pravila banke.' );
+$cookies_other = zp_p( 'Fontovi i ostali sadržaj sajta isporučuju se sa našeg servera. Izuzeci su dva: skripta Meta Pixela, koja se učitava sa servera kompanije Meta samo ako ste dali pristanak, i plaćanje karticom: ako izaberete plaćanje karticom, prelazite na stranicu za plaćanje Raiffeisen banke, na kojoj važe pravila banke.' );
+$cookies .= $cookies_other;
 $cookies .= zp_h2( 'Kako da upravljate kolačićima' );
 $cookies .= zp_p( 'Kolačiće možete obrisati ili blokirati u podešavanjima pregledača. Ako blokirate neophodne kolačiće, korpa i poručivanje neće raditi.' );
-$cookies .= $zs_updated;
+$cookies .= $zs_updated_pixel;
+
+$zs_pixel_swaps['cookie-policy'][] = array( zp_p( 'Ovaj sajt trenutno ne koristi kolačiće za analitiku ni za oglašavanje. Ako se to promeni, prvo ćemo tražiti vašu saglasnost i ažurirati ovu stranicu.' ), $cookies_ads );
+$zs_pixel_swaps['cookie-policy'][] = array( zp_p( 'Ovaj sajt ne učitava fontove, skripte ni drugi sadržaj sa drugih servisa; sve se isporučuje sa našeg servera. Jedini izuzetak je plaćanje karticom: ako izaberete plaćanje karticom, prelazite na stranicu za plaćanje Raiffeisen banke, na kojoj važe pravila banke.' ), $cookies_other );
 
 /* ---------- Podaci o firmi ---------- */
 
@@ -276,6 +323,10 @@ foreach ( $zs_pages as $slug => $page ) {
 		// Uslovi kupovine: ako odeljak o placanju jos ima stari tekst, menjamo samo njega. Ostatak stranice se ne dira.
 		if ( 'terms' === $slug && zp_swap_block( $existing[0]->ID, $terms_pay_old, $terms_pay ) ) {
 			WP_CLI::log( '  dopunjeno (placanje karticom): ' . $page[0] );
+			continue;
+		}
+		// Politika privatnosti i Politika kolacica: dopuna za Meta Pixel, samo tamo gde stari tekst stoji netaknut.
+		if ( isset( $zs_pixel_swaps[ $slug ] ) && zp_apply_pixel_swaps( $existing[0]->ID, $zs_pixel_swaps[ $slug ], $page[0] ) ) {
 			continue;
 		}
 		WP_CLI::log( '  preskacem (postoji): ' . $page[0] );

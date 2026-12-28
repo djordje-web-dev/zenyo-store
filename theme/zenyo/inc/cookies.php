@@ -2,10 +2,13 @@
 /**
  * Obavestenje o kolacicima, u dnu ekrana pri prvoj poseti.
  *
- * Sajt koristi samo neophodne kolacice (korpa i naplata) i nema analitiku ni reklame.
- * Za takve kolacice ne trazi se pristanak, pa je ovo samo obavestenje sa dugmetom "U redu".
- * VAZNO: ako se jednog dana doda analitika (Google Analytics, Meta Pixel...), ovo mora da postane
- * pravo pitanje "Prihvatam / Odbijam", a analitika sme da se ukljuci tek posle pristanka.
+ * Sama tema koristi samo neophodne kolacice (korpa i naplata), pa je ovo obavestenje sa dugmetom "U redu".
+ *
+ * Meta Pixel NIJE u temi: na pravom sajtu ga dodaje poseban dodatak "zenyo-pixel" (wp-content/plugins/zenyo-pixel;
+ * postoji samo na serveru, nije u ovom repou). Taj dodatak sakriva ovo obavestenje i prikazuje svoje pitanje
+ * "Prihvatam / Odbijam"; Pixel ucitava tek posle pristanka. Zato se Pixel NE dodaje i ovde: slao bi sve duplo.
+ * Tamo gde dodatka nema (lokalno, probni sajt) vidi se ovo obavestenje i Pixela nema.
+ * VAZNO: svaki drugi alat za analitiku ili reklame (npr. Google Analytics) sme da se ukljuci tek posle pristanka.
  *
  * Prikaz i pamcenje klika radi assets/js/site.js; izgled je u assets/css/base.css.
  */

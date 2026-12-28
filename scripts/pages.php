@@ -11,6 +11,14 @@ require_once ( getenv( 'ZENYO_SCRIPTS' ) ?: '/scripts' ) . '/lib-image.php';
 require_once ( getenv( 'ZENYO_SCRIPTS' ) ?: '/scripts' ) . '/lib-blocks.php';
 
 $zp_updated = zp_p( 'Last updated: 14 November 2026', 'zy-note' );
+// Privacy Policy i Cookie Policy dopunjene su 28. 12. 2026. zbog Meta Pixela. Pixel dodaje dodatak "zenyo-pixel"
+// na pravom sajtu (nije u ovom repou); tekst opisuje kako taj dodatak radi.
+// Na vec napravljenim stranicama stari delovi se menjaju novim: parovi [ staro, novo ] su u $zp_pixel_swaps, a zamena je u "upis" dole.
+$zp_updated_pixel = zp_p( 'Last updated: 28 December 2026', 'zy-note' );
+$zp_pixel_swaps   = array(
+	'privacy-policy' => array( array( $zp_updated, $zp_updated_pixel ) ),
+	'cookie-policy'  => array( array( $zp_updated, $zp_updated_pixel ) ),
+);
 
 /* ---------- About ---------- */
 
@@ -169,32 +177,60 @@ $privacy  = zp_p( 'This policy explains which personal data we collect when you 
 $privacy .= zp_h2( 'Who is responsible for your data' );
 $privacy .= zp_p( 'The controller of your personal data is [zenyo key="company_name"], [zenyo key="address"]. For any question about your data, write to [zenyo key="email_link"].' );
 $privacy .= zp_h2( 'Which data we collect' );
+$privacy_tech  = '<strong>Technical data:</strong> data needed for the website to work, such as the contents of your cart. See the <a href="/cookie-policy/">Cookie Policy</a>.';
+$privacy_usage = '<strong>Website usage data (only with your consent):</strong> which pages and products you viewed, whether you added a product to the cart, started checkout or placed an order, together with your IP address, browser details and a cookie identifier. It is collected by the Meta Pixel; see “Advertising and the Meta Pixel” below.';
 $privacy .= zp_ul(
 	array(
 		'<strong>Order data:</strong> first and last name, email address, phone number, delivery address and any note you add to the order.',
 		'<strong>Purchase data:</strong> the products you ordered, the amounts, and the delivery and payment method.',
-		'<strong>Technical data:</strong> data needed for the website to work, such as the contents of your cart. See the <a href="/cookie-policy/">Cookie Policy</a>.',
+		$privacy_tech,
+		$privacy_usage,
 	)
 );
+$zp_pixel_swaps['privacy-policy'][] = array( zp_li( $privacy_tech ), zp_li( $privacy_tech ) . zp_li( $privacy_usage ) );
 $privacy .= zp_p( 'We do not collect or store payment card data.' );
 $privacy .= zp_h2( 'Why we use it' );
+$privacy_records    = 'To keep the records that accounting and tax regulations require. The basis is a legal obligation.';
+$privacy_ads        = 'To measure how well our ads on Facebook and Instagram work and to show them to people who have visited the website (Meta Pixel). The basis is your consent, which you can withdraw at any time.';
+$privacy_no_ads     = zp_p( 'We do not use your order data (name, address, email and phone number) for advertising and we do not send newsletters unless you have asked for them.' );
+$privacy_accountant = 'Our accountant and the competent authorities, where the law requires it.';
+$privacy_meta       = 'Meta Platforms Ireland Limited receives the website usage data described under “Advertising and the Meta Pixel”, and only if you have given your consent.';
+$privacy_abroad     = zp_p( 'We do not sell your data. Some of our service providers, and Meta, may store and process data on servers outside Serbia (for example in the European Union and the United States); in that case we make sure it is protected in line with the law.' );
 $privacy .= zp_ul(
 	array(
 		'To process, deliver and invoice your order, and to contact you about it. The basis is the contract of sale.',
 		'To handle withdrawals, exchanges and complaints. The basis is the contract and our legal obligations.',
-		'To keep the records that accounting and tax regulations require. The basis is a legal obligation.',
+		$privacy_records,
+		$privacy_ads,
 	)
 );
-$privacy .= zp_p( 'We do not use your data for advertising and we do not send newsletters unless you have asked for them.' );
-$privacy .= zp_h2( 'Who receives your data' );
-$privacy .= zp_ul(
+$privacy .= $privacy_no_ads;
+
+// Odeljak o Meta Pixelu. Pixel se ucitava tek posle pristanka i ne dobija ime, mejl, telefon ni adresu kupca;
+// ako se to u dodatku "zenyo-pixel" promeni, mora da se promeni i ovaj tekst.
+$privacy_pixel  = zp_h2( 'Advertising and the Meta Pixel' );
+$privacy_pixel .= zp_p( 'If you choose “Accept” in the cookie notice, the website loads the Meta Pixel, a tool provided by Meta Platforms Ireland Limited (Facebook and Instagram). The Pixel sets cookies in your browser and sends Meta data about what you do on the website: which pages and products you viewed, whether you added a product to the cart, started checkout or placed an order (with the order amount), as well as your IP address and browser details.' );
+$privacy_pixel .= zp_p( 'We use this data to measure how well our ads on Facebook and Instagram work and to show ads to people who have visited the website. We do not send Meta your name, address, email or phone number from your order. Meta may link this data to your Facebook or Instagram account and also use it for its own purposes, in line with its <a href="https://www.facebook.com/privacy/policy/" rel="noopener">privacy policy</a>.' );
+$privacy_pixel .= zp_p( 'The basis for this processing is your consent. Until you give it, the Pixel is not loaded. You can withdraw your consent at any time with the “Cookie settings” button at the bottom of the <a href="/cookie-policy/">Cookie Policy</a> page; this does not affect your purchase.' );
+$privacy .= $privacy_pixel;
+
+$privacy_who = zp_h2( 'Who receives your data' );
+$privacy    .= $privacy_who;
+$privacy    .= zp_ul(
 	array(
 		'The courier service that delivers your order receives your name, address and phone number.',
 		'The companies that host this website and deliver its emails process the data technically, on our behalf.',
-		'Our accountant and the competent authorities, where the law requires it.',
+		$privacy_accountant,
+		$privacy_meta,
 	)
 );
-$privacy .= zp_p( 'We do not sell your data or pass it on to anyone else. Some of our service providers may store data on servers outside Serbia; in that case we make sure it is protected in line with the law.' );
+$privacy .= $privacy_abroad;
+
+$zp_pixel_swaps['privacy-policy'][] = array( zp_li( $privacy_records ), zp_li( $privacy_records ) . zp_li( $privacy_ads ) );
+$zp_pixel_swaps['privacy-policy'][] = array( zp_p( 'We do not use your data for advertising and we do not send newsletters unless you have asked for them.' ), $privacy_no_ads );
+$zp_pixel_swaps['privacy-policy'][] = array( $privacy_who, $privacy_pixel . $privacy_who );
+$zp_pixel_swaps['privacy-policy'][] = array( zp_li( $privacy_accountant ), zp_li( $privacy_accountant ) . zp_li( $privacy_meta ) );
+$zp_pixel_swaps['privacy-policy'][] = array( zp_p( 'We do not sell your data or pass it on to anyone else. Some of our service providers may store data on servers outside Serbia; in that case we make sure it is protected in line with the law.' ), $privacy_abroad );
 $privacy .= zp_h2( 'How long we keep it' );
 $privacy .= zp_p( 'We keep order data for as long as it is needed to fulfil the order and for as long as accounting, tax and consumer protection regulations require. After that it is deleted.' );
 $privacy .= zp_h2( 'Your rights' );
@@ -202,7 +238,7 @@ $privacy .= zp_p( 'You have the right to ask us for access to your data, to have
 $privacy .= zp_p( 'If you believe your data is being processed unlawfully, you may file a complaint with the Commissioner for Information of Public Importance and Personal Data Protection of the Republic of Serbia.' );
 $privacy .= zp_h2( 'Changes' );
 $privacy .= zp_p( 'If we change the way we handle personal data, we will update this page.' );
-$privacy .= $zp_updated;
+$privacy .= $zp_updated_pixel;
 
 /* ---------- Cookie Policy ---------- */
 
@@ -216,12 +252,23 @@ $cookies .= zp_ul(
 	)
 );
 $cookies .= zp_h2( 'Analytics and advertising cookies' );
-$cookies .= zp_p( 'This website does not currently use analytics or advertising cookies. If that changes, we will ask for your consent first and update this page.' );
+$cookies_ads  = zp_p( 'We use these cookies only if you choose “Accept” in the cookie notice. If you choose “Decline”, they are not set and the website works the same. We remember your choice in your browser’s storage, so we do not ask on every visit.' );
+$cookies_ads .= zp_ul(
+	array(
+		'<strong>Meta Pixel</strong> (Meta Platforms Ireland Limited; Facebook and Instagram) — the <code>_fbp</code> and <code>_fbc</code> cookies. They let us measure how well our ads work and show ads to people who have visited the website. They are kept for up to 90 days.',
+	)
+);
+$cookies_ads .= zp_p( 'You can change your choice at any time with the “Cookie settings” button at the bottom of this page. Which data Meta receives is described in the <a href="/privacy-policy/">Privacy Policy</a>. The website uses no other analytics or advertising cookies.' );
+$cookies .= $cookies_ads;
 $cookies .= zp_h2( 'Content from other services' );
-$cookies .= zp_p( 'This website does not load fonts, scripts or other content from other services; everything is served from our own server. The only exception is card payment: if you choose to pay by card, you are taken to the payment page of Raiffeisen Bank, where the bank’s own rules apply.' );
+$cookies_other = zp_p( 'Fonts and the rest of the website’s content are served from our own server. There are two exceptions: the Meta Pixel script, which is loaded from Meta’s servers only if you have given your consent, and card payment: if you choose to pay by card, you are taken to the payment page of Raiffeisen Bank, where the bank’s own rules apply.' );
+$cookies .= $cookies_other;
 $cookies .= zp_h2( 'How to manage cookies' );
 $cookies .= zp_p( 'You can delete or block cookies in your browser’s settings. If you block the necessary cookies, the cart and checkout will not work.' );
-$cookies .= $zp_updated;
+$cookies .= $zp_updated_pixel;
+
+$zp_pixel_swaps['cookie-policy'][] = array( zp_p( 'This website does not currently use analytics or advertising cookies. If that changes, we will ask for your consent first and update this page.' ), $cookies_ads );
+$zp_pixel_swaps['cookie-policy'][] = array( zp_p( 'This website does not load fonts, scripts or other content from other services; everything is served from our own server. The only exception is card payment: if you choose to pay by card, you are taken to the payment page of Raiffeisen Bank, where the bank’s own rules apply.' ), $cookies_other );
 
 /* ---------- Company Information ---------- */
 
@@ -262,6 +309,10 @@ foreach ( $zp_pages as $slug => $page ) {
 		// Uslovi kupovine: ako odeljak o placanju jos ima stari tekst, menjamo samo njega. Ostatak stranice se ne dira.
 		if ( 'terms' === $slug && zp_swap_block( $existing->ID, $terms_pay_old, $terms_pay ) ) {
 			WP_CLI::log( '  dopunjeno (placanje karticom): ' . $page[0] );
+			continue;
+		}
+		// Privacy Policy i Cookie Policy: dopuna za Meta Pixel, samo tamo gde stari tekst stoji netaknut.
+		if ( isset( $zp_pixel_swaps[ $slug ] ) && zp_apply_pixel_swaps( $existing->ID, $zp_pixel_swaps[ $slug ], $page[0] ) ) {
 			continue;
 		}
 		WP_CLI::log( '  preskacem (postoji): ' . $page[0] );

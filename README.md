@@ -176,8 +176,11 @@ Pravi sajt je `https://zenyostore.com`, na istom Hostinger nalogu kao probni (fo
 - **Naslov i opis za Google:** pocetna ih uzima iz Appearance -> Customize -> „ZENYO - kontakt i firma" (polja „Google: ..."). Proizvod uzima kratak opis, kategorija svoj opis, stranica uvod ili pocetak teksta. Kod: `theme/zenyo/inc/seo.php`.
 - **Deljenje linka** (Viber, Instagram...): prikazuje se naziv, opis i slika proizvoda; za ostale stranice slika sa pocetne.
 - **Mapa sajta** je na `/wp-sitemap.xml`: stranice, proizvodi i kategorije. Korpa, naplata, nalog i srpske kopije stranica nisu u njoj.
-- **Obavestenje o kolacicima** se prikazuje pri prvoj poseti (`inc/cookies.php`). Sajt ima samo neophodne kolacice, pa je to obavestenje, a ne trazenje pristanka. Ako se doda analitika, mora da postane pitanje „Prihvatam / Odbijam".
-- **Fontovi** su u `theme/zenyo/assets/fonts/` i ne ucitavaju se sa Google-a. Sajt ne ucitava nista sa tudjih servera.
+- **Google Search Console:** kod za proveru sajta je u Appearance -> Customize -> „ZENYO - kontakt i firma" (polje „Google Search Console: kod za proveru sajta") i ispisuje se na pocetnoj kao oznaka `google-site-verification`. Google mora da vidi pravu pocetnu stranu, pa provera prolazi tek kad se iskljuci stranica „Uskoro" (ili ako je i ona ispisuje). Mapa sajta za prijavu: `/wp-sitemap.xml`.
+- **Meta Pixel** nije u temi ni u ovom repou: na pravom sajtu ga dodaje poseban dodatak `zenyo-pixel` (`wp-content/plugins/zenyo-pixel`, postoji samo na serveru). Dodatak prikazuje pitanje „Prihvatam / Odbijam", Pixel ucitava tek posle pristanka, a dugme „Podesavanja kolacica" stavlja na dno stranice Politika kolacica. Skripta za postavljanje ga ne dira. Pixel se ne dodaje i u temu, jer bi se sve slalo duplo.
+- **Kolacici** (`inc/cookies.php`): tema sama prikazuje samo obavestenje sa dugmetom „U redu"; gde radi dodatak `zenyo-pixel`, on ga sakriva i prikazuje svoje pitanje. Svaki novi alat (npr. Google Analytics) mora da ceka pristanak i da se upise u obe politike.
+- **Politika privatnosti i Politika kolacica** vec opisuju Meta Pixel onako kako ga dodatak koristi (dopunjene 28. 12. 2026). Na postojecem sajtu dopunu upisuje `setup.sh` (`scripts/pages.php` i `pages-sr.php`), i to samo tamo gde tekst nije menjan u adminu; ako jeste, skripta to javi i dopuna se unosi rucno.
+- **Fontovi** su u `theme/zenyo/assets/fonts/` i ne ucitavaju se sa Google-a. Tema ne ucitava nista sa tudjih servera; skriptu Meta Pixela ucitava dodatak `zenyo-pixel`, i to tek posle pristanka.
 - **Video na pocetnoj** ima dugme za pauzu (dole desno). Kome je na uredjaju ukljuceno „manje pokreta", video od pocetka stoji.
 
 ## Privremeno, treba zameniti

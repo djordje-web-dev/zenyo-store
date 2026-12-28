@@ -15,6 +15,8 @@ function zenyo_settings_fields() {
 		'email'         => array( 'Mejl', 'zenyofightstore@gmail.com' ),
 		'office_phone'  => array( 'Telefon u futeru', '+381 65 32 66 900' ),
 		'instagram_url' => array( 'Instagram link', 'https://www.instagram.com/zenyostore/' ),
+		// Google Search Console: vrednost iz oznake "google-site-verification" (samo kod, bez "google-site-verification=").
+		'google_verification' => array( 'Google Search Console: kod za proveru sajta', 'RNfMFcK2yJs0XIOpTyVSKtcPSgyUbTiqwQluO8jW0XE' ),
 		// Ovih sest polja se u bazi cuva pod imenom sa "_sr" na kraju (ostalo iz vremena kad je sajt imao i engleski).
 		// U kodu se traze bez toga: zenyo_opt( 'address' ).
 		'address_sr'         => array( 'Adresa', 'Karagačka 134A, 11224 Vrčin, Srbija' ),

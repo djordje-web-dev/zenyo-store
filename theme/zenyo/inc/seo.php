@@ -131,6 +131,12 @@ add_action(
 		$url         = zenyo_seo_url();
 		$title       = wp_get_document_title();
 
+		// Google Search Console: dokaz da je sajt nas. Google ga trazi na pocetnoj strani.
+		$verification = preg_replace( '/^google-site-verification=/', '', trim( zenyo_opt( 'google_verification' ) ) );
+		if ( is_front_page() && '' !== $verification ) {
+			printf( '<meta name="google-site-verification" content="%s">' . "\n", esc_attr( $verification ) );
+		}
+
 		if ( '' !== $description ) {
 			printf( '<meta name="description" content="%s">' . "\n", esc_attr( $description ) );
 		}
