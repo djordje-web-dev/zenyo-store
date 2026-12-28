@@ -23,7 +23,7 @@ $zs_pixel_swaps   = array(
 
 $about  = zp_p( 'ZENYO je prodavnica opreme za džudo i predmeta inspirisanih džudoom i japanskom kulturom.' );
 $about .= zp_h2( 'Ime' );
-$about .= zp_p( 'Ime dolazi od <strong>Seiryoku Zenyo</strong> (精力善用), jednog od dva osnovna načela džudoa koja je postavio Đigoro Kano. Obično se prevodi kao „“: postići najviše uz najmanje uzaludnog napora, na strunjači i van nje.' );
+$about .= zp_p( 'Ime dolazi od <strong>Seiryoku Zenyo</strong> (精力善用), jednog od dva osnovna načela džudoa koja je postavio Đigoro Kano. Obično se prevodi kao „maksimalno efikasna upotreba energije“: postići najviše uz najmanje uzaludnog napora, na strunjači i van nje.' );
 $about .= zp_p( 'Odatle i naš moto: <strong>Minimum Effort. Maximum Efficiency.</strong>' );
 $about .= zp_h2( 'Šta nudimo' );
 $about .= zp_ul(
@@ -247,7 +247,7 @@ $cookies .= zp_p( 'Potrebni su da bi prodavnica radila i na sajtu se ne mogu isk
 $cookies .= zp_ul(
 	array(
 		'<strong>Korpa i sesija</strong> — pamte šta je u vašoj korpi i čuvaju to dok prelazite sa stranice na stranicu i kroz poručivanje. Ističu kada zatvorite pregledač ili posle oko dva dana.',
-		'<strong>Sadržaj korpe u pregledaču</strong> — broj artikala prikazan pored natpisa „“ čuva se i u memoriji vašeg pregledača, da bi se stranica brže učitala.',
+		'<strong>Sadržaj korpe u pregledaču</strong> — broj artikala prikazan pored natpisa „Korpa“ čuva se i u memoriji vašeg pregledača, da bi se stranica brže učitala.',
 	)
 );
 $cookies .= zp_h2( 'Kolačići za analitiku i oglašavanje' );
@@ -288,6 +288,13 @@ $company .= zp_p( 'ZENYO je naziv internet prodavnice koju vodi gore navedeni pr
 
 /* ---------- upis ---------- */
 
+// U prvoj verziji ovih tekstova su na dva mesta ostali prazni navodnici sa nevidljivim znakom izmedju (umesto reci).
+// Na vec napravljenim stranicama to se ovde ispravlja; menja se samo taj deo recenice.
+$zs_quote_fixes = array(
+	'about'         => array( 'prevodi kao „' . "\x01" . '“:', 'prevodi kao „maksimalno efikasna upotreba energije“:' ),
+	'cookie-policy' => array( 'natpisa „' . "\x01" . '“', 'natpisa „Korpa“' ),
+);
+
 // adresa osnovne stranice => [ srpski naslov, tekst, uvod ]
 // Shop, Cart i Checkout imaju samo srpski naslov; njihov sadrzaj crta tema.
 $zs_pages = array(
@@ -320,6 +327,10 @@ foreach ( $zs_pages as $slug => $page ) {
 		)
 	);
 	if ( $existing ) {
+		// Ispravka praznih navodnika (vidi $zs_quote_fixes gore). Posle nje se nastavlja dalje, jer ista stranica moze da ima i druge dopune.
+		if ( isset( $zs_quote_fixes[ $slug ] ) && zp_swap_block( $existing[0]->ID, $zs_quote_fixes[ $slug ][0], $zs_quote_fixes[ $slug ][1] ) ) {
+			WP_CLI::log( '  ispravljeni prazni navodnici: ' . $page[0] );
+		}
 		// Uslovi kupovine: ako odeljak o placanju jos ima stari tekst, menjamo samo njega. Ostatak stranice se ne dira.
 		if ( 'terms' === $slug && zp_swap_block( $existing[0]->ID, $terms_pay_old, $terms_pay ) ) {
 			WP_CLI::log( '  dopunjeno (placanje karticom): ' . $page[0] );
