@@ -32,6 +32,12 @@ case "$STAGING_DIR" in
   *) echo "STAGING_DIR mora da se zavrsava sa /test ili /staging (sada: '$STAGING_DIR'). Prekidam, da ne bih dirao glavni sajt."; exit 1 ;;
 esac
 [ -n "$HOSTKEY" ] || { echo "U .env nedostaje HOSTINGER_SSH_HOSTKEY (otisak servera, oblika SHA256:...)."; exit 1; }
+# Probni sajt radi samo sa probnim podacima banke. Pravi podaci su u PROD_UPC_* i idu samo na pravi sajt
+# (tools/deploy-production.sh); sa njima bi probni sajt naplacivao prave kartice.
+case "$(val UPC_GATEWAY_URL)" in
+  ""|*test*) ;;
+  *) echo "UPC_GATEWAY_URL u .env nije probna adresa banke ($(val UPC_GATEWAY_URL)). Prekidam, da probni sajt ne bi naplacivao prave kartice."; exit 1 ;;
+esac
 
 # Lozinke za probni sajt pravimo jednom i cuvamo u .env.
 gen() { python -I -c "import secrets,string; print(''.join(secrets.choice(string.ascii_letters+string.digits) for _ in range($1)))"; }
@@ -48,8 +54,9 @@ remote() { plink -ssh -batch -T -P "$PORT" -l "$SSHUSER" -pwfile "$(cygpath -w "
 
 echo "== 1/3 Prenos fajlova"
 remote 'rm -rf ~/zenyo-deploy/incoming && mkdir -p ~/zenyo-deploy/incoming'
-# Od kljuceva saljemo samo ono sto sajtu treba: nas privatni kljuc (.pem) i sertifikat banke (.cert).
-KEYS=$(cd "$ROOT" && ls secrets/upc/*.pem secrets/upc/*.cert 2>/dev/null || true)
+# Od kljuceva saljemo samo ono sto probnom sajtu treba: privatni kljuc probnog trgovca i probni sertifikat banke.
+# Kljuc pravog trgovca ostaje van probnog sajta.
+KEYS=$(cd "$ROOT" && ls "secrets/upc/$(val UPC_MERCHANT_ID).pem" "secrets/upc/$(val UPC_SERVER_CERT)" 2>/dev/null || true)
 [ -n "$KEYS" ] || echo "  (nema kljuceva u secrets/upc/; kartice ce na probnom sajtu biti iskljucene)"
 tar czf - -C "$ROOT" theme/zenyo scripts seed staging/mu-plugins $KEYS | remote 'tar xzf - -C ~/zenyo-deploy/incoming && echo "  preneto: $(find ~/zenyo-deploy/incoming -type f | wc -l) fajlova"'
 

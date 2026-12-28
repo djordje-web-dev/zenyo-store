@@ -132,7 +132,7 @@ Banka je u uputstvu trazila model predautorizacije (`UPC_DELAY=1`): placanjem se
 - **Dnevnik:** svaka poruka banke upisuje se u WooCommerce -> Status -> Logs, pod `zenyo-upc`. Tu se vidi i kod greske (npr. 405 = banka ne priznaje nas potpis, tj. sertifikat nije ucitan kod UPC-a).
 - **Znakovi u futeru** (Visa, Mastercard, DinaCard; Visa Secure, Mastercard ID Check, Raiffeisen) su iz kompleta banke, u `theme/zenyo/assets/img/cards/`, sa linkovima i velicinama koje banka propisuje.
 - Naziv „Card payment" i opis dobijaju srpski tekst u `theme/zenyo/languages/sr.php`, odeljak `dynamic`.
-- **Pravi rad:** posle testiranja banka salje prave podatke (MerchantID, TerminalID, adresu i svoj sertifikat). Menjaju se vrednosti u `.env`, sertifikat banke ide u `secrets/upc/`, pravi se nov par kljuceva i ponovo pusta `payments.php`.
+- **Pravi rad:** pravi podaci banke idu u `.env` kao `PROD_UPC_*` (probni `UPC_*` ostaju), sertifikat banke i nov par kljuceva u `secrets/upc/`, a na pravi sajt ih postavlja `tools/deploy-production.sh`. Vidi „Prelazak na pravi rad" i „Pravi sajt".
 - Raniji dodatak banke (RaiAccept) vise se ne koristi; `setup.sh` ga gasi.
 
 **Koraci do pustanja kartica (stanje 18. 12. 2026)**
@@ -142,7 +142,34 @@ Banka je u uputstvu trazila model predautorizacije (`UPC_DELAY=1`): placanjem se
 3. Postaviti probni sajt: `sh tools/deploy-staging.sh`.
 4. U Trgovackom portalu upisati tri adrese i promeniti pocetnu lozinku.
 5. Probati placanja karticama iz dokumenta `Test card numbers.docx` (uspesno, odbijeno, odustajanje) i potvrditi uspesna u portalu.
-6. Javiti banci da je testiranje gotovo; salju prave podatke.
+6. ✔ Javiti banci da je testiranje gotovo; salju prave podatke.
+
+**Prelazak na pravi rad (stanje 28. 12. 2026)**
+
+Probni i pravi podaci banke stoje u `.env` jedni pored drugih: `UPC_*` su probni (lokalni i probni sajt), `PROD_UPC_*` su pravi (samo pravi sajt). Skripte to cuvaju: `deploy-staging.sh` odbija pravu adresu banke, `deploy-production.sh` odbija probnu.
+
+1. ✔ Pravi podaci stigli (MerchantID, TerminalID, adresa, Trgovacki portal; predautorizacija ukljucena) i upisani u `.env` kao `PROD_UPC_*`.
+2. ✔ Napravljen nov par kljuceva za pravi MerchantID: `secrets/upc/<MerchantID>.pem`, `.crt`, `.pub`, `.zip`. Sertifikat vazi do 28. 12. 2027.
+3. ✔ Nas sertifikat (`<MerchantID>.zip`) poslat na ec@upc.ua. Ceka se potvrda da je ucitan; do tada banka odbija kodom 405.
+4. ✔ Sertifikat banke za pravi rad je u `secrets/upc/work-server.cert` (od banke stigao kao `work-server.CRT`; original i ostali fajlovi banke su u `D:\Documents\biznis\zenyo`). Fajl `ecupc.p12` iz istog paketa sajtu ne treba.
+5. ✔ U pravom Trgovackom portalu upisane adrese pravog sajta (`https://zenyostore.com/wc-api/zenyo_upc_return/` i `.../zenyo_upc_notify/`). Pocetnu lozinku portala treba promeniti.
+6. ✔ Pravi sajt postavljen 28. 12. 2026. kao kopija probnog (`sh tools/deploy-production.sh --from-test`), iza stranice „Uskoro". Vidi „Pravi sajt" ispod.
+7. Kad UPC potvrdi sertifikat: jedno pravo placanje malim iznosom, pa potvrda i povracaj u portalu.
+8. Proveriti cene i zalihe (preuzete su sa probnog sajta), podesiti slanje mejlova (`SMTP_USER` / `SMTP_PASSWORD` u `.env`), pa iskljuciti stranicu „Uskoro".
+
+## Pravi sajt
+
+Pravi sajt je `https://zenyostore.com`, na istom Hostinger nalogu kao probni (folder `public_html`; probni je u `public_html/test`). Tamo vec postoji WordPress koji je napravio Hostinger, sa stranicom „Uskoro" (dodatak „ZENYO Coming Soon"). Skripta koristi taj WordPress i njegovu bazu. Sadrzaj je 28. 12. 2026. preuzet sa probnog sajta (`--from-test`): cela baza (katalog, cene, zalihe, stranice, podesavanja) i slike, bez probnih porudzbina. Zato tabele u bazi pravog sajta imaju prefiks `zt_`; stare Hostingerove tabele (`wp_`) su ostale u istoj bazi i ne koriste se.
+
+- `sh tools/deploy-production.sh --check` – samo pregled: sta je na serveru i sta bi se uradilo. Nista ne menja.
+- `sh tools/deploy-production.sh --from-test` – prvo postavljanje, vec uradjeno; drugi put odbija da radi. Od sada se izmene kataloga na probnom sajtu NE prenose same na pravi: katalog se dalje uredjuje u adminu pravog sajta.
+- `sh tools/deploy-production.sh` – osvezavanje (nova verzija teme i podesavanja). Pre pocetka trazi da upises `zenyostore.com`. Moze da se pusta vise puta; ne brise porudzbine ni izmene iz admina.
+- Pre svake izmene cuva kopiju baze na serveru: `~/zenyo-deploy-prod/backup/` (poslednjih 10).
+- Ukljuceni su samo WooCommerce i „ZENYO Coming Soon", kao na probnom sajtu. Elementor, Hostinger dodaci i LiteSpeed Cache su iskljuceni (nisu obrisani).
+- **Stranicu „Uskoro" skripta ne dira.** Posetioci je vide dok je ne iskljucis: admin -> Settings -> ZENYO Coming Soon. Prijavljen administrator vidi ceo sajt, pa prodavnica moze da se pregleda i isproba pre otvaranja. Banka moze da javi rezultat placanja i dok je „Uskoro" ukljuceno.
+- Razlike u odnosu na probni sajt: nema ulaza sa lozinkom, mejlovi idu pravim kupcima, kartice se zaista naplacuju.
+- Admin pravog sajta je isti nalog kao na probnom (`STAGING_WP_ADMIN_USER` / `STAGING_WP_ADMIN_PASSWORD` u `.env`), jer je baza preuzeta sa probnog. Stari Hostingerov nalog `admin` vise ne vazi.
+- Povratak na staru stranu (ako zatreba): u `wp-config.php` pravog sajta vratiti `$table_prefix = 'wp_';`. Kopija starog fajla i baze je na serveru u `~/zenyo-deploy-prod/backup/`.
 
 ## Google, kolacici, fontovi
 

@@ -41,6 +41,20 @@ add_filter(
 	20
 );
 
+// Ime posiljaoca. Mejlovi o porudzbinama vec nose ime iz WooCommerce -> Settings -> Emails ("From" name).
+// Ostali mejlovi sajta (nova lozinka, obavestenja administratoru) bi stigli pod imenom "WordPress", pa dobijaju isto ime.
+add_filter(
+	'wp_mail_from_name',
+	function ( $name ) {
+		if ( 'WordPress' !== $name ) {
+			return $name;
+		}
+		$shop = trim( (string) get_option( 'woocommerce_email_from_name' ) );
+		return '' !== $shop ? wp_specialchars_decode( $shop, ENT_QUOTES ) : 'ZENYO';
+	},
+	20
+);
+
 // Neuspelo slanje se upisuje u WooCommerce -> Status -> Logs, pod "zenyo-mail".
 add_action(
 	'wp_mail_failed',
